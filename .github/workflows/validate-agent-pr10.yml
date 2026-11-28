@@ -159,8 +159,13 @@ jobs:
         working-directory: agent
         env:
           JSB_CI_VISUAL_FIXTURE: "1"
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          echo "Cloudflare credentials are available; values withheld."
           python - <<'PY'
           from pathlib import Path
           from scene_factory import generate_scene_library
