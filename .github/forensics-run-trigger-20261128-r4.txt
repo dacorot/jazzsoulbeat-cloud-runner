@@ -1,0 +1,1 @@
+Temporary trigger marker for escaped-line-ending tests; remove with temporary branch cleanup.
