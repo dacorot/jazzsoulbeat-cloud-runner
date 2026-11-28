@@ -94,7 +94,7 @@ jobs:
           set -euo pipefail
           python -c "from PIL import Image; Image.new('RGB', (2560, 1440), (30, 24, 20)).save('validation-background.jpg', quality=90)"
           mkdir -p tracks/ci
-          ffmpeg -nostdin -y -loglevel error -f lavfi -i "sine=frequency=220:duration=360" -c:a libmp3lame -b:a 192k tracks/ci/fixture.mp3
+          ffmpeg -nostdin -y -loglevel error -f lavfi -i "sine=frequency=220:duration=370" -c:a libmp3lame -b:a 192k tracks/ci/fixture.mp3
           python - <<'PY'
           from pathlib import Path
           from db import conn
@@ -106,7 +106,7 @@ jobs:
                  rights_verified,license_url,collection,season,genre,instruments,mood,energy)
                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
               (track, "CI TEST FIXTURE — NOT FOR RELEASE", "Jazz Soul Beat CI",
-               "TEST ONLY", "https://example.invalid/ci-fixture", 1, 360.0, 1,
+               "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
                "https://creativecommons.org/licenses/by/4.0/", "evergreen", "",
                "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
                "test fixture only", "test"),
