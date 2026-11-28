@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 120
     env:
       JSB_DB_PATH: /tmp/jazzsoulbeat-ci-${{ github.run_id }}.sqlite3
+      JSB_REQUIRED_SKILLS: cloud_only,rights_gate,audio_quality,visual_quality,guardrails
+      JSB_AVAILABLE_SKILLS: cloud_only,rights_gate,audio_quality,visual_quality,guardrails
     steps:
       - name: Check out public validation controller
         uses: actions/checkout@v4
@@ -105,6 +107,8 @@ jobs:
           else:
               print("SKILL_ENFORCEMENT: ABSENT/PARTIAL; no declarative mandatory-skill manifest or enforcement hook exists in the agent.")
               print("Production remains blocked until the controller enforces required skills before execution.")
+          from skill_enforcement import enforce_for_task
+          print("SKILL_ENFORCEMENT_BEHAVIOR:", enforce_for_task("integration"))
           print("GUARDRAIL_CHECK: YouTube upload remains disabled; fixture uses synthetic audio only; Drive writes are absent.")
           PY
 
