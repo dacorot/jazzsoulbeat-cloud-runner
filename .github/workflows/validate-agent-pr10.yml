@@ -159,6 +159,7 @@ jobs:
         working-directory: agent
         env:
           JSB_BACKGROUND_IMAGE: validation-background.jpg
+          JSB_REQUIRE_MULTI_SCENE: "1"
         run: python main.py make --hours 0.01 --auto --collection evergreen --genre jazz
 
       - name: Verify mixed audio, animated MP4 streams, and exact duration
