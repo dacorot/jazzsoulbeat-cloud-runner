@@ -103,13 +103,13 @@ jobs:
           c.execute("DELETE FROM tracks")
           c.execute(
               """INSERT INTO tracks(file,title,artist,license,source_url,approved,duration,
-                 rights_verified,license_url,collection,season,genre,instruments,mood,energy)
+                 rights_verified,license_url,collection,season,genre,instruments,mood,energy,metadata_source,review_state,review_reason)
                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
               (track, "CI TEST FIXTURE — NOT FOR RELEASE", "Jazz Soul Beat CI",
                "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
                "https://creativecommons.org/licenses/by/4.0/", "evergreen", "",
                "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
-               "test fixture only", "test"),
+               "test fixture only", "fixture source", "APPROVED", "fixture_release_grade"),
           )
           c.commit()
           c.close()
