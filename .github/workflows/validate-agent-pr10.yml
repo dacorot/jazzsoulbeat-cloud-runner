@@ -24,6 +24,8 @@ jobs:
     name: Tests and licensed-track pipeline integration render
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      JSB_DB_PATH: ${{ runner.temp }}/jazzsoulbeat-ci.sqlite3
     steps:
       - name: Check out public validation controller
         uses: actions/checkout@v4
@@ -100,16 +102,29 @@ jobs:
           from db import conn
           track = str(Path("tracks/ci/fixture.mp3").resolve())
           c = conn()
-          c.execute("DELETE FROM tracks")
+          schema = [row[1] for row in c.execute("PRAGMA table_info(tracks)").fetchall()]
+          columns = [
+              "file", "title", "artist", "license", "source_url", "approved",
+              "duration", "rights_verified", "license_url", "collection", "season",
+              "genre", "instruments", "mood", "energy", "metadata_source",
+              "review_state", "review_reason",
+          ]
+          missing = [name for name in columns if name not in schema]
+          if missing:
+              raise SystemExit(f"CI schema missing required columns: {missing}; schema={schema}")
+          values = (
+              track, "CI TEST FIXTURE — NOT FOR RELEASE", "Jazz Soul Beat CI",
+              "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
+              "https://example.invalid/ci-license", "evergreen", "",
+              "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
+              "test fixture only", "fixture source", "APPROVED", "fixture_release_grade",
+          )
+          placeholders = ",".join("?" for _ in values)
+          if len(values) != len(columns) or len(values) != 18:
+              raise SystemExit(f"CI fixture arity mismatch: columns={len(columns)} values={len(values)}")
           c.execute(
-              """INSERT INTO tracks(file,title,artist,license,source_url,approved,duration,
-                 rights_verified,license_url,collection,season,genre,instruments,mood,energy,metadata_source,review_state,review_reason)
-                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-              (track, "CI TEST FIXTURE — NOT FOR RELEASE", "Jazz Soul Beat CI",
-               "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
-               "https://creativecommons.org/licenses/by/4.0/", "evergreen", "",
-               "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
-               "test fixture only", "fixture source", "APPROVED", "fixture_release_grade"),
+              f"INSERT INTO tracks({','.join(columns)}) VALUES({placeholders})",
+              values,
           )
           c.commit()
           c.close()
