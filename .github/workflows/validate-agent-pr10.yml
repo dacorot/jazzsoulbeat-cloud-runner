@@ -233,3 +233,5 @@ jobs:
 # Correction rerun after canonical workflow path fix.
 
 # Correction rerun after stale contract assertion alignment.
+
+# Rerun after byte-distinct scene integrity fixtures.
