@@ -139,7 +139,7 @@ jobs:
           values = (
               track, "CI TEST FIXTURE — NOT FOR RELEASE", "Jazz Soul Beat CI",
               "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
-              "https://example.invalid/ci-license", "evergreen", "",
+              "https://creativecommons.org/licenses/by/4.0/", "evergreen", "",
               "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
               "test fixture only", "low synthetic", "fixture source", "APPROVED", "fixture_release_grade",
           )
