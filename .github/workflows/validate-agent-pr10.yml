@@ -162,3 +162,5 @@ jobs:
 # Correction rerun after adaptive-boundary test fix.
 
 # Correction rerun after canonical workflow path fix.
+
+# Correction rerun after stale contract assertion alignment.
