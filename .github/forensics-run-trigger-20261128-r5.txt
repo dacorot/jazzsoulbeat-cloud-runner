@@ -1,0 +1,1 @@
+Temporary trigger marker for CSV-to-matrix field reconciliation; remove with temporary branch cleanup.
