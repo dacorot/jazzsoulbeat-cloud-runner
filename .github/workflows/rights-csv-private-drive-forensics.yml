@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      PRIVATE_DRIVE_FOLDER_NAME: Jazz Soul Beat CSV Forensics 2026-11-28 canonical runner
+      PRIVATE_DRIVE_FOLDER_NAME: Jazz Soul Beat CSV Forensics 2026-11-28 run ${{ github.run_id }}
     steps:
       - name: Verify canonical repository secrets are injected
         env:
