@@ -244,3 +244,5 @@ jobs:
 # Correction rerun after stale contract assertion alignment.
 
 # Rerun after byte-distinct scene integrity fixtures.
+
+# Rerun after runtime skill enforcement integration.
