@@ -155,11 +155,40 @@ jobs:
           print("Inserted isolated synthetic CI fixture; no production rights are asserted.")
           PY
 
+      - name: Generate isolated real visual scene set with free cloud provider
+        working-directory: agent
+        env:
+          JSB_CI_VISUAL_FIXTURE: "1"
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from scene_factory import generate_scene_library
+          scene_dir = Path("assets/visual-agents/midnight_jazz_soul/scenes")
+          report_dir = Path("output/ci-visual-scenes")
+          seed_dir = Path("/tmp/jazzsoulbeat-ci-seeds")
+          result = generate_scene_library(
+              count=8, category="midnight_jazz_soul",
+              scene_dir=scene_dir, report_dir=report_dir, seed_dir=seed_dir,
+          )
+          assert result["scene_count_generated"] == 8, result
+          assert result["status"] == "SCENE_SET_GENERATED_PENDING_HUMAN_QA", result
+          assert not result["rights_or_publication_approval"], result
+          print({
+              "scene_count": result["scene_count_generated"],
+              "status": result["status"],
+              "report": str(report_dir / "SCENE_GENERATION_REPORT.md"),
+              "manifest": str(scene_dir / "SCENE_MANIFEST.json"),
+              "publication": "DISABLED",
+          })
+          PY
+
       - name: Render short integration video through the approved-track pipeline using an isolated synthetic fixture
         working-directory: agent
         env:
           JSB_BACKGROUND_IMAGE: validation-background.jpg
           JSB_REQUIRE_MULTI_SCENE: "1"
+          JSB_CI_VISUAL_FIXTURE: "1"
         run: python main.py make --hours 0.01 --auto --collection evergreen --genre jazz
 
       - name: Verify mixed audio, animated MP4 streams, and exact duration
