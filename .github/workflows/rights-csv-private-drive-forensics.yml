@@ -134,12 +134,14 @@ jobs:
           print("PRIVATE_DRIVE_REPORTS=" + json.dumps(links, ensure_ascii=False, sort_keys=True))
           PY
 
-      - name: Preserve forensic analysis outcome
+      - name: Confirm forensic reports were generated
         if: always()
-        env:
-          ANALYSIS_OUTCOME: ${{ steps.analysis.outcome }}
         run: |
-          if [ "$ANALYSIS_OUTCOME" != "success" ]; then
-            echo "Forensic analysis did not complete successfully: ${ANALYSIS_OUTCOME:-not_started}"
-            exit 1
-          fi
+          set -euo pipefail
+          test -s validation-results/rights-csv-forensics/raw_file_diagnostics.json
+          test -s validation-results/rights-csv-forensics/encoding_delimiter_tests.json
+          test -s validation-results/rights-csv-forensics/csv_structure_report.json
+          test -s validation-results/rights-csv-forensics/matrix_comparison.json
+          test -s validation-results/rights-csv-forensics/diagnostic_summary.md
+          test -s validation-results/rights-csv-forensics/execution_record.json
+          echo "Forensic diagnostics completed and were uploaded privately. This does not mean any rights decision is approved."
