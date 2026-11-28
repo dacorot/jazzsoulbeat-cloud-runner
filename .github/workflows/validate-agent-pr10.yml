@@ -160,3 +160,5 @@ jobs:
 # Correction rerun after synthetic fixture compatibility fixes.
 
 # Correction rerun after adaptive-boundary test fix.
+
+# Correction rerun after canonical workflow path fix.
