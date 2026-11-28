@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      JSB_DB_PATH: ${{ runner.temp }}/jazzsoulbeat-ci.sqlite3
+      JSB_DB_PATH: /tmp/jazzsoulbeat-ci-${{ github.run_id }}.sqlite3
     steps:
       - name: Check out public validation controller
         uses: actions/checkout@v4
