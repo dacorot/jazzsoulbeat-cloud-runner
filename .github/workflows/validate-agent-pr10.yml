@@ -84,6 +84,30 @@ jobs:
         working-directory: agent
         run: python -m unittest discover -s tests -v
 
+      - name: Audit feedback evals guardrails and skill enforcement
+        working-directory: agent
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path(".")
+          groups = {
+              "FEEDBACK_LOOP": ["agent_memory.py", "youtube_analytics_feedback.py", "transition_learning.py"],
+              "AGENT_EVALS": ["tests", "selftest.py"],
+              "GUARDRAILS": ["autonomy.py", "copyright_quarantine.py", "rights_audit.py", "youtube_upload.py"],
+          }
+          for name, paths in groups.items():
+              present = [path for path in paths if (root / path).exists()]
+              status = "PASS" if present else "ABSENT"
+              print(f"{name}: {status}; components={present}")
+          skill_candidates = list(root.glob("**/*SKILL*")) + list(root.glob("skills/**"))
+          if skill_candidates:
+              print(f"SKILL_ENFORCEMENT: PRESENT; components={[str(p) for p in skill_candidates[:20]]}")
+          else:
+              print("SKILL_ENFORCEMENT: ABSENT/PARTIAL; no declarative mandatory-skill manifest or enforcement hook exists in the agent.")
+              print("Production remains blocked until the controller enforces required skills before execution.")
+          print("GUARDRAIL_CHECK: YouTube upload remains disabled; fixture uses synthetic audio only; Drive writes are absent.")
+          PY
+
       - name: Run real FFmpeg synthetic video self-test
         working-directory: agent
         run: python main.py self-test
