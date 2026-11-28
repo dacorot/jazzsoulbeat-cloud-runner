@@ -141,7 +141,7 @@ jobs:
               "TEST ONLY", "https://example.invalid/ci-fixture", 1, 370.0, 1,
               "https://example.invalid/ci-license", "evergreen", "",
               "jazz (synthetic CI fixture only)", "synthetic sine tone; no real instruments",
-              "test fixture only", "fixture source", "APPROVED", "fixture_release_grade",
+              "test fixture only", "calm synthetic", "fixture source", "APPROVED", "fixture_release_grade",
           )
           placeholders = ",".join("?" for _ in values)
           if len(values) != len(columns) or len(values) != 18:
