@@ -105,6 +105,9 @@ jobs:
               "matrix_comparison.json",
               "diagnostic_summary.md",
               "execution_record.json",
+              "rights_action_plan.json",
+              "rights_action_plan.csv",
+              "action_plan_summary.json",
           ]
           present = [name for name in names if (out / name).is_file()]
           if not present:
@@ -144,4 +147,7 @@ jobs:
           test -s validation-results/rights-csv-forensics/matrix_comparison.json
           test -s validation-results/rights-csv-forensics/diagnostic_summary.md
           test -s validation-results/rights-csv-forensics/execution_record.json
-          echo "Forensic diagnostics completed and were uploaded privately. This does not mean any rights decision is approved."
+          test -s validation-results/rights-csv-forensics/rights_action_plan.json
+          test -s validation-results/rights-csv-forensics/rights_action_plan.csv
+          test -s validation-results/rights-csv-forensics/action_plan_summary.json
+          echo "Forensic diagnostics and per-track action plan completed and uploaded privately. This does not mean any rights decision is approved."
