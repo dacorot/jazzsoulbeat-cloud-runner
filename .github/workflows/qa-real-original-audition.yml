@@ -1,9 +1,6 @@
 name: Jazz Soul Beat - Audit First Real AI Song (Private)
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/qa-real-original-audition.yml
 permissions:
   contents: read
 concurrency:
@@ -11,6 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   real-audio-qa:
+    if: false # Paused: original-audio intake/QA and broad library scans are outside the current rights plan.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -5,9 +5,6 @@ name: Jazz Soul Beat - Integration Safety and Original Music QA
 # Only short synthetic QA checks; never expose audio artifacts from this public repository.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/qa-original-integration.yml
 permissions:
   contents: read
 concurrency:
@@ -15,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   integration-qa:
+    if: false # Paused: original-audio intake/QA and broad library scans are outside the current rights plan.
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

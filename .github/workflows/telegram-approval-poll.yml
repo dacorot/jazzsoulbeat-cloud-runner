@@ -2,8 +2,6 @@ name: Jazz Soul Beat - Telegram approval poll
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/15 * * * *"
 
 permissions:
   contents: read
@@ -14,6 +12,7 @@ concurrency:
 
 jobs:
   poll:
+    if: false # Paused: original-audio intake/QA and broad library scans are outside the current rights plan.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

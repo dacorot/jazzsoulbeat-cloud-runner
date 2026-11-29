@@ -1,9 +1,6 @@
 name: Jazz Soul Beat - Persist QA R1 Original Audio in Private Drive
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/persist-qa-r1-original.yml
 permissions:
   contents: read
   actions: read
@@ -12,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   persist-original:
+    if: false # Paused: original-audio intake/QA and broad library scans are outside the current rights plan.
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
