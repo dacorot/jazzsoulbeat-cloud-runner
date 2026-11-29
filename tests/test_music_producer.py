@@ -211,5 +211,51 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(report["status"], "blocked_invalid_audio")
 
 
+class AudioProviderPolicyTests(unittest.TestCase):
+    def test_stable_audio3_provider_is_blocked_without_network(self):
+        source = Path(__file__).resolve().parents[1] / "scripts" / "stable_audio3_producer.py"
+        spec = importlib.util.spec_from_file_location("stable_audio3_under_test", source)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            module.OUT = Path(folder) / "music-production"
+            self.assertEqual(module.main(), 1)
+            report = json.loads((module.OUT / "production_report.json").read_text())
+        self.assertEqual(report["status"], "blocked_unapproved_provider")
+        self.assertIs(report["network_attempted"], False)
+        self.assertEqual(report["provider_approval"], "NOT_AUTHORIZED")
+
+    def test_original_music_batch_never_falls_back_to_stable_audio3(self):
+        source = Path(__file__).resolve().parents[1] / "scripts" / "run_original_music_batch.py"
+        spec = importlib.util.spec_from_file_location("original_music_batch_under_test", source)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "music-production"
+            module.ROOT = root
+            module.STATE = root / "music-batch-state.json"
+            module.BATCH = 1
+            module.TARGET = 1
+
+            def fake_run(command, **kwargs):
+                self.assertIn("scripts.music_producer_agent", command)
+                self.assertNotIn("scripts.stable_audio3_producer", command)
+                root.mkdir(parents=True, exist_ok=True)
+                (root / "production_report.json").write_text(
+                    json.dumps({"status": "blocked_free_quota"}), encoding="utf-8"
+                )
+                return SimpleNamespace(returncode=1)
+
+            with patch.object(module.subprocess, "run", side_effect=fake_run) as runner:
+                self.assertEqual(module.main(), 0)
+                self.assertEqual(runner.call_count, 1)
+            state = json.loads(module.STATE.read_text(encoding="utf-8"))
+            entry = state["entries"][0]
+            self.assertEqual(entry["provider"], "ACE_STEP")
+            self.assertEqual(entry["primary_provider_status"], "blocked_free_quota")
+            self.assertEqual(entry["fallback_policy"], "DISABLED_STABLE_AUDIO3_NOT_APPROVED")
+            self.assertFalse(entry["technical_candidate"])
+
+
 if __name__ == "__main__":
     unittest.main()
