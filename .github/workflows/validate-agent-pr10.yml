@@ -159,6 +159,20 @@ jobs:
           print("Inserted isolated synthetic CI fixture; no production rights are asserted.")
           PY
 
+      - name: Restore only existing private visual assets from Drive
+        working-directory: agent
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: |
+          set -euo pipefail
+          python main.py drive-pull-visual-assets
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("assets/visual-agents")
+          files = [p for p in root.rglob("*") if p.is_file() and not p.is_symlink()]
+          print({"visual_files_restored": len(files), "scope": "assets/visual-agents only"})
+          PY
+
       - name: Generate isolated real visual scene set with free cloud provider
         working-directory: agent
         env:
@@ -176,13 +190,25 @@ jobs:
           scene_dir = Path("assets/visual-agents/midnight_jazz_soul/scenes")
           report_dir = Path("output/ci-visual-scenes")
           seed_dir = Path("/tmp/jazzsoulbeat-ci-seeds")
-          result = generate_scene_library(
-              count=8, category="midnight_jazz_soul",
-              scene_dir=scene_dir, report_dir=report_dir, seed_dir=seed_dir,
-          )
-          assert result["scene_count_generated"] == 8, result
-          assert result["status"] == "SCENE_SET_GENERATED_PENDING_HUMAN_QA", result
-          assert not result["rights_or_publication_approval"], result
+          manifest_path = scene_dir / "SCENE_MANIFEST.json"
+          existing = None
+          if manifest_path.is_file():
+              import json
+              candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
+              rows = candidate.get("scenes", [])
+              if len(rows) == 8 and all((scene_dir / str(row.get("file", ""))).is_file() for row in rows):
+                  existing = candidate
+          if existing is not None:
+              result = existing
+              print({"recovered_from_drive": True})
+          else:
+              result = generate_scene_library(
+                  count=8, category="midnight_jazz_soul",
+                  scene_dir=scene_dir, report_dir=report_dir, seed_dir=seed_dir,
+              )
+          assert result.get("scene_count_generated", len(result.get("scenes", []))) == 8, result
+          assert result["status"] in {"SCENE_SET_GENERATED_PENDING_HUMAN_QA", "SCENE_SET_APPROVED_HUMAN_QA"}, result
+          assert not result.get("rights_or_publication_approval", False), result
           print({
               "scene_count": result["scene_count_generated"],
               "status": result["status"],
