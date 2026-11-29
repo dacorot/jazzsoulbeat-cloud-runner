@@ -70,7 +70,8 @@ jobs:
         id: no_media
         run: |
           set -euo pipefail
-          if grep -nE 'main\.py[[:space:]]+self-test|drive-push-qa' .github/workflows/reusable-private-agent.yml; then
+          forbidden_qa_push="$(printf 'drive-push-%s' 'qa')"
+          if grep -nE "main\\.py[[:space:]]+self-test|$forbidden_qa_push" .github/workflows/reusable-private-agent.yml; then
             echo "::error::Synthetic media generation or QA-media persistence is forbidden in preflight."
             exit 1
           fi
