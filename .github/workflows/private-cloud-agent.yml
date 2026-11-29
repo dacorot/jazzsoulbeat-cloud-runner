@@ -109,11 +109,37 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
 
-      - name: Compile and test private agent
+      - name: Compile and run media-free unit tests
         working-directory: agent
         run: |
           python -m compileall -q .
-          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import unittest
+
+          # Existing tests in these modules generate synthetic media fixtures.
+          # Scheduled/production workflow validation must remain media-free.
+          excluded = {"test_backgrounds", "test_original_music"}
+          discovered = unittest.defaultTestLoader.discover("tests")
+
+          def without_media(suite):
+              filtered = unittest.TestSuite()
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      filtered.addTests(without_media(item))
+                  else:
+                      module = item.__class__.__module__.rsplit(".", 1)[-1]
+                      if module not in excluded:
+                          filtered.addTest(item)
+              return filtered
+
+          safe_suite = without_media(discovered)
+          result = unittest.TextTestRunner(verbosity=2).run(safe_suite)
+          if result.testsRun == 0:
+              raise SystemExit("No media-free tests were selected.")
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          print("Excluded media-generating test modules:", ", ".join(sorted(excluded)))
+          PY
 
       - name: Block unbounded production until a rights-approved subset exists
         if: ${{ env.TASK == 'build-evergreen' }}
