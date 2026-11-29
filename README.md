@@ -83,3 +83,10 @@ Este apartado prevalece sobre cualquier descripción histórica de cadencias aut
 - Se conserva `self-test` para validación sintética manual; no equivale a música real ni a un video final de 2–3 horas.
 - La producción solo se reanudará cuando exista un mecanismo que restaure exclusivamente un subconjunto explícito, pequeño y verificablemente autorizado, con duración suficiente. No se procesará la biblioteca completa para buscar elegibilidad.
 - YouTube permanece privado y sujeto a los gates de derechos, QA y aprobación aplicables. No se modifica ni elimina ningún original de Drive.
+
+
+## Corrección de alcance de pruebas — 2026-11-29
+
+La validación de Jazz Soul Beat no debe generar audio ni video sintético. El flujo `private-cloud-agent.yml` ya no ofrece `self-test`; `build-evergreen` permanece bloqueado antes de cualquier restauración o escaneo de la biblioteca hasta que exista un manifiesto acotado con derechos individuales acreditados. Las pruebas permitidas son compilación, pruebas unitarias, validación estática de workflows y auditorías de metadatos no destructivas. No se deben generar artefactos multimedia de prueba.
+
+La sección histórica de ejecución manual que menciona `self-test` queda supersedida por esta política.
