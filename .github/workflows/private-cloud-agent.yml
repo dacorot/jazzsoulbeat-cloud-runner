@@ -13,7 +13,6 @@ on:
         required: true
         type: choice
         options:
-          - self-test
           - build-evergreen
       hours:
         description: "Duración del video evergreen aprobado (horas)"
@@ -398,18 +397,12 @@ jobs:
 
       - name: Start Deming PDCA cycle for requested cloud task
         id: pdca_start
-        if: ${{ steps.restore_library.outcome == 'success' && (env.TASK == 'self-test' || steps.production_gate.outputs.eligible == 'true') }}
+        if: ${{ steps.restore_library.outcome == 'success' && steps.production_gate.outputs.eligible == 'true' }}
         uses: ./.github/actions/pdca-start
         with:
           task: ${{ env.TASK }}
           objective: Execute the explicitly requested cloud task, verify its outputs and preserve all publication and rights gates
           drive_token_json: ${{ secrets.DRIVE_TOKEN_JSON }}
-
-      - name: Build synthetic technical test (never uploads)
-        id: self_test
-        if: ${{ steps.restore_library.outcome == 'success' && env.TASK == 'self-test' }}
-        working-directory: agent
-        run: python main.py self-test
 
       - name: Render short visual proof before longform
         id: visual_proof
@@ -636,17 +629,6 @@ jobs:
           print(json.dumps({"status": "UPLOADED_PRIVATE", "video_id": video_id, "video_sha256": digest}))
           PY
 
-      - name: Persist synthetic QA and autonomy state only
-        id: persist_qa
-        if: ${{ always() && steps.restore_library.outcome == 'success' && env.TASK == 'self-test' }}
-        working-directory: agent
-        env:
-          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: |
-          set -euo pipefail
-          python main.py drive-push-qa
-          python main.py drive-push-state
-
       - name: Verify and close requested-task PDCA cycle
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         uses: ./.github/actions/pdca-finish
@@ -654,7 +636,7 @@ jobs:
           cycle_id: ${{ steps.pdca_start.outputs.cycle_id }}
           result_json: '{"workflow":"private-cloud-agent","task":"${{ env.TASK }}","run_id":"${{ github.run_id }}","job_status":"${{ job.status }}"}'
           checks_json: >-
-            [{"name":"restore_state","passed":${{ steps.restore_library.outcome == 'success' }}},{"name":"requested_task","passed":${{ (env.TASK == 'self-test' && steps.self_test.outcome == 'success') || (env.TASK == 'build-evergreen' && steps.build_video.outcome == 'success') }}},{"name":"private_drive_persistence","passed":${{ (env.TASK == 'self-test' && steps.persist_qa.outcome == 'success') || (env.TASK == 'build-evergreen' && steps.persist_outputs.outcome == 'success') }}},{"name":"visual_library_persistence","passed":${{ env.TASK == 'self-test' || steps.persist_visual_assets.outcome == 'success' }}},{"name":"youtube_upload_disabled_pending_human_review","passed":true},{"name":"no_public_youtube_publication","passed":true}]
+            [{"name":"restore_state","passed":${{ steps.restore_library.outcome == 'success' }}},{"name":"requested_task","passed":${{ env.TASK == 'build-evergreen' && steps.build_video.outcome == 'success' }}},{"name":"private_drive_persistence","passed":${{ env.TASK == 'build-evergreen' && steps.persist_outputs.outcome == 'success' }}},{"name":"visual_library_persistence","passed":${{ steps.persist_visual_assets.outcome == 'success' }},{"name":"youtube_upload_disabled_pending_human_review","passed":true},{"name":"no_public_youtube_publication","passed":true}]
           evidence: 'GitHub Actions run ${{ github.run_id }}; requested task outputs and private Drive inventory'
           drive_token_json: ${{ secrets.DRIVE_TOKEN_JSON }}
 
