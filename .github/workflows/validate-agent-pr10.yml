@@ -194,13 +194,35 @@ jobs:
           existing = None
           if manifest_path.is_file():
               import json
+              import shutil
               candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
               rows = candidate.get("scenes", [])
-              if len(rows) == 8 and all((scene_dir / str(row.get("file", ""))).is_file() for row in rows):
+              normalized = []
+              for row in rows:
+                  if not isinstance(row, dict):
+                      continue
+                  candidates = [
+                      scene_dir / Path(str(row.get("file", ""))).name,
+                      Path(str(row.get("file", ""))),
+                      Path(str(row.get("relative_path", ""))),
+                  ]
+                  source = next((path for path in candidates if path.is_file() and not path.is_symlink()), None)
+                  if source is None:
+                      continue
+                  destination = scene_dir / source.name
+                  if source.resolve() != destination.resolve():
+                      shutil.copy2(source, destination)
+                  item = dict(row)
+                  item["file"] = destination.name
+                  item["relative_path"] = destination.name
+                  normalized.append(item)
+              if len(normalized) == 8 and len({row["file"] for row in normalized}) == 8:
+                  candidate["scenes"] = normalized
+                  manifest_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2), encoding="utf-8")
                   existing = candidate
           if existing is not None:
               result = existing
-              print({"recovered_from_drive": True})
+              print({"recovered_from_drive": True, "scene_count": len(existing["scenes"]), "status": existing.get("status")})
           else:
               result = generate_scene_library(
                   count=8, category="midnight_jazz_soul",
