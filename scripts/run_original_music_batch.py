@@ -80,17 +80,8 @@ def main():
                 report = {"status": "invalid_report"}
         provider = "ACE_STEP"
         primary_status = report.get("status", "process_failed")
-        if primary_status in {"blocked_free_quota", "blocked_rate_limit"}:
-            # Run as a module from the repository root so the producer can
-            # import the shared ``scripts.music_briefs`` package in Actions.
-            fallback = subprocess.run([sys.executable, "-m", "scripts.stable_audio3_producer"], env=env, timeout=1100)
-            result = fallback
-            provider = "STABLE_AUDIO3_FALLBACK"
-            if report_path.is_file():
-                try:
-                    report = json.loads(report_path.read_text(encoding="utf-8"))
-                except (OSError, ValueError, TypeError):
-                    report = {"status": "invalid_report"}
+        # Stable Audio 3 is not an approved provider; never fall back when ACE-Step is unavailable.
+        fallback_policy = "DISABLED_STABLE_AUDIO3_NOT_APPROVED"
         qc_exit = 1
         if result.returncode == 0 and report.get("status") == "generated_audio_needs_human_review":
             qc_exit = subprocess.run([
@@ -134,6 +125,7 @@ def main():
                  "technical_qa_exit_code": qc_exit,
                  "pre_review_gate_exit_code": pre_review_exit,
                  "provider": provider, "primary_provider_status": primary_status,
+                 "fallback_policy": fallback_policy,
                  "path": str(run_dir), "created_at_utc": datetime.now(timezone.utc).isoformat(),
                  "approval": "PENDING_HUMAN_LISTENING"}
         state["entries"].append(entry)
