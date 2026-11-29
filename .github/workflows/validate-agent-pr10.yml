@@ -229,6 +229,7 @@ jobs:
                   item.update(row)
                   item["file"] = destination.name
                   item["relative_path"] = destination.name
+                  item["sha256"] = __import__("hashlib").sha256(destination.read_bytes()).hexdigest()
                   normalized.append(item)
               if len(normalized) == 8 and len({row["file"] for row in normalized}) == 8:
                   candidate["scenes"] = normalized
