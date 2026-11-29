@@ -11,12 +11,13 @@ import argparse
 import json
 import os
 import re
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 try:
-    from scripts.approval_gate import load, record_decision, record_private_upload_receipt, record_public_schedule, save, sha256
+    from scripts.approval_gate import load, record_decision, record_public_schedule, save, sha256
 except ModuleNotFoundError as exc:  # direct execution: python scripts/telegram_approval.py
     if exc.name not in {"scripts", "scripts.approval_gate"}:
         raise
@@ -153,6 +154,12 @@ def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_gra
         )
         if ok:
             if approval_granter is None:
+                # The poll workflow runs with the private agent as its working
+                # directory; explicitly add it so the pinned autonomy module is
+                # imported rather than an unrelated controller module.
+                agent_root = str(Path.cwd())
+                if agent_root not in sys.path:
+                    sys.path.insert(0, agent_root)
                 import autonomy
                 approval_granter = autonomy.grant_human_approval
             receipt = request["private_upload_receipt"]
