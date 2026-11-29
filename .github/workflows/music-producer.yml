@@ -4,9 +4,6 @@ on:
     paths:
       - "MUSIC_PRODUCER_START.md"
   workflow_dispatch:
-  schedule:
-    # Tue/Thu/Sat 08:30 America/Bogota. Quotas may prevent successful generation.
-    - cron: "30 13 * * 2,4,6"
 permissions:
   contents: read
 concurrency:

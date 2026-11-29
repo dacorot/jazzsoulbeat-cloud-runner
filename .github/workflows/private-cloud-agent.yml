@@ -1,9 +1,6 @@
 name: Jazz Soul Beat private cloud agent
 
 on:
-  push:
-    paths:
-      - "PRIVATE_CLOUD_AGENT_START.md"
   # Production schedule intentionally disabled until a bounded, individually rights-verified
   # track manifest can be restored without scanning the full library.
   workflow_dispatch:
@@ -34,11 +31,6 @@ on:
         description: "Slug de temporada (solo seasonal; por ejemplo halloween)"
         required: false
         type: string
-      agent_ref:
-        description: "Rama o SHA del agente privado que se validará"
-        required: true
-        default: fix/real-music-and-cinematic-motion
-        type: string
       genre:
         description: "Género único del video"
         required: true
@@ -66,26 +58,16 @@ jobs:
       HOURS: ${{ github.event_name == 'workflow_dispatch' && inputs.hours || '2' }}
       COLLECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.collection || 'evergreen' }}
       SEASON: ${{ github.event_name == 'workflow_dispatch' && inputs.season || '' }}
-      AGENT_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.agent_ref || 'fix/real-music-and-cinematic-motion' }}
       GENRE: ${{ github.event_name == 'workflow_dispatch' && inputs.genre || 'jazz' }}
     steps:
       - name: Check out public controller
         uses: actions/checkout@v4
 
-      - name: Validate private agent ref
-        env:
-          AGENT_REF: ${{ env.AGENT_REF }}
-        run: |
-          if [[ -z "$AGENT_REF" || ! "$AGENT_REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ || "$AGENT_REF" == *..* || "$AGENT_REF" == */ || "$AGENT_REF" == *//* ]]; then
-            echo "Rama o SHA del agente no válida."
-            exit 1
-          fi
-
       - name: Check out private agent (read-only token)
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: ${{ env.AGENT_REF }}
+          ref: fe879eadcd787015220673ecde4cc1a6909b1c83
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false

@@ -1,9 +1,6 @@
 name: Jazz Soul Beat - Retry exact private YouTube upload
 
 on:
-  push:
-    paths:
-      - ".github/workflows/retry-private-youtube-upload.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,6 +18,11 @@ jobs:
   upload:
     name: Restore and upload the exact validated production artifact
     runs-on: ubuntu-latest
+    steps:
+      - name: Fail closed — stale artifact predates the trusted rights gate
+        run: |
+          echo "::error::Private upload recovery is disabled for the stale 2026-11-25 artifact. A new upload requires current track-level rights evidence, QA and an exact SHA-bound release permit."
+          exit 1
     timeout-minutes: 30
     steps:
       - name: Check out private agent
