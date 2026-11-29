@@ -229,3 +229,12 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 - GUARDRAILS: mejora operativa en `main` al bloquear intake/fallbacks conocidos; todavía parcial hasta auditar todas las rutas alternativas y comprobar que ningún supervisor las reactiva.
 - FEEDBACK LOOP, AGENT EVALS y Skill Enforcement: siguen parciales; no hay evidencia nueva de coordinador multiagente persistente ni enforcement transversal a Codex.
 - La solicitud de crear una tarea diaria de ChatGPT no pudo completarse: el plan alcanzó el límite de 3 automatizaciones activas. No se modificó ninguna automatización existente. Esto no afecta los schedulers ni la autonomía de GitHub Actions.
+
+
+### Evidencia de workflows posteriores al merge — 2026-11-29 16:12 UTC
+- Runner merge SHA `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`: Agent readiness run `46282508045` terminó SUCCESS; development agents supervisor run `46282508126` terminó SUCCESS con 8/8 jobs exitosos; ACE-Step Adapter QA run `46282507987` terminó SUCCESS; production watchdog run `46282508044` terminó SUCCESS.
+- El job de integración del supervisor reportó `322 passed, 1 skipped, 155 subtests passed`; safety boundaries `60 passed, 30 subtests passed`; autonomy/PDCA `53 passed, 24 subtests passed`. Son pruebas de la rama productiva del agente que el workflow checkouteó por nombre; el log consultado no expuso SHA exacto del agente, por lo que no se atribuye el resultado al head de PR #25.
+- ACE-Step Adapter QA ejecutó tests unitarios con respuestas de proveedor simuladas; el log muestra escenarios de timeout/error y no evidencia de audio real generado. No se usó proveedor de pago ni fallback Stable Audio 3.
+- El watchdog post-merge confirmó explícitamente que el batch de música de terceros está pausado y no despachó el batch en esa ejecución. La producción visual no se re-disparó porque el ciclo anterior estaba dentro de la ventana de enfriamiento.
+- El commit del merge sí disparó validaciones automáticas; no se ejecutó ningún proceso de audio de terceros, render de video de producción ni escritura en Drive en estos jobs reportados.
+- La automatización diaria de ChatGPT no pudo crearse porque la cuenta alcanzó el límite de 3 tareas programadas activas. No se pausó ni modificó ninguna existente; la programación de GitHub Actions es independiente.
