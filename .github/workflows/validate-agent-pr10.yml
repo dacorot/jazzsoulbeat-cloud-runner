@@ -189,6 +189,26 @@ jobs:
               import json
               import shutil
               candidate = json.loads(manifest_path.read_text(encoding="utf-8"))
+              # Reconcile the current manifest with existing seed/candidate
+              # manifests so environmental-motion metadata is not lost.
+              metadata_by_name = {}
+              manifest_sources = [
+                  scene_dir.parent / "seed_scenes" / "SCENE_MANIFEST.json",
+                  scene_dir.parent / "candidate_scenes" / "CANDIDATE_MANIFEST.json",
+                  manifest_path,
+              ]
+              for source_manifest in manifest_sources:
+                  if not source_manifest.is_file():
+                      continue
+                  try:
+                      source_payload = json.loads(source_manifest.read_text(encoding="utf-8"))
+                  except (OSError, ValueError):
+                      continue
+                  for source_row in source_payload.get("scenes", []):
+                      if isinstance(source_row, dict):
+                          source_name = Path(str(source_row.get("file", ""))).name
+                          if source_name:
+                              metadata_by_name.setdefault(source_name, {}).update(source_row)
               rows = candidate.get("scenes", [])
               normalized = []
               for row in rows:
@@ -205,7 +225,8 @@ jobs:
                   destination = scene_dir / source.name
                   if source.resolve() != destination.resolve():
                       shutil.copy2(source, destination)
-                  item = dict(row)
+                  item = dict(metadata_by_name.get(destination.name, {}))
+                  item.update(row)
                   item["file"] = destination.name
                   item["relative_path"] = destination.name
                   normalized.append(item)
