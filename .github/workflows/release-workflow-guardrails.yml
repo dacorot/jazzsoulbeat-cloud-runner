@@ -7,6 +7,7 @@ on:
       - ".github/workflows/build-first-review-video.yml"
       - ".github/workflows/build-approved-video-review.yml"
       - ".github/workflows/retry-private-youtube-upload.yml"
+      - ".github/workflows/private-agent-autofix.yml"
       - ".github/workflows/schedule-approved-youtube-publication.yml"
       - ".github/workflows/music-producer.yml"
       - ".github/workflows/development-agents-supervisor.yml"
