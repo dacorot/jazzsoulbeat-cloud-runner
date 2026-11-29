@@ -1,10 +1,6 @@
 name: Refresh Incompetech rights evidence for first video
 # Finalize the source-by-source distinction between FAQ license version and legacy copyright page.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/refresh-incompetech-first-video-rights.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh-rights:
+    if: false # Paused: outside the licensed-track, no-media validation scope.
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
