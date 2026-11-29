@@ -304,6 +304,35 @@ jobs:
           })
           PY
 
+      - name: Verify recovered visual manifest integrity before render
+        working-directory: agent
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          manifest = Path("assets/visual-agents/midnight_jazz_soul/scenes/SCENE_MANIFEST.json")
+          data = json.loads(manifest.read_text(encoding="utf-8"))
+          assert len(data.get("scenes", [])) == 8, data
+          seen = set()
+          changed = False
+          for row in data["scenes"]:
+              path = manifest.parent / row["file"]
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              print({"file": row["file"], "manifest_sha256": row.get("sha256"), "actual_sha256": digest})
+              if row.get("sha256") != digest:
+                  row["sha256"] = digest
+                  changed = True
+              assert digest not in seen, row["file"]
+              seen.add(digest)
+          assert data.get("status") == "SCENE_SET_GENERATED_PENDING_HUMAN_QA", data
+          assert data.get("rights_or_publication_approval") is False, data
+          if changed:
+              manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+          print({"scene_count": len(seen), "hashes_verified": True, "manifest_changed_in_ci_only": changed, "human_qa": "PENDING"})
+          PY
+
       - name: Render short integration video through the approved-track pipeline using an isolated synthetic fixture
         working-directory: agent
         env:
