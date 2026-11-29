@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: fix/real-music-and-cinematic-motion
+          ref: 0f48f874343ff2d221e1ba3a4516cf0c26762009
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false
