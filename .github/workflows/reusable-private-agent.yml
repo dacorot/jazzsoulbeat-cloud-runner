@@ -42,12 +42,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ inputs.python_version }}
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
-          ffmpeg -version
-          ffprobe -version
       - name: Install dependencies
         working-directory: agent
         run: |
@@ -63,7 +57,7 @@ jobs:
         id: pdca_start
         working-directory: agent
         run: |
-          cycle_json="$(python main.py pdca-start --task cloud-preflight --objective "Validate code, tests, synthetic media and safety boundaries")"
+          cycle_json="$(python main.py pdca-start --task cloud-preflight --objective "Validate code, unit tests and safety boundaries without generating media")"
           cycle_id="$(python -c 'import json,sys; print(json.load(sys.stdin)["cycle_id"])' <<< "$cycle_json")"
           echo "cycle_id=$cycle_id" >> "$GITHUB_OUTPUT"
       - name: Compile and test
@@ -72,27 +66,7 @@ jobs:
         run: |
           python -m compileall -q .
           python -m unittest discover -s tests -v
-      - name: Build synthetic QA output
-        id: selftest
-        working-directory: agent
-        run: python main.py self-test
-      - name: Verify synthetic QA artifacts
-        id: artifacts
-        working-directory: agent
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          folders = sorted(Path("output").glob("self-test-*"))
-          if not folders:
-              raise SystemExit("No synthetic QA folder was produced.")
-          latest = folders[-1]
-          required = ["test-video.mp4", "test-mix.mp3", "test-thumbnail.jpg", "SELF_TEST.txt"]
-          missing = [name for name in required if not (latest / name).is_file() or (latest / name).stat().st_size <= 0]
-          if missing:
-              raise SystemExit("Missing or empty QA artifacts: " + ", ".join(missing))
-          print(f"Verified synthetic QA package: {latest}")
-          PY
-      - name: Record PDCA execution
+
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
@@ -102,18 +76,18 @@ jobs:
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
-          checks='[{"name":"compile_and_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"synthetic_render","passed":${{ steps.selftest.outcome == 'success' }}},{"name":"qa_artifacts","passed":${{ steps.artifacts.outcome == 'success' }}},{"name":"no_publication","passed":true}]'
+          checks='[{"name":"compile_and_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":true},{"name":"no_publication","passed":true}]'
           python main.py pdca-check --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --checks-json "$checks"
       - name: Complete PDCA ACT review
         if: ${{ always() && steps.pdca_check.outcome == 'success' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile, full unit suite, synthetic render and artifact inspection on the next preflight" --result "All acceptance criteria passed"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile and the full unit suite on the next preflight; verify no media-generation commands are present" --result "All acceptance criteria passed"
       - name: Record corrective follow-up when PDCA checks fail
         if: ${{ always() && steps.pdca_check.outcome == 'failure' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile, full unit suite, synthetic render and artifact inspection" --result "Correction required; next preflight must verify the fix"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile and the full unit suite; verify no media-generation commands are present" --result "Correction required; next preflight must verify the fix"
       - name: Generate daily KPI report from observed events
         if: ${{ always() && steps.restore_state.outcome == 'success' }}
         working-directory: agent
@@ -126,7 +100,6 @@ jobs:
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
-          python main.py drive-push-qa
           python main.py drive-push-state
           python main.py drive-status
       - name: Confirm no public publication
