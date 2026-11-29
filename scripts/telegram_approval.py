@@ -214,6 +214,17 @@ def notify(args: argparse.Namespace) -> int:
     return 0
 
 
+def find_request_ledger(ledger_paths: list[Path], request_id: str) -> Path | None:
+    """Locate the unique ledger that owns a Telegram request ID."""
+    matches = []
+    for path in ledger_paths:
+        if request_id in load(path).get("requests", {}):
+            matches.append(path)
+    if len(matches) > 1:
+        raise ValueError("duplicate_request_id_across_approval_ledgers")
+    return matches[0] if matches else None
+
+
 def poll_once(args: argparse.Namespace) -> int:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     reviewer_id = os.environ.get("JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID", "").strip()
@@ -255,7 +266,7 @@ def main() -> int:
     apply.add_argument("--reviewer-id", default=os.environ.get("JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID", ""))
     apply.set_defaults(func=lambda args: _apply_cli(args))
     poll = sub.add_parser("poll-once")
-    poll.add_argument("--ledger", type=Path, required=True)
+    poll.add_argument("--ledger", type=Path, nargs="+", required=True)
     poll.add_argument("--offset-file", type=Path, required=True)
     poll.set_defaults(func=poll_once)
     args = parser.parse_args()
