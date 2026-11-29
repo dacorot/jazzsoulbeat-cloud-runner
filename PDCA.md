@@ -216,7 +216,7 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 ### Corrección propuesta en rama aislada
 - Rama: `safety/hold-unbounded-library-production-20261129`, basada en el merge de Safety PR #50 `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`.
 - Se elimina el schedule de 48 horas del workflow privado.
-- Se bloquea `build-evergreen` antes de restaurar o escanear la biblioteca; `self-test` sintético permanece disponible manualmente.
+- Se bloquea `build-evergreen` antes de restaurar o escanear la biblioteca; la opción `self-test` y la generación sintética de medios también se eliminaron para cumplir la política de validación sin audio/video.
 - El watchdog deja de despachar producción privada automáticamente; mantiene su supervisión y el bloqueo de intake de terceros.
 - Se actualiza este registro y README para que no contradigan el comportamiento real.
 
