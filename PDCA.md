@@ -120,3 +120,33 @@ The initial editorial/identity KPIs from the reference model are adapted to Jazz
 ### Improvement acceptance
 
 A proposed improvement is not considered successful merely because code changed. The agent must state the observed defect, root cause, bounded correction, regression test and measured result. A correction that fails verification returns to the queue; it does not silently close the defect.
+
+
+## Registro operativo y congelación de adquisición de audio — 2026-11-29
+
+### Evidencia revisada en GitHub
+- library-growth-supervisor run 46229752092 (main SHA a074a9dd2aa3936c68aeb06bcc15f9855a7b5255): descargó 42 pistas Incompetech al runner en estado pendiente. La comprobación Ketsa falló por no poder verificar la política CC BY 4.0; la auditoría Incompetech falló por identificador inválido en el recibo. No hubo nuevas aprobaciones. El estado restaurado informó 19 pistas aprobadas y 4.215,59 s efectivos, cifra aún no reconciliada con el forense de derechos y por debajo de las 7.200 s necesarias.
+- Validación de la rama correctiva correction/jazzsoulbeats-mix-gates-20261128, run 46268834396, se ejecutó sobre el runner SHA fc00eef67aa9cd9b030c296ec6c469df3aa1ab05 y terminó success: 340 pruebas y render sintético de 36 s en H.264 2560×1440 + AAC. No valida un video de 2–3 h ni música real. La rama avanzó después a 38980c0549fedd98906c455e1c7215514051f15a; ese SHA todavía requiere una ejecución propia.
+- El mismo run 46268834396 ejecutó un intake no permitido: 146 archivos de audio de catálogo (225,36 min) fueron descargados/rehidratados en el runner; 0 candidatos coherentes y 0 elegibles. Los MP3 existentes en Drive quedaron unchanged; sí se persistieron recibos, informes y manifiesto en la carpeta privada output/music-catalog-20261129. No se aprobó ninguna pista.
+- El run 46261053715 de música original usó STABLE_AUDIO3_FALLBACK para dos candidatos después de agotar la cuota gratuita de ACE-Step. Permanecen PENDING_HUMAN_LISTENING; Stable Audio 3 no está autorizado.
+- El run visual 46264274956 falló: 7 de 8 escenas generadas; Cloudflare devolvió 403 de verificación de facturación y Hugging Face indicó cuota gratuita 0. No se habilitó facturación.
+- El watchdog visual 46259272284 falló porque encontró 4 escenas independientes frente a 48 exigidas. El preflight 46248084035 también terminó en failure y sigue pendiente de diagnóstico.
+- El render sintético de 36 s no es el video objetivo. Existe un paquete privado de revisión de 2 h anterior, pero no es publicable: usa música con derechos pendientes y mantiene QA humana pendiente.
+
+### Decisión de seguridad
+Hasta que exista evidencia individual completa para cada pista (fuente oficial, licencia aplicable, derechos de composición y master, sincronización, uso comercial, atribución y Content ID), quedan bloqueados descarga, staging, escucha técnica, análisis, mezcla, promoción e importación de audio de terceros. Se permite únicamente investigación de metadatos sin descargar audio mediante el workflow existente music-agents.yml. Stable Audio 3 permanece no autorizado; ACE-Step puede continuar solo con cuota gratuita y sin fallback.
+
+Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Ketsa, descubrimiento paralelo, Open Lo-Fi, Jahzzar y Stable Audio 3, elimina el fallback no autorizado y añade regresiones. El cambio queda pendiente de revisión/merge; main no fue modificado. No se borraron ni alteraron archivos de Drive, recibos ni estados de derechos.
+
+### Estado de los pilares
+- FEEDBACK LOOP: PARCIAL — memoria, PDCA y aprendizaje de transiciones existen; falta demostrar que defectos recurrentes se convierten automáticamente en propuestas versionadas de Skills.
+- AGENT EVALS: PARCIAL — 340 pruebas unitarias y render sintético; falta el coordinador que genere exámenes, ejecute agentes en paralelo, puntúe resultados y repita hasta mejorar Skills.
+- GUARDRAILS: PARCIAL — gates de derechos, permisos y SHA existen, pero las rutas de adquisición descritas arriba los eludían; el bloqueo propuesto aún no está activo en main.
+- Skill Enforcement: PARCIAL — hook fail-closed y pruebas existen; no está demostrado que todos los entrypoints y Codex queden obligados a cumplir Skills.
+
+### Siguiente dependencia crítica
+1. Revisar y fusionar el PR de congelación antes del siguiente ciclo programado de crecimiento; no hacer merge automáticamente.
+2. Validar documentalmente, sin descargar ni analizar audio, un subconjunto pequeño de pistas Incompetech/Ketsa y cerrar la matriz de derechos por pista.
+3. Auditar la discrepancia entre las 19 pistas marcadas como aprobadas y el forense de 56 pistas RIGHTS_INCOMPLETE.
+4. Revalidar la rama correctiva actual en su SHA exacto y preparar su PR privado por separado.
+5. Recuperar un paquete visual coherente y QA humana; después construir el video de 2–3 h únicamente con música elegible.
