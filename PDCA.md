@@ -193,3 +193,13 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 1. Revisión humana y autorización de merge de Safety PR #50 para impedir nuevos fallbacks Stable Audio 3; no fusionar automáticamente.
 2. Después, revisar PR #25 y cerrar los huecos de Skill Enforcement y de los tres pilares.
 3. Mantener las 56 pistas `RIGHTS_INCOMPLETE` fuera de producción; no generar el video objetivo hasta disponer de música autorizada y QA visual/auditiva.
+
+
+## Mitigación adicional — 2026-11-29 15:20 UTC / 10:20 Colombia
+
+- La consulta de Actions confirmó que el workflow `.github/workflows/original-music-library-batch.yml` sigue activo en `main`: run 46276017134, SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`, evento schedule.
+- Su log confirmó que, tras `blocked_free_quota` de ACE-Step, volvió a invocar `STABLE_AUDIO3_FALLBACK` para `lofi/candidate-025` y `jazz/candidate-026`. Los candidatos quedaron `PENDING_HUMAN_LISTENING`, `rights_verified=false`, `eligible_for_video_assembly=false`; se persistieron en Drive privado. No se modificaron originales ni se intentó YouTube.
+- El workflow de crecimiento de biblioteca también se ejecutó desde el mismo SHA: run 46276076596. Reportó 19 aprobadas, 4.791,59 s brutos y 4.215,59 s efectivos, pero también intentó `download-ketsa` y `download-incompetech`. Este resultado no reconcilia el forense anterior de 0/56; no se toma como autorización nueva.
+- Mitigación aplicada en la rama de Safety PR #50: se eliminó el disparador horario `0 * * * *` del workflow `.github/workflows/original-music-library-batch.yml`; se conserva `workflow_dispatch` para ejecución manual revisada. El workflow no queda bloqueado en `main` hasta que PR #50 sea revisado y fusionado.
+- Commit de mitigación: `cb940f93d64aad6d0bd88d4f80547460017fc7f2`; blob verificado `c194ca1f329d9f7f8a04c1ce92ea3806a5ebe183`. PR #50 sigue abierto, base `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`; no merge ni ejecución de workflows.
+- Próxima dependencia crítica: revisión y autorización humana para fusionar PR #50. Mientras permanezca abierto, los horarios de `main` pueden volver a ejecutar rutas antiguas. No se debe ejecutar manualmente el batch.
