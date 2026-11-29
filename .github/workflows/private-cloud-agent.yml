@@ -67,7 +67,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: fe879eadcd787015220673ecde4cc1a6909b1c83
+          ref: 88bed30e9428f7d509608a6f9cd65afc8df1985a
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false
@@ -78,13 +78,6 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: agent/requirements.txt
-
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
-          ffmpeg -version
-          ffprobe -version
 
       - name: Install agent dependencies
         working-directory: agent
@@ -412,20 +405,24 @@ jobs:
           objective: Execute the explicitly requested cloud task, verify its outputs and preserve all publication and rights gates
           drive_token_json: ${{ secrets.DRIVE_TOKEN_JSON }}
 
-      - name: Render short visual proof before longform
+      - name: Validate reviewed background image without generating media
         id: visual_proof
         if: ${{ steps.restore_library.outcome == 'success' && env.TASK == 'build-evergreen' && steps.production_gate.outputs.eligible == 'true' }}
         working-directory: agent
         run: |
           set -euo pipefail
-          proof_image="$(find assets/visual-agents/approved-style-samples -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) | sort | head -n 1)"
-          test -n "$proof_image" || { echo "No approved visual proof image found"; exit 1; }
-          mkdir -p output/visual-proof
-          ffmpeg -nostdin -y -loglevel error -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 10 output/visual-proof/silence.wav
-          ffmpeg -nostdin -y -loglevel error -loop 1 -i "$proof_image" -i output/visual-proof/silence.wav \
-            -t 10 -vf "scale=2560:1440:force_original_aspect_ratio=decrease,pad=2560:1440:(ow-iw)/2:(oh-ih)/2" \
-            -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -ar 48000 -ac 2 output/visual-proof/proof.mp4
-          ffprobe -v error -show_entries stream=width,height,codec_name -of json output/visual-proof/proof.mp4
+          proof_image="assets/visual-agents/approved-style-samples/modernized_scenes/late_night_jazz_lounge_v1.png"
+          test -s "$proof_image" || { echo "No reviewed background image found"; exit 1; }
+          python - "$proof_image" <<'PY'
+          import hashlib, sys
+          from pathlib import Path
+          from PIL import Image
+          path = Path(sys.argv[1])
+          with Image.open(path) as image:
+              image.verify()
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          print({"image": path.name, "sha256": digest, "bytes": path.stat().st_size})
+          PY
 
       - name: Build an evergreen or seasonal video
         id: build_video

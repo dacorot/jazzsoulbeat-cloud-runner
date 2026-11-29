@@ -19,7 +19,7 @@ jobs:
     uses: ./.github/workflows/reusable-private-agent.yml
     with:
       agent_repository: dacorot/jazzsoulbeat-agent
-      agent_ref: fix/real-music-and-cinematic-motion
+      agent_ref: 88bed30e9428f7d509608a6f9cd65afc8df1985a
       python_version: "3.11"
     secrets:
       PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
