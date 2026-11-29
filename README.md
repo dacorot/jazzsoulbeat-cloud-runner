@@ -71,3 +71,15 @@ pan, parallax, or scene montage. Rain is fail-closed and may render only with a
 verified window mask; otherwise the review renderer uses steam-only motion.
 
 Audio assembly also enforces a 32-second equal-power crossfade and rejects insufficient effective duration.
+
+
+## Estado operativo vigente — 2026-11-29
+
+Este apartado prevalece sobre cualquier descripción histórica de cadencias automáticas anterior.
+
+- El Safety PR #50 quedó integrado en `main` mediante merge commit `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`. La adquisición de audio de terceros y el fallback Stable Audio 3 permanecen bloqueados.
+- La producción musical automática queda en pausa: el workflow `private-cloud-agent.yml` ya no tiene calendario de 48 horas y el watchdog no despacha ciclos privados automáticamente.
+- La tarea `build-evergreen` también falla cerrado antes de restaurar o escanear la biblioteca. El flujo actual no define una restauración acotada a una shortlist de pistas con derechos acreditados individualmente.
+- Se conserva `self-test` para validación sintética manual; no equivale a música real ni a un video final de 2–3 horas.
+- La producción solo se reanudará cuando exista un mecanismo que restaure exclusivamente un subconjunto explícito, pequeño y verificablemente autorizado, con duración suficiente. No se procesará la biblioteca completa para buscar elegibilidad.
+- YouTube permanece privado y sujeto a los gates de derechos, QA y aprobación aplicables. No se modifica ni elimina ningún original de Drive.
