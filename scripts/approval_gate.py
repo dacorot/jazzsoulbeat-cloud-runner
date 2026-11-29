@@ -284,7 +284,7 @@ def record_rights_review(ledger: dict, request_id: str, reviewer_id: str,
     return True, "ok", {"status": request["status"], "request_id": request_id,
                          "creative_approval": True, "rights_verified": verified,
                          "eligible_for_video_assembly": verified,
-                         "private_upload_approval": False, "youtube_upload": "NOT_AUTHORIZED"}
+                         "youtube_upload": "NOT_AUTHORIZED"}
 
 
 def decide(args: argparse.Namespace) -> int:
