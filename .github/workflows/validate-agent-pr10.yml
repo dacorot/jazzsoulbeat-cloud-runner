@@ -1,7 +1,7 @@
 name: Validate Jazz Soul Beat agent correction branch
 # Isolated synthetic fixture validates metadata gates, FFmpeg mixing, scene-aware animation, 2K QHD background normalization and 2560x1440 video output; it is not production music.
 # Every run checks out the current private PR branch and logs its exact commit SHA. The synthetic fixture supplies explicit test-only metadata to exercise the production gate. The suite also exercises Ketsa policy-link validation and the isolated audition-pack guards. It also asserts license links and modification notices in per-track credits. Latest unit-test assertion wording has been aligned with the explicit failure message. Tracklist timestamps now subtract the shared crossfade duration. The first minute now uses YouTube-friendly zero-padded MM:SS timestamps. The review-pack command now optionally renders a private ambient-motion MP4 and provenance hashes. Provenance now records the exact private-agent and controller revisions.
-# Fixture audio is synthetic and test-only; it is never approved in the production library or uploaded. Drive artifact assertion now follows the store's deterministic lexical path order.
+# Fixture audio is synthetic and test-only. This validation workflow performs no catalog intake or third-party audio download. Drive visual assets, when restored, are read-only.
 # The suite verifies source-tag groove continuity, a strict greater-than-three-minute production track minimum, a six-minute preferred track length, 18-second equal-power qsin/iqsin crossfades, and a private audition capped at the first eight eligible full-length candidates, each longer than 3 minutes with up to 6 minutes of preview audio. It also verifies private Drive artifact URLs with SHA-256, prefix-scoped restores, early stopping in quality-ranked Ketsa discovery, sequential audio crossfades, source-tag seasonal music ordering, explicit human-free seasonal prompts, seamless falling autumn leaves, approval-gated playlist copies, and safe stale-copy cleanup, and exact rejected-run pruning and empty playlist directory creation and concise sync reporting. Ketsa discovery now resolves official WordPress taxonomy tags for explicit genre, instrument, mood and energy metadata before ranking. The rejected procedural generator and its CLI entry point have been removed from the private agent branch. Ketsa audition packs and discovery now restrict candidates to explicit Jazz, Soul, lo-fi, Hip Hop, Boom Bap, Trip Hop or R&B tags; broad funk-only, R&B-only, generic instrumental-only and unrelated tracks are excluded; trip-hop is explicitly supported by the library gate and curator ranking; generic instrumental-only and R&B-only entries cannot pass discovery. Current fixture includes explicit genre/instrument/mood fields required by the production curator.
 
 # Refresh trigger: rerun against the latest private-agent branch head after non-anime prompt and regression-test fixes.
@@ -87,7 +87,7 @@ jobs:
         working-directory: agent
         run: python -m unittest discover -s tests -v
 
-      - name: Audit feedback evals guardrails and skill enforcement
+      - name: Inventory pillar modules without claiming operational enforcement
         working-directory: agent
         run: |
           python - <<'PY'
@@ -106,7 +106,7 @@ jobs:
           enforcement = enforce_for_task("integration")
           print("SKILL_ENFORCEMENT: ENFORCED; runtime fail-closed hook active")
           print("SKILL_ENFORCEMENT_BEHAVIOR:", enforcement)
-          print("GUARDRAIL_CHECK: YouTube upload remains disabled; fixture uses synthetic audio only; Drive writes are absent.")
+          print("VALIDATION_SCOPE: synthetic audio only; read-only Drive visual restore may occur; no Drive push or YouTube upload.")
           PY
 
       - name: Run real FFmpeg synthetic video self-test
@@ -379,252 +379,8 @@ jobs:
           rm -f "$VIDEO" production-probe.json "$RUN_DIR/mix.mp3" "$RUN_DIR/thumb.jpg" "$RUN_DIR/description.txt" "$RUN_DIR/MUSIC_SOURCE.txt"
           rm -f tracks/ci/fixture.mp3 validation-background.jpg
 
-      - name: Confirm no publishing or Drive writes
+      - name: Confirm no publishing or Drive push
         run: |
-          echo "Production render only: no YouTube credentials, upload, Google Drive restore, or Drive push."
+          echo "Synthetic integration only: no third-party audio download, no Drive push, no YouTube upload. Existing visual assets may be restored read-only from private Drive."
 
 
-  catalog:
-    name: Official music catalog intake
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      JSB_DB_PATH: /tmp/jazzsoulbeat-catalog-${{ github.run_id }}.sqlite3
-    steps:
-      - name: Check out public validation controller
-        uses: actions/checkout@v4
-
-      - name: Check out private agent
-        uses: actions/checkout@v4
-        with:
-          repository: dacorot/jazzsoulbeat-agent
-          ref: correction/jazzsoulbeats-mix-gates-20261128
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
-          path: agent
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        working-directory: agent
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-
-      - name: Build new official-source catalog
-        working-directory: agent
-        env:
-          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import csv
-          import hashlib
-          import json
-          import shutil
-          from datetime import datetime, timezone
-          from pathlib import Path
-          import requests
-          import mutagen
-          import ketsa_catalog
-          import incompetech_catalog
-          import incompetech_download
-          import incompetech_source_audit
-          import incompetech_track_pages
-
-          root = Path("output/music-catalog-20261129")
-          root.mkdir(parents=True, exist_ok=True)
-          audio_root = root / "audio"
-          ketsa_dir = audio_root / "ketsa"
-          incompetech_dir = audio_root / "incompetech"
-          ketsa_dir.mkdir(parents=True, exist_ok=True)
-          incompetech_dir.mkdir(parents=True, exist_ok=True)
-
-          # Official catalog discovery and official-domain downloads only.
-          ketsa_error = None
-          ketsa_rows = []
-          try:
-              ketsa_receipt, ketsa_rows = ketsa_catalog.download(limit=100, review_dir=ketsa_dir)
-              shutil.copy2(ketsa_receipt, root / "ketsa_download_receipt.json")
-              ketsa_csv = Path("output/ketsa_candidates.csv")
-              if ketsa_csv.is_file():
-                  shutil.copy2(ketsa_csv, root / "ketsa_candidates.csv")
-          except Exception as exc:
-              ketsa_error = {"type": type(exc).__name__, "message": str(exc), "status": "BLOCKED_FAIL_CLOSED"}
-              (root / "ketsa_policy_block.json").write_text(json.dumps(ketsa_error, ensure_ascii=False, indent=2), encoding="utf-8")
-              print({"ketsa": ketsa_error})
-
-          inc_path, inc_candidates = incompetech_catalog.discover()
-          if Path(inc_path).is_file():
-              shutil.copy2(inc_path, root / "incompetech_candidates.csv")
-          inc_source_csv, inc_source_evidence, _ = incompetech_source_audit.audit_current_sources(review_dir=root / "incompetech-rights")
-          inc_pages_csv, inc_pages_evidence, _ = incompetech_track_pages.audit_track_pages(review_dir=root / "incompetech-rights")
-          for source in (inc_source_csv, inc_source_evidence, inc_pages_csv, inc_pages_evidence):
-              if Path(source).is_file():
-                  shutil.copy2(source, root / Path(source).name)
-
-          # Stage official Incompetech downloads into this new catalog folder.
-          inc_receipt, inc_download_rows = incompetech_download.download_curated(review_dir=incompetech_dir)
-          if Path(inc_receipt).is_file():
-              shutil.copy2(inc_receipt, root / "incompetech_download_receipt.json")
-
-          # Official YouTube Audio Library documentation; individual Studio
-          # catalogue entries remain pending if account/API access is unavailable.
-          yt_urls = [
-              "https://www.youtube.com/audiolibrary",
-              "https://support.google.com/youtube/answer/3376882",
-          ]
-          yt_evidence = []
-          for url in yt_urls:
-              response = requests.get(url, timeout=(15, 45), headers={"User-Agent": "JazzSoulBeatAgent/1.0"})
-              response.raise_for_status()
-              body = response.content
-              yt_evidence.append({"url": url, "http_status": response.status_code, "sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)})
-          (root / "youtube_audio_library_evidence.json").write_text(json.dumps({
-              "checked_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "official_urls": yt_evidence,
-              "individual_catalog_status": "PENDING_ACCOUNT_LEVEL_CATALOG_ACCESS",
-              "approval_count": 0,
-              "note": "General documentation is not treated as individual-track authorization.",
-          }, ensure_ascii=False, indent=2), encoding="utf-8")
-
-          # Make one immutable manifest with per-file hashes and available
-          # metadata. Rights remain pending unless every field is explicit.
-          inc_by_filename = {}
-          for entry in inc_download_rows:
-              if isinstance(entry, dict) and entry.get("filename"):
-                  inc_by_filename[str(entry["filename"])] = entry
-          inc_by_title = {str(entry.get("title", "")).casefold(): entry for entry in inc_candidates if isinstance(entry, dict)}
-          ketsa_by_filename = {}
-          ketsa_by_title = {}
-          for entry in ketsa_rows:
-              if not isinstance(entry, dict):
-                  continue
-              if entry.get("file"):
-                  ketsa_by_filename[Path(str(entry["file"])).name] = entry
-              if entry.get("title"):
-                  ketsa_by_title[str(entry["title"]).casefold()] = entry
-          rows = []
-          for path in sorted(audio_root.rglob("*")):
-              if not path.is_file() or path.is_symlink():
-                  continue
-              digest = hashlib.sha256(path.read_bytes()).hexdigest()
-              source_entry = inc_by_filename.get(path.name, {})
-              if not source_entry:
-                  source_entry = inc_by_title.get(path.stem.casefold(), {})
-              if not source_entry:
-                  source_entry = ketsa_by_filename.get(path.name, {})
-              if not source_entry:
-                  source_entry = ketsa_by_title.get(path.stem.casefold(), {})
-              item = {
-                  "file": str(path.relative_to(root)),
-                  "sha256": digest,
-                  "bytes": path.stat().st_size,
-                  "source_stage": "official_source_review",
-                  "source_catalog": "Incompetech official" if "incompetech" in str(path).casefold() else "Ketsa official",
-                  "title": source_entry.get("title"),
-                  "author": source_entry.get("artist", "Kevin MacLeod" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
-                  "official_individual_url": source_entry.get("source_url"),
-                  "official_download_url": source_entry.get("download_url") or source_entry.get("source_url"),
-                  "license_url": source_entry.get("license_url", "https://creativecommons.org/licenses/by/4.0/"),
-                  "license_evidence_url": source_entry.get("license_evidence_url"),
-                  "attribution_exact": source_entry.get("attribution") or ("{title} Kevin MacLeod (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0\\nhttps://creativecommons.org/licenses/by/4.0/" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
-                  "permission_commercial_monetization": source_entry.get("permission"),
-                  "genre": source_entry.get("genre"),
-                  "instruments": source_entry.get("instruments"),
-                  "mood": source_entry.get("mood"),
-                  "energy": source_entry.get("energy"),
-                  "feel": source_entry.get("feel"),
-                  "content_id_conditions": "NOT_SPECIFIED_IN_INDIVIDUAL_EVIDENCE",
-              }
-              try:
-                  audio = mutagen.File(path)
-                  item["duration_seconds"] = round(float(audio.info.length), 2) if audio and getattr(audio, "info", None) else None
-                  item["bpm"] = None
-                  if audio and getattr(audio, "tags", None):
-                      for key in ("TBPM", "BPM", "bpm"):
-                          value = audio.tags.get(key)
-                          if value is not None:
-                              item["bpm"] = str(value)
-                              break
-              except Exception as exc:
-                  item["metadata_error"] = type(exc).__name__
-              item.update({
-                  "composition_rights": "PENDING_INDIVIDUAL_EVIDENCE",
-                  "recording_master_rights": "PENDING_INDIVIDUAL_EVIDENCE",
-                  "sync_rights": "PENDING_INDIVIDUAL_EVIDENCE",
-                  "commercial_monetization": "PENDING_INDIVIDUAL_EVIDENCE",
-                  "content_id": "PENDING_INDIVIDUAL_EVIDENCE",
-                  "eligible_for_production": False,
-              })
-              rows.append(item)
-          staged_duration = sum(float(row.get("duration_seconds") or 0) for row in rows)
-          coherent = [
-              row for row in rows
-              if not any(term in str(row.get("energy", "")).casefold() for term in ("high", "upbeat", "energetic", "driving", "fast", "dance"))
-              and any(term in " ".join(str(row.get(key, "") or "") for key in ("genre", "mood", "feel")).casefold()
-                      for term in ("jazz", "soul", "lofi", "lo-fi", "smooth", "relaxed", "chill", "downtempo", "lounge"))
-          ]
-          coherent_duration = sum(float(row.get("duration_seconds") or 0) for row in coherent)
-          manifest = {
-              "catalog_id": "music-catalog-20261129",
-              "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "sources": ["Ketsa official", "Incompetech official", "YouTube Audio Library official documentation"],
-              "audio_files": rows,
-              "staged_track_count": len(rows),
-              "staged_duration_seconds": round(staged_duration, 2),
-              "staged_duration_minutes": round(staged_duration / 60, 2),
-              "coherent_candidate_count": len(coherent),
-              "coherent_candidate_duration_seconds": round(coherent_duration, 2),
-              "coherent_candidate_duration_minutes": round(coherent_duration / 60, 2),
-              "eligible_track_count": sum(1 for row in rows if row["eligible_for_production"]),
-              "eligible_duration_seconds": 0,
-              "production_status": "BLOCKED_UNTIL_INDIVIDUAL_RIGHTS_EVIDENCE",
-              "publication": "DISABLED",
-          }
-          (root / "catalog_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-          (root / "README.md").write_text(
-              "# Jazz Soul Beats official music catalog\\n\\n"
-              "Official-domain intake only. Files are staged in a new private Drive folder. "
-              "No file is eligible for production until individual composition, master, sync, "
-              "monetization, attribution and Content ID evidence is complete.\\n",
-              encoding="utf-8",
-          )
-
-          from drive_storage import DriveStore
-          store = DriveStore.from_token_json(__import__("os").environ["DRIVE_TOKEN_JSON"])
-          print(json.dumps({"catalog_metrics": {"audio_files": len(rows), "staged_duration_minutes": manifest["staged_duration_minutes"], "coherent_candidate_count": manifest["coherent_candidate_count"], "coherent_candidate_duration_minutes": manifest["coherent_candidate_duration_minutes"], "eligible": manifest["eligible_track_count"], "eligible_duration_minutes": manifest["eligible_duration_seconds"] / 60, "production_status": manifest["production_status"]}}, ensure_ascii=False))
-          result = store.push(paths=("output/music-catalog-20261129/",), include_database=False)
-          print(json.dumps({"drive_push": result, "catalog_manifest": str(root / "catalog_manifest.json"), "audio_files": len(rows), "eligible": manifest["eligible_track_count"]}, ensure_ascii=False))
-          PY
-
-      - name: Confirm catalog did not alter active library or publish
-        working-directory: agent
-        run: |
-          test -f output/music-catalog-20261129/catalog_manifest.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          data = json.loads(Path("output/music-catalog-20261129/catalog_manifest.json").read_text())
-          assert data["production_status"] == "BLOCKED_UNTIL_INDIVIDUAL_RIGHTS_EVIDENCE"
-          assert data["publication"] == "DISABLED"
-          assert all(not row["eligible_for_production"] for row in data["audio_files"])
-          print({"catalog_files": len(data["audio_files"]), "eligible": data["eligible_track_count"], "production": data["production_status"]})
-          PY
-
-# Latest validation trigger: rerun complete unit and synthetic integration suite after aligning visual prompt assertions, crossfade timestamps and exact-duration expectations with the 24-second default. No real candidate audio or publication is used.
-
-# Correction rerun after synthetic fixture compatibility fixes.
-
-# Correction rerun after adaptive-boundary test fix.
-
-# Correction rerun after canonical workflow path fix.
-
-# Correction rerun after stale contract assertion alignment.
-
-# Rerun after byte-distinct scene integrity fixtures.
-
-# Rerun after runtime skill enforcement integration.
