@@ -320,10 +320,13 @@ jobs:
           seen = set()
           changed = False
           for position, row in enumerate(data["scenes"], 1):
-              row["index"] = int(row.get("index") or position)
+              if row.get("index") != position:
+                  row["index"] = position
+                  changed = True
               if not row.get("motion_profile"):
                   row["motion_profile"] = MIDNIGHT_MOTION_PROFILES[row["index"] - 1]
                   row["motion_metadata_source"] = "scene_factory.MIDNIGHT_MOTION_PROFILES"
+                  changed = True
               path = manifest.parent / row["file"]
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
               print({"file": row["file"], "index": row["index"], "motion_profile": row.get("motion_profile"), "manifest_sha256": row.get("sha256"), "actual_sha256": digest})
