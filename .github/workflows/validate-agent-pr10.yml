@@ -178,7 +178,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          from scene_factory import generate_scene_library
+          from scene_factory import MIDNIGHT_MOTION_PROFILES, generate_scene_library
           scene_dir = Path("assets/visual-agents/midnight_jazz_soul/scenes")
           report_dir = Path("output/ci-visual-scenes")
           seed_dir = Path("/tmp/jazzsoulbeat-ci-seeds")
@@ -234,6 +234,9 @@ jobs:
                   item.update(row)
                   item["file"] = destination.name
                   item["relative_path"] = destination.name
+                  if not item.get("motion_profile") and 1 <= int(item.get("index", 0)) <= len(MIDNIGHT_MOTION_PROFILES):
+                      item["motion_profile"] = MIDNIGHT_MOTION_PROFILES[int(item["index"]) - 1]
+                      item["motion_metadata_source"] = "scene_factory.MIDNIGHT_MOTION_PROFILES"
                   item["sha256"] = __import__("hashlib").sha256(destination.read_bytes()).hexdigest()
                   normalized.append(item)
               if len(normalized) == 8 and len({row["file"] for row in normalized}) == 8:
