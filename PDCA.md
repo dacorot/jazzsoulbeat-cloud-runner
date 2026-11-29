@@ -153,3 +153,43 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 
 - Safety PR #50 is open for review: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50. It targets main at base SHA a074a9dd2aa3936c68aeb06bcc15f9855a7b5255 and has not been merged.
 - Existing draft PR #49 had its catalog-intake job removed at runner commit 97b0a15c0a243cabfd18ade357d53fa9e4b235fb. Its new safe validation run 46271748949 is in progress and currently exposes only the synthetic validation job; no catalog-download job is present.
+
+
+## Registro operativo diario — 2026-11-29 14:30 UTC / 09:30 Colombia
+
+### Validación de integración
+- Runner PR #49 quedó listo para revisión: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/49.
+- Run 46271748949 terminó SUCCESS sobre el SHA exacto del runner `97b0a15c0a243cabfd18ade357d53fa9e4b235fb`; el log confirma checkout exacto del agente `d63d59923246394b6bf548f45c2609a6ceeca966`.
+- 340 pruebas unitarias pasaron; self-test FFmpeg pasó; fixture SQLite comprobado contra `PRAGMA table_info(tracks)` con 18 columnas/18 valores; DB efímera aislada en `/tmp/jazzsoulbeat-ci-46271748949.sqlite3`.
+- Render sintético de 36,00 s pasó: H.264 2560×1440 + AAC estéreo; mezcla y manifiesto presentes. No hubo Drive push ni YouTube upload. La restauración de assets visuales de Drive fue solo lectura.
+- La integración anterior con error de aridad SQLite queda corregida y validada en este SHA. Esto no valida un video de 2–3 h ni música real.
+
+### PR de agente preparado
+- Agente PR #25: https://github.com/dacorot/jazzsoulbeat-agent/pull/25.
+- Head `d63d59923246394b6bf548f45c2609a6ceeca966`, base productiva `fix/real-music-and-cinematic-motion` en `0f48f874343ff2d221e1ba3a4516cf0c26762009`.
+- 38 commits, 28 archivos. PR abierto para revisión; no se fusionó.
+- Incluye mixer adaptativo, análisis de transiciones, DB portable para CI, pruebas de integración, gates hash-bound, idempotencia de publicación y hook de Skill Enforcement.
+
+### Incidente de proveedor no autorizado
+- Run 46271644612 ejecutado desde `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255` terminó SUCCESS, pero el log confirma que el batch usó `STABLE_AUDIO3_FALLBACK` para dos candidatos: `jazz/candidate-025` y `soul/candidate-025`, después de agotar la cuota ACE-Step.
+- Ambos quedaron `PENDING_HUMAN_LISTENING`, `rights_verified=false` y `eligible_for_video_assembly=false`. Se persistieron únicamente en Drive privado bajo `output/original-music/batch-46271644612/`; no se subieron a YouTube ni se incorporaron a un video.
+- También quedó un candidato ACE-Step lofi pendiente; tampoco tiene derechos verificados ni elegibilidad para video.
+- No se borró ni modificó ningún original o artefacto de Drive. Estos candidatos deben permanecer fuera de producción.
+- El código de bloqueo está en Safety PR #50, pero el PR sigue sin merge. La rama `main` conserva todavía el fallback antiguo; por tanto, la ruta horaria no está protegida hasta que el cambio sea revisado y fusionado. No se hizo merge ni se modificó `main`.
+
+### Estado actual de PR y pruebas de seguridad
+- Safety PR #50: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50, head `4a04414941b408e64149d152a357311f81336a22`, base `main` `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`, abierto.
+- El cambio de código que elimina el fallback y bloquea Stable Audio 3 fue probado en SHA `f2cee0ae3ff3ec641e898949b7a818c3bebff777`: 28 pruebas de proveedor pasaron, incluyendo no-fallback y bloqueo sin red; readiness pasó con 91 pruebas. Los commits posteriores hasta el head actual solo actualizaron PDCA.
+- No se declara la política aplicada a producción mientras PR #50 no esté fusionado.
+
+### Pilares y autonomía — evaluación honesta
+- FEEDBACK LOOP: PARCIAL. Hay memoria, PDCA, aprendizaje de transiciones y feedback de analítica; falta convertir defectos recurrentes en propuestas de Skills versionadas y aplicar/medir la mejora automáticamente.
+- AGENT EVALS: PARCIAL. Hay 340 pruebas y render sintético; falta generación de exámenes, ejecución paralela de agentes, scoring comparable y repetición hasta mejorar Skills. El inventario de módulos del workflow no demuestra por sí solo Agent Evals operativos.
+- GUARDRAILS: PARCIAL. Existen gates de derechos, permisos y hash-bound release; el fallback ejecutado desde main demuestra que aún hay rutas inseguras sin cerrar.
+- Skill Enforcement: PARCIAL. El hook fail-closed se llama desde `main.py make()` y tiene pruebas, pero no está demostrado en todos los entrypoints ni en Codex. El CI declara las Skills disponibles por variables de entorno; todavía falta comprobarlas contra Skills reales y hacer enforcement transversal.
+- Autonomía real: GitHub Actions puede ejecutar pruebas, restaurar assets de Drive en solo lectura y generar artefactos sintéticos sin empuje humano. La revisión de PR, la resolución de derechos, la aprobación creativa/auditiva y la autorización de merge/publicación siguen siendo humanas. La automatización de ChatGPT no sustituye al coordinador autónomo persistente del producto.
+
+### Siguiente tarea priorizada
+1. Revisión humana y autorización de merge de Safety PR #50 para impedir nuevos fallbacks Stable Audio 3; no fusionar automáticamente.
+2. Después, revisar PR #25 y cerrar los huecos de Skill Enforcement y de los tres pilares.
+3. Mantener las 56 pistas `RIGHTS_INCOMPLETE` fuera de producción; no generar el video objetivo hasta disponer de música autorizada y QA visual/auditiva.
