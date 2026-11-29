@@ -4,9 +4,8 @@ on:
   push:
     paths:
       - "PRIVATE_CLOUD_AGENT_START.md"
-  schedule:
-    # One private two-hour production cycle every 48 hours (06:00 Colombia / 11:00 UTC).
-    - cron: "0 11 */2 * *"
+  # Production schedule intentionally disabled until a bounded, individually rights-verified
+  # track manifest can be restored without scanning the full library.
   workflow_dispatch:
     inputs:
       task:
@@ -116,6 +115,12 @@ jobs:
         run: |
           python -m compileall -q .
           python -m unittest discover -s tests -v
+
+      - name: Block unbounded production until a rights-approved subset exists
+        if: ${{ env.TASK == 'build-evergreen' }}
+        run: |
+          echo "::error::build-evergreen is paused: this workflow restores and scans the library before its rights gate. Resume only after a bounded, individually rights-verified subset restore is implemented."
+          exit 1
 
       - name: Restore production library and validate state
         id: restore_library
