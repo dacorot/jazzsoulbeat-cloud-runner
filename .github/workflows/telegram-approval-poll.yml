@@ -59,13 +59,13 @@ jobs:
           JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID }}
           PYTHONPATH: ..
         run: |
-          ledger="$(find output/original-music -type f -name approval_ledger.json | sort | tail -1)"
-          if [[ -z "$ledger" ]]; then
-            echo "No pending original-music review ledger found; no callback processed."
+          mapfile -t ledgers < <(find output/original-music -type f -name approval_ledger.json | sort)
+          if [[ "${#ledgers[@]}" -eq 0 ]]; then
+            echo "No approval ledgers found; no callback processed."
             exit 0
           fi
           offset="output/telegram/approval-offset.txt"
-          python ../scripts/telegram_approval.py poll-once --ledger "$ledger" --offset-file "$offset"
+          python ../scripts/telegram_approval.py poll-once --ledger "${ledgers[@]}" --offset-file "$offset"
 
       - name: Persist updated ledger and Telegram offset
         if: ${{ env.TELEGRAM_CONFIGURED == 'true' }}
