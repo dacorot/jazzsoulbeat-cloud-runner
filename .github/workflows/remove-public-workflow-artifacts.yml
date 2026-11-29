@@ -1,13 +1,10 @@
 name: Jazz Soul Beat - Remove Public Workflow Artifacts
 on:
-  push:
-    paths:
-      - "PUBLIC_ARTIFACT_CLEANUP.md"
 permissions:
   contents: read
-  actions: write
 jobs:
   remove-public-artifacts:
+    if: false # Disabled: no video clip, destructive artifact cleanup or full-library scan.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

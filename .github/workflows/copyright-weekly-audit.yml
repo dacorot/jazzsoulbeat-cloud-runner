@@ -1,9 +1,6 @@
 name: Jazz Soul Beat weekly copyright watch
 
 on:
-  schedule:
-    # Monday 08:17 Colombia (UTC-5).
-    - cron: "17 13 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +12,7 @@ concurrency:
 
 jobs:
   copyright-watch:
+    if: false # Disabled: no video clip, destructive artifact cleanup or full-library scan.
     name: Detect license and source changes
     runs-on: ubuntu-latest
     timeout-minutes: 90
