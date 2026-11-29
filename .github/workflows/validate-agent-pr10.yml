@@ -192,6 +192,7 @@ jobs:
           seed_dir = Path("/tmp/jazzsoulbeat-ci-seeds")
           manifest_path = scene_dir / "SCENE_MANIFEST.json"
           existing = None
+          candidate = {}
           if manifest_path.is_file():
               import json
               import shutil
@@ -218,6 +219,28 @@ jobs:
                   normalized.append(item)
               if len(normalized) == 8 and len({row["file"] for row in normalized}) == 8:
                   candidate["scenes"] = normalized
+                  manifest_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2), encoding="utf-8")
+                  existing = candidate
+          if existing is None:
+              scene_files = sorted(scene_dir.glob("scene_*.jpg"))
+              if len(scene_files) >= 8:
+                  rows_by_name = {
+                      Path(str(row.get("file", ""))).name: row
+                      for row in candidate.get("scenes", [])
+                      if isinstance(row, dict)
+                  }
+                  normalized = []
+                  for index, path in enumerate(scene_files[:8], 1):
+                      item = dict(rows_by_name.get(path.name, {}))
+                      item["index"] = index
+                      item["file"] = path.name
+                      item["relative_path"] = path.name
+                      item["sha256"] = __import__("hashlib").sha256(path.read_bytes()).hexdigest()
+                      item["status"] = item.get("status", "RECOVERED_NOT_APPROVED")
+                      normalized.append(item)
+                  candidate["scenes"] = normalized
+                  candidate["status"] = candidate.get("status", "SCENE_SET_GENERATED_PENDING_HUMAN_QA")
+                  candidate["rights_or_publication_approval"] = False
                   manifest_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2), encoding="utf-8")
                   existing = candidate
           if existing is not None:
