@@ -95,6 +95,7 @@ def create(args: argparse.Namespace) -> int:
             "rights_verified": False,
             "eligible_for_video_assembly": False,
             "youtube_upload": "NOT_AUTHORIZED",
+            "qa_status": "PENDING",
             "events": [{"type": "request_created", "at_utc": utc_now()}],
         }
         save(args.ledger, ledger)
@@ -136,9 +137,14 @@ def record_decision(ledger: dict, request_id: str, artifact_path: Path,
                          "youtube_upload": "NOT_AUTHORIZED"}
 
 
-def record_private_upload(ledger: dict, request_id: str, artifact_path: Path,
-                          reviewer_id: str) -> tuple[bool, str, dict]:
-    """Record the distinct private-upload authorization for an exact video."""
+def record_private_upload_receipt(ledger: dict, request_id: str, artifact_path: Path,
+                                   video_id: str, video_sha256: str,
+                                   privacy_status: str, receipt_sha256: str) -> tuple[bool, str, dict]:
+    """Record a successful private upload performed by the gated cloud uploader.
+
+    This is a machine receipt, not a human approval. It can never authorize
+    public visibility; that decision is reserved for the Telegram reviewer.
+    """
     request = ledger["requests"].get(request_id)
     if not request:
         return False, "request_not_found", {}
@@ -150,25 +156,47 @@ def record_private_upload(ledger: dict, request_id: str, artifact_path: Path,
         return False, "rights_verification_missing", {}
     if request.get("eligible_for_video_assembly") is not True:
         return False, "video_assembly_eligibility_missing", {}
+    if request.get("qa_status") != "PASS":
+        return False, "qa_not_passed", {}
     if request.get("status") != "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD":
         return False, "invalid_private_upload_state", {}
     artifact = Path(request["artifact"])
     if artifact_path.resolve() != artifact.resolve() or not artifact.is_file():
         return False, "artifact_path_or_file_invalid", {}
     current_hash = sha256(artifact)
-    if current_hash != request.get("artifact_sha256"):
+    if current_hash != request.get("artifact_sha256") or video_sha256 != current_hash:
         return False, "artifact_hash_changed", {}
-    if request.get("private_upload_approval") is True:
-        return False, "private_upload_already_decided", {}
-    request["private_upload_approval"] = True
-    request["youtube_upload"] = "PRIVATE_ONLY_AUTHORIZED"
+    if privacy_status != "private":
+        return False, "youtube_upload_not_private", {}
+    if not re.fullmatch(r"[A-Za-z0-9_-]{6,32}", video_id or ""):
+        return False, "youtube_video_id_invalid", {}
+    if not re.fullmatch(r"[0-9a-f]{64}", receipt_sha256 or ""):
+        return False, "private_upload_receipt_digest_invalid", {}
+    if request.get("private_upload_receipt"):
+        return False, "private_upload_already_recorded", {}
+    receipt = {
+        "video_id": video_id,
+        "video_sha256": current_hash,
+        "privacy_status": "private",
+        "receipt_sha256": receipt_sha256,
+        "recorded_at_utc": utc_now(),
+    }
+    request["private_upload_receipt"] = receipt
+    request["status"] = "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW"
+    request["youtube_upload"] = "UPLOADED_PRIVATE"
     request["events"].append({
-        "type": "private_upload_decision", "decision": "approve_private",
-        "reviewer_id": reviewer_id, "artifact_sha256": current_hash, "at_utc": utc_now(),
+        "type": "private_upload_receipt_recorded",
+        "video_id": video_id,
+        "artifact_sha256": current_hash,
+        "receipt_sha256": receipt_sha256,
+        "privacy_status": "private",
+        "at_utc": utc_now(),
     })
-    return True, "ok", {"status": "PRIVATE_UPLOAD_AUTHORIZED", "request_id": request_id,
-                         "creative_approval": True, "rights_verified": True,
-                         "private_upload_approval": True, "youtube_upload": "PRIVATE_ONLY_AUTHORIZED"}
+    return True, "ok", {
+        "status": request["status"], "request_id": request_id,
+        "video_id": video_id, "artifact_sha256": current_hash,
+        "privacy_status": "private", "youtube_upload": "UPLOADED_PRIVATE",
+    }
 
 
 def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
@@ -177,11 +205,18 @@ def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
     request = ledger["requests"].get(request_id)
     if not request:
         return False, "request_not_found", {}
+    receipt = request.get("private_upload_receipt")
     required = (request.get("artifact_kind") == "video",
                 request.get("creative_approval") is True,
                 request.get("rights_verified") is True,
                 request.get("eligible_for_video_assembly") is True,
-                request.get("status") == "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD")
+                request.get("qa_status") == "PASS",
+                request.get("status") == "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW",
+                isinstance(receipt, dict),
+                receipt.get("privacy_status") == "private",
+                receipt.get("video_sha256") == request.get("artifact_sha256"),
+                bool(receipt.get("video_id")),
+                bool(re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("receipt_sha256", "")))))
     if not all(required):
         return False, "public_schedule_gates_incomplete", {}
     if not publication_at or "T" not in publication_at or not publication_at.endswith("Z"):
@@ -195,19 +230,21 @@ def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
     if request.get("public_upload_approval") is True:
         return False, "public_schedule_already_authorized", {}
     request["public_upload_approval"] = True
-    request["private_upload_approval"] = False
-    request["youtube_upload"] = "PUBLIC_SCHEDULED_AUTHORIZED"
-    request["publication"] = "scheduled_public"
+    request["youtube_upload"] = "PUBLIC_APPROVED_PENDING_SCHEDULE"
+    request["publication"] = "approved_pending_schedule"
     request["publication_at_utc"] = publication_at
     request["events"].append({
         "type": "public_schedule_decision", "decision": "approve_public_schedule",
         "reviewer_id": reviewer_id, "artifact_sha256": current_hash,
+        "video_id": receipt["video_id"],
+        "private_upload_receipt_sha256": receipt["receipt_sha256"],
         "publication_at_utc": publication_at, "at_utc": utc_now(),
     })
-    return True, "ok", {"status": "PUBLIC_SCHEDULE_AUTHORIZED", "request_id": request_id,
-                         "creative_approval": True, "rights_verified": True,
+    return True, "ok", {"status": "PUBLIC_APPROVED_PENDING_SCHEDULE", "request_id": request_id,
+                         "video_id": receipt["video_id"], "artifact_sha256": current_hash,
+                         "private_upload_receipt_sha256": receipt["receipt_sha256"],
                          "public_upload_approval": True, "publication_at_utc": publication_at,
-                         "youtube_upload": "PUBLIC_SCHEDULED_AUTHORIZED"}
+                         "youtube_upload": "PUBLIC_APPROVED_PENDING_SCHEDULE"}
 
 
 def record_rights_review(ledger: dict, request_id: str, reviewer_id: str,
@@ -233,7 +270,6 @@ def record_rights_review(ledger: dict, request_id: str, reviewer_id: str,
     verified = decision == "verify"
     request["rights_verified"] = verified
     request["eligible_for_video_assembly"] = verified
-    request["private_upload_approval"] = False
     request["youtube_upload"] = "NOT_AUTHORIZED"
     request["events"].append({
         "type": "rights_review", "decision": decision, "reviewer_id": reviewer_id,
