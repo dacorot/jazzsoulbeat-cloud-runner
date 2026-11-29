@@ -28,77 +28,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Dispatch missing private production cycle
+      - name: Keep private production dispatch disabled pending bounded rights evidence
         id: inspect
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          set -euo pipefail
-          runs="$(gh api -H "Accept: application/vnd.github+json" "/repos/${{ github.repository }}/actions/workflows/private-cloud-agent.yml/runs?per_page=10")"
-          latest="$(printf '%s' "$runs" | jq -c '[.workflow_runs[]] | sort_by(.created_at) | reverse | .[0] // {}')"
-          latest_created="$(printf '%s' "$latest" | jq -r '.created_at // ""')"
-          latest_status="$(printf '%s' "$latest" | jq -r '.status // "none"')"
-          latest_conclusion="$(printf '%s' "$latest" | jq -r '.conclusion // ""')"
-          latest_run_id="$(printf '%s' "$latest" | jq -r '.id // ""')"
-          latest_attempt="$(printf '%s' "$latest" | jq -r '.run_attempt // 0')"
-          # A failed YouTube upload must not cause the watchdog to rebuild a
-          # video that already passed render, capture and private Drive
-          # persistence. Retry only failures that happened before a validated
-          # production package existed.
-          validated_package="false"
-          if [[ -n "$latest_run_id" && "$latest_status" == "completed" ]]; then
-            jobs="$(gh api -H "Accept: application/vnd.github+json" "/repos/${{ github.repository }}/actions/runs/${latest_run_id}/jobs?per_page=100")"
-            build_conclusion="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[]? | select(.name == "Build an evergreen or seasonal video") | .conclusion] | first // ""')"
-            capture_conclusion="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[]? | select(.name == "Capture and validate the exact production render folder") | .conclusion] | first // ""')"
-            persist_conclusion="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[]? | select(.name == "Persist only the validated production folder and production database") | .conclusion] | first // ""')"
-            if [[ "$build_conclusion" == "success" && "$capture_conclusion" == "success" && "$persist_conclusion" == "success" ]]; then
-              validated_package="true"
-            fi
-          fi
-          # GitHub can hold a dispatch in `pending` while the concurrency
-          # group is occupied. Count it as active or the watchdog will launch
-          # a duplicate production run.
-          running_count="$(printf '%s' "$runs" | jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length')"
-          force_dispatch="false"
-          if [[ "${{ github.event_name }}" == "push" && "$HEAD_COMMIT_MESSAGE" == *"[dispatch-private-production]"* ]]; then
-            force_dispatch="true"
-          fi
-          now_epoch="$(date +%s)"
-          latest_epoch=0
-          [[ -n "$latest_created" ]] && latest_epoch="$(date -d "$latest_created" +%s)"
-          age_seconds=$((now_epoch - latest_epoch))
-          # Recover only from an explicitly forced dispatch or a completed,
-          # stale cycle. A recent queued/pending/in-progress run is never
-          # replaced, even if the Actions API reports its state inconsistently.
-          latest_completed="false"
-          [[ "$latest_status" == "completed" ]] && latest_completed="true"
-          # The production cadence is every 48 hours; recovery must not turn
-          # a missed schedule into an unintended six-hour publishing cadence.
-          if [[ "$force_dispatch" == "true" || ("$latest_completed" == "true" && "$age_seconds" -ge 172800) || ("$latest_completed" == "true" && "$latest_conclusion" == "failure" && "$validated_package" != "true" && "$age_seconds" -ge 60 && "$latest_attempt" -lt 3) ]]; then
-            jq -n \
-              --arg ref main \
-              --arg task build-evergreen \
-              --arg hours 2 \
-              --arg collection evergreen \
-              --arg season '' \
-              --arg agent_ref fix/real-music-and-cinematic-motion \
-              '{ref:$ref,inputs:{task:$task,hours:$hours,collection:$collection,season:$season,agent_ref:$agent_ref}}' \
-              > /tmp/private-production-dispatch.json
-            gh api --method POST -H "Accept: application/vnd.github+json" \
-              "/repos/${{ github.repository }}/actions/workflows/private-cloud-agent.yml/dispatches" \
-              --input /tmp/private-production-dispatch.json
-            echo "Private production cycle dispatched." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Private production already running or recent; no duplicate dispatch." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "Automatic private production dispatch is paused. The current production path can restore and scan the full library; it must not run until a bounded, individually rights-verified subset restore exists."
           {
-            echo "status=$latest_status"
-            echo "conclusion=$latest_conclusion"
-            echo "run_id=$latest_run_id"
-            echo "attempt=$latest_attempt"
-            echo "retryable=$([[ "$latest_conclusion" == "failure" && "$latest_attempt" -lt 3 ]] && echo true || echo false)"
-            echo "validated_package=$validated_package"
+            echo "status=disabled"
+            echo "conclusion=blocked_pending_bounded_rights_manifest"
+            echo "run_id="
+            echo "attempt=0"
+            echo "retryable=false"
+            echo "validated_package=false"
           } >> "$GITHUB_OUTPUT"
 
       - name: Keep third-party music batch dispatch disabled pending rights
