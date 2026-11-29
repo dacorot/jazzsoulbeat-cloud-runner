@@ -18,7 +18,7 @@ Esta sección describe el comportamiento propuesto en la rama de este PR; no afi
 
 - Se elimina el schedule de 48 horas de `.github/workflows/private-cloud-agent.yml`.
 - `build-evergreen` falla cerrado antes de restaurar, migrar o escanear la biblioteca, hasta que exista una restauración limitada a un manifiesto de pistas con derechos verificados individualmente.
-- El watchdog deja de despachar producción privada automáticamente.
+- El watchdog deja de despachar `private-cloud-agent.yml`; conserva el ciclo separado `visual-production-batch.yml`, que genera escenas visuales originales y persiste sus artefactos privados. Ese ciclo visual no equivale a generar el video musical final.
 - Se elimina la opción `self-test` y cualquier generación/persistencia de medios sintéticos desde el workflow privado.
 - La integración solo debe considerarse completa después de revisar el diff y obtener validaciones cloud que no generen medios ni ejecuten producción.
 
