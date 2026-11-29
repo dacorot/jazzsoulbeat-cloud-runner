@@ -110,7 +110,7 @@ jobs:
         run: |
           python main.py performance-report --days 1 --save
           python main.py performance-report --days 7 --save
-      - name: Persist QA output and PDCA state to private Drive
+      - name: Persist governance state only to private Drive
         if: ${{ always() && steps.restore_state.outcome == 'success' }}
         working-directory: agent
         env:
