@@ -1,73 +1,60 @@
 # Jazz Soul Beat Cloud Runner
 
-Controlador público mínimo para ejecutar el agente privado `dacorot/jazzsoulbeat-agent` en un runner efímero de GitHub Actions. El código de producción, la biblioteca musical, la base de datos y los videos permanecen en el repositorio privado o en el Google Drive privado de la propietaria.
+Controlador cloud de GitHub Actions para ejecutar el agente privado `dacorot/jazzsoulbeat-agent`. La biblioteca musical, la base de datos, los artefactos de producción y el estado privado permanecen en Google Drive o en el repositorio privado correspondiente.
 
-## Estado operativo verificado
+## Política operativa y de seguridad
 
-- **Capa autónoma vigente (26-11-2026):** `original-music-library-batch.yml` entra cada hora hasta completar la cola de 100 candidatos por género; `production-watchdog.yml` supervisa cada 5 minutos, dispara lotes atrasados y reintenta un fallo visual después de una hora; `visual-production-batch.yml` trabaja con escenas independientes y falla cerrado si no completa el lote solicitado; `youtube-analytics-four-times-daily.yml` toma snapshots cuatro veces al día.
-- El watchdog de producción no duplica ejecuciones activas. La producción musical mantiene los candidatos privados, exige control técnico y pre-revisión automática y deja la escucha humana como gate final. El video privado conserva su cadencia de 48 horas y nunca se publica automáticamente.
-- La auditoría visual exige un paquete completo de 48 escenas independientes para el video largo. Un lote parcial, una variante derivada o una escena sin contrato visual no puede avanzar.
-- El workflow `.github/workflows/private-cloud-agent.yml` está integrado en `main`: admite ejecución manual, marcador `PRIVATE_CLOUD_AGENT_START.md` y producción programada cada 48 horas a las 06:00 de Colombia (11:00 UTC). Usa `build-evergreen` con gate estricto; si no hay música aprobada suficiente, termina sin render.
-- Usa `ubuntu-latest`, runner estándar en este repositorio público. No usa larger runners, servicios de pago ni facturación habilitada por este proyecto.
-- Accede al repositorio privado con `PRIVATE_REPO_READ_TOKEN`, limitado a lectura.
-- Restaura `tracks/`, `assets/visual-agents/`, `data/agent.db` y `output/` desde Google Drive; el flujo de producción solo recupera el audio de biblioteca aprobado y referenciado por manifiestos.
-- La carga inicial de Drive y una recuperación independiente de los 96 objetos (316,051,164 bytes) se completaron y la comprobación de integridad SQLite devolvió `ok`.
-- La ejecución cloud manual #3 terminó en `success` como validación histórica del pipeline inicial. Las validaciones posteriores están registradas en los informes de coordinación y en GitHub Actions; una prueba sintética exitosa no equivale a una producción musical final.
-- La ejecución #3 fue `self-test`: **no** generó una mezcla musical de producción. `build-evergreen` estaba disponible pero se omitió; `build-original` no forma parte del formulario cloud actual.
-- La biblioteca de terceros no tiene pistas con derechos comerciales completamente verificados; los candidatos en revisión permanecen pendientes.
-- La ejecución `43541129670` generó un video QHD de revisión privada de 2 horas con ocho vistas de escena. Está marcado `PRIVATE_REVIEW_ONLY_NOT_APPROVED`: no se subió a YouTube y no es un master de publicación. El artefacto de GitHub se conserva 30 días.
-- El paquete coordinado anterior registró 44 pistas de Incompetech descargadas para revisión, pero 0 derechos aprobados. El informe marca una discrepancia entre enlaces históricos CC BY 3.0 y las referencias actuales CC BY 4.0, además de dos créditos de terceros que requieren revisión.
-- El conjunto visual contiene seis imágenes originales y dos variantes de recorte/color derivadas de la primera; las ocho siguen pendientes de aprobación creativa. La cuota gratuita de generación visual se agotó y Cloudflare devolvió 403 de verificación de facturación; no se activó facturación ni un fallback de pago.
+- El objetivo de producción es un video profesional de 2–3 horas, con música calmada y continuidad de ritmo, mezcla y transiciones.
+- No se procesa la biblioteca completa de 694 pistas para buscar elegibilidad. Solo se incorporarán pistas incluidas en un manifiesto acotado y con evidencia individual de derechos.
+- Incompetech y Ketsa son fuentes preferidas, no fuentes preaprobadas. Cada pista requiere verificar licencia, autoridad del publicador y derechos de composición, interpretación y master.
+- Ningún test, preflight o validación debe generar audio o video sintético. Las pruebas permitidas son compilación, pruebas unitarias, validaciones estáticas y auditorías no destructivas de metadatos.
+- Los originales de Drive no se modifican ni eliminan como parte de la validación.
+- YouTube permanece privado. La publicación pública no forma parte de estos workflows y exige aprobación humana separada vinculada al SHA-256 del artefacto exacto.
+- No se leen ni imprimen secretos. No se activan pagos, runners de pago ni servicios externos de pago.
 
-## Tareas disponibles
+## Estado de la rama de seguridad
 
-| Tarea | Función |
-|---|---|
-| `self-test` | Genera un video sintético breve para comprobar el pipeline. |
-| `build-evergreen` | Construye un video usando exclusivamente la biblioteca evergreen aprobada. Requiere pistas aprobadas suficientes. |
+Esta sección describe el comportamiento propuesto en la rama de este PR; no afirma que ya esté activo en `main`.
 
-La generación original vigente usa el lote acotado de `original-music-library-batch.yml`, con ACE-Step como proveedor primario y Stable Audio 3 como fallback gratuito de audición cuando corresponde. Cada lote se persiste en Drive privado; la aprobación creativa, la aprobación de derechos y la publicación siguen fuera de la automatización.
+- Se elimina el schedule de 48 horas de `.github/workflows/private-cloud-agent.yml`.
+- `build-evergreen` falla cerrado antes de restaurar, migrar o escanear la biblioteca, hasta que exista una restauración limitada a un manifiesto de pistas con derechos verificados individualmente.
+- El watchdog deja de despachar `private-cloud-agent.yml`; conserva el ciclo separado `visual-production-batch.yml`, que genera escenas visuales originales y persiste sus artefactos privados. Ese ciclo visual no equivale a generar el video musical final.
+- Se elimina la opción `self-test` y cualquier generación/persistencia de medios sintéticos desde el workflow privado.
+- La integración solo debe considerarse completa después de revisar el diff y obtener validaciones cloud que no generen medios ni ejecuten producción.
 
-La duración configurada en el formulario manual está limitada a 1, 2 o 3 horas. La tarea estacional requiere un slug válido y una biblioteca estacional revisada.
+Mientras este PR permanezca abierto, `main` conserva el comportamiento de workflows que ya contiene. No se debe interpretar esta rama como una protección ya desplegada.
 
-## Validar una rama del agente
+## Validación cloud sin medios
 
-El formulario manual incluye `agent_ref`, que permite seleccionar una rama o SHA del repositorio privado. Por defecto apunta a `fix/real-music-and-cinematic-motion`, la rama usada por el pipeline de revisión actual. Así se puede compilar y ejecutar la suite completa de pruebas contra otra rama de trabajo sin fusionarla primero. La referencia se valida antes del checkout.
+El preflight debe limitarse a:
 
-Para una validación técnica sin generar producción, seleccionar:
-- `task = self-test`
-- `hours = 1` (no afecta a self-test)
-- `agent_ref = feature/original-arrangement-development` (o el SHA exacto que se quiera probar)
+1. Compilar el código del agente.
+2. Ejecutar pruebas unitarias que no creen audio ni video.
+3. Verificar estáticamente los límites de seguridad del workflow.
+4. Registrar estado de gobernanza y PDCA en Drive privado, sin persistir medios de QA.
 
-La tarea `self-test` genera únicamente el video sintético de comprobación; no genera una mezcla musical de producción. Para probar generación musical original, usa el workflow separado `music-producer.yml`; su salida de 120 segundos requiere revisión y todavía no se integra con el render de video. Toda ejecución del agente privado sigue guardando el estado y los resultados en Drive privado.
+El workflow de preflight tiene un schedule independiente. Su eliminación de medios depende de la integración del PR que modifica `.github/workflows/reusable-private-agent.yml`.
 
-## Seguridad y límites
+## Arquitectura de mejora continua
 
-- La automatización está separada por función: `original-music-library-batch.yml` produce cada hora; `visual-production-batch.yml` tiene ciclo diario; `production-watchdog.yml` supervisa cada cinco minutos; `youtube-analytics-four-times-daily.yml` actualiza analítica cuatro veces al día; `private-cloud-agent.yml` intenta el video privado cada 48 horas; `private-agent-preflight.yml` valida cada seis horas. Son ejecuciones programadas en runners efímeros, no un proceso persistente 24/7.
-- `music-producer.yml` solo se ejecuta manualmente o mediante su marcador de inicio; intenta generar un instrumental original de 120 segundos con el Space público ACE-Step. Si el servicio gratuito no responde o cambia su API, falla sin recurrir a proveedores de pago. No equivale todavía a producción musical autónoma de larga duración.
-- `private-cloud-agent.yml` es manual y conserva el flujo de restauración/guardado en Drive. `parallel-production.yml` también queda manual: cada ejecución reúne auditoría de derechos, generación visual y render de varias horas, por lo que no debe dispararse por cada cambio de código.
-- La ejecución automática no garantiza puntualidad: GitHub puede retrasar o descartar schedules con alta carga y desactiva schedules en repositorios públicos tras 60 días sin actividad.
-- Tras superar render, captura, QA y persistencia, el workflow puede subir el artefacto exacto a YouTube como privado. La publicación pública permanece bloqueada y requiere aprobación independiente.
-- No se aprueban pistas automáticamente. La licencia comercial, autoridad del publicador y derechos de composición, interpretación y master requieren evidencia y revisión humana.
-- No se deben guardar secretos, tokens, audios, bases de datos ni videos en este repositorio público.
-- No activar pagos, runners grandes, suscripciones ni servicios externos de pago.
-- Mantener `PRIVATE_REPO_READ_TOKEN` con permiso `Contents: Read-only` únicamente y proteger `DRIVE_TOKEN_JSON` como secreto.
+La evolución de Jazz Soul Beat debe incorporar de forma verificable cuatro capacidades:
 
-## Ejecución manual
+- **Feedback Loop:** capturar resultados, fallos, métricas y acciones correctivas.
+- **Agent Evals:** especificaciones de evaluación, ejecución independiente por varios agentes, puntuación reproducible y reevaluación.
+- **Guardrails:** controles técnicos que bloqueen acciones no autorizadas y mantengan separados derechos, revisión creativa y publicación.
+- **Skill Enforcement:** pruebas y controles que demuestren que cada Skill se cumple; una Skill documentada no se considera enforcement.
 
-1. Abre [el workflow privado](https://github.com/dacorot/jazzsoulbeat-cloud-runner/actions/workflows/private-cloud-agent.yml).
-2. Selecciona **Run workflow** en la rama `main`.
-3. Elige la tarea y los parámetros que correspondan. Para validar una rama sin producir música, usa `self-test` y establece `agent_ref` a la rama de trabajo.
-4. Revisa el resultado en la ejecución. Una subida privada solo ocurre después de todos los gates; nunca se publica automáticamente.
+El coordinador debe definir el examen, los agentes deben evaluarse entre sí y un evaluador independiente debe puntuar evidencias. Un fallo bloquea el avance y exige corrección antes de repetir. Se distinguirá siempre entre diseñado, implementado, probado y efectivamente impuesto.
 
-El runner es efímero: no conserva archivos después del trabajo. La continuidad depende de Google Drive y de los workflows programados/manuales. Esto ofrece ejecución por horarios, no un proceso 24/7 permanentemente activo. La producción se bloquea mientras no exista una hora completa de música aprobada con derechos verificados. Todos los workflows que escriben en la base SQLite o en la carpeta de estado de Drive comparten el mismo grupo de concurrencia; así se evita que dos ejecuciones sobrescriban estados mutuamente.
+## Reanudación de producción
 
+La pausa solo podrá levantarse cuando exista:
 
-## Visual production lock
+- Manifiesto pequeño y explícito de pistas autorizadas, con IDs y SHA-256.
+- Evidencia individual y trazable de derechos para cada pista.
+- Continuidad musical y duración efectiva suficiente para el video de 2–3 horas.
+- Restauración cloud limitada al manifiesto, sin escanear la biblioteca completa.
+- QA técnico y revisión auditiva humana del artefacto exacto.
+- Subida privada únicamente después de superar todos los gates.
 
-Every video must use exactly one user-approved style sample from
-`assets/visual-agents/approved-style-samples/`. The camera is locked: no zoom,
-pan, parallax, or scene montage. Rain is fail-closed and may render only with a
-verified window mask; otherwise the review renderer uses steam-only motion.
-
-Audio assembly also enforces a 32-second equal-power crossfade and rejects insufficient effective duration.
+La revisión auditiva humana permanece pendiente hasta que el usuario escuche el resultado.

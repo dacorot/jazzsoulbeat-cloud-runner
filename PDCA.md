@@ -203,3 +203,32 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 - Mitigación aplicada en la rama de Safety PR #50: se eliminó el disparador horario `0 * * * *` del workflow `.github/workflows/original-music-library-batch.yml`; se conserva `workflow_dispatch` para ejecución manual revisada. El workflow no queda bloqueado en `main` hasta que PR #50 sea revisado y fusionado.
 - Commit de mitigación: `cb940f93d64aad6d0bd88d4f80547460017fc7f2`; blob verificado `c194ca1f329d9f7f8a04c1ce92ea3806a5ebe183`. PR #50 sigue abierto, base `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`; no merge ni ejecución de workflows.
 - Próxima dependencia crítica: revisión y autorización humana para fusionar PR #50. Mientras permanezca abierto, los horarios de `main` pueden volver a ejecutar rutas antiguas. No se debe ejecutar manualmente el batch.
+
+
+## Auditoría de producción no acotada y pausa preventiva — 2026-11-29
+
+### Hallazgo
+- El workflow `.github/workflows/private-cloud-agent.yml` conservaba un calendario de 48 horas.
+- En la ruta `build-evergreen`, antes del gate de duración/derechos, ejecutaba `drive-pull-library`, `migrate-manifests`, `scan` y la restauración opcional de growth batch. El workflow no restringía esas operaciones a una shortlist explícita de pistas autorizadas.
+- El watchdog `.github/workflows/production-watchdog.yml` también podía volver a despachar el ciclo privado cuando detectaba una ejecución antigua o fallida. Por tanto, quitar solo el cron del pipeline no habría cerrado la ruta automática.
+- La prueba sintética de 36 segundos y el gate de capacidad posterior no justifican restaurar/analizar la biblioteca completa antes de disponer de derechos individuales reconciliados.
+
+### Corrección propuesta en rama aislada
+- Rama: `safety/hold-unbounded-library-production-20261129`, basada en el merge de Safety PR #50 `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`.
+- Se elimina el schedule de 48 horas del workflow privado.
+- Se bloquea `build-evergreen` antes de restaurar o escanear la biblioteca; la opción `self-test` y la generación sintética de medios también se eliminaron para cumplir la política de validación sin audio/video.
+- El watchdog deja de despachar producción privada automáticamente; mantiene su supervisión y el bloqueo de intake de terceros.
+- Se actualiza este registro y README para que no contradigan el comportamiento real.
+
+### Alcance y seguridad
+- No se ejecutó ningún workflow ni se despachó producción como parte de este cambio.
+- No se descargó, procesó ni generó audio/video; no se leyó ni modificó Drive; no se tocaron secretos, permisos, facturación o YouTube.
+- La rama debe pasar revisión de diff y validación cloud de sintaxis/controles antes de merge. No fusionar automáticamente.
+
+### Siguiente dependencia
+Implementar una restauración por manifiesto acotado: IDs/rutas explícitos, SHA-256, evidencia individual de licencia, autoridad del publicador, composición, interpretación y master; verificar la duración agregada antes de restaurar audio. Solo entonces retirar el bloqueo de `build-evergreen` y reactivar una cadencia autónoma segura.
+
+
+## Política reforzada de validación sin medios — 2026-11-29
+
+La política vigente prohíbe generar audio o video sintético durante pruebas, preflight o validación. Se eliminó la opción `self-test` y su persistencia QA del workflow `private-cloud-agent.yml`; la tarea restante `build-evergreen` falla cerrado antes de restaurar o escanear la biblioteca. Las validaciones permitidas se limitan a compilación, pruebas unitarias, validación estática de workflows y auditorías no destructivas de metadatos. Esta política supersede las referencias históricas a `self-test` en este documento.
