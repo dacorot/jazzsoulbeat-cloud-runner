@@ -160,6 +160,8 @@ def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_gra
                 "schedule_publication", request["artifact_sha256"], telegram_user,
                 note=f"Telegram public approval for exact video {receipt['video_id']}",
             )
+            if not isinstance(approval_id, str) or not approval_id.strip():
+                return {"status": "BLOCKED", "reason": "public_approval_id_not_issued"}
             request["public_approval_id"] = approval_id
             request["public_approval_artifact_sha256"] = request["artifact_sha256"]
             request["public_approval_video_id"] = receipt["video_id"]

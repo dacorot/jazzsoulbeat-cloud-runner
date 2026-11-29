@@ -211,7 +211,7 @@ def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
         isinstance(receipt, dict)
         and receipt.get("privacy_status") == "private"
         and receipt.get("video_sha256") == request.get("artifact_sha256")
-        and bool(receipt.get("video_id"))
+        and bool(re.fullmatch(r"[A-Za-z0-9_-]{6,32}", str(receipt.get("video_id", ""))))
         and bool(re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("receipt_sha256", ""))))
     )
     required = (request.get("artifact_kind") == "video",
