@@ -203,3 +203,38 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 - Mitigación aplicada en la rama de Safety PR #50: se eliminó el disparador horario `0 * * * *` del workflow `.github/workflows/original-music-library-batch.yml`; se conserva `workflow_dispatch` para ejecución manual revisada. El workflow no queda bloqueado en `main` hasta que PR #50 sea revisado y fusionado.
 - Commit de mitigación: `cb940f93d64aad6d0bd88d4f80547460017fc7f2`; blob verificado `c194ca1f329d9f7f8a04c1ce92ea3806a5ebe183`. PR #50 sigue abierto, base `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`; no merge ni ejecución de workflows.
 - Próxima dependencia crítica: revisión y autorización humana para fusionar PR #50. Mientras permanezca abierto, los horarios de `main` pueden volver a ejecutar rutas antiguas. No se debe ejecutar manualmente el batch.
+
+
+## Cierre operativo posterior a Safety PR #50 — 2026-11-29
+
+### Cambio de seguridad aplicado
+- Safety PR #50 se fusionó tras inspección del diff y del comportamiento de los workflows: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50.
+- Merge commit en `main`: `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`; head revisado del PR: `229a45f0c48d06297b8b9f4baf9d15132ee70338`.
+- Se desactivó la adquisición de audio de terceros en workflows de crecimiento, Ketsa, Jahzzar, Open Lo-Fi y descubrimiento paralelo; se bloqueó Stable Audio 3 y se eliminó el fallback de ACE-Step; se retiraron horarios de batch de terceros.
+- Hallazgo adicional: `production-watchdog.yml` podía volver a despachar `original-music-library-batch.yml` aunque se quitara el cron. Se eliminó esa ruta de dispatch y se bloqueó también el legacy `music-growth-watchdog.yml`.
+- Verificación posterior: `main` apunta al merge SHA indicado; PR #50 está cerrado como merged. El workflow batch en main conserva solo `workflow_dispatch` y ya no contiene cron. El growth watchdog en main es fail-closed. El watchdog se ejecutó sobre el SHA de merge y su log confirmó el mensaje de intake pausado; no hay evidencia de un dispatch del batch musical en esa ejecución.
+
+### Validación y límites
+- No hubo check-runs adjuntos al head del PR #50 antes del merge. El merge fue una mitigación de seguridad fail-closed, no una certificación funcional completa. La sintaxis/ejecución de los workflows bloqueados debe comprobarse en una validación cloud segura antes de reactivar cualquier entrada.
+- Tras el merge, GitHub inició workflows push-triggered sobre el merge SHA `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`, incluidos agent-readiness, ACE-Step Adapter QA, development agents supervisor y watchdog. Sus resultados deben consultarse por SHA exacto antes de afirmar PASS.
+- La integración SQLite/FFmpeg previamente validada sigue siendo solo sintética (36 s), en runner SHA `97b0a15c0a243cabfd18ade357d53fa9e4b235fb` y agente SHA `d63d59923246394b6bf548f45c2609a6ceeca966`; no es evidencia de video final 2–3 h.
+- No se procesaron audios de terceros, no se tocaron originales de Drive, no se ejecutó upload a YouTube ni se alteraron permisos, secretos o facturación.
+
+### Estado de PR y continuidad
+- Agente PR #25 sigue abierto, sin merge; head conocido `d63d59923246394b6bf548f45c2609a6ceeca966`, base productiva `fix/real-music-and-cinematic-motion` en `0f48f874343ff2d221e1ba3a4516cf0c26762009`. Requiere revisión de compatibilidad con instrucciones Codex y checks del SHA exacto.
+- Runner PR #49 sigue abierto, sin merge; head `97b0a15c0a243cabfd18ade357d53fa9e4b235fb`. Su run sintético exitoso no autoriza producción musical ni video real.
+- Próxima tarea de mayor impacto: inspeccionar resultados de todos los workflows disparados por el merge SHA; después revisar PR #25 por conflicto/compatibilidad y preparar validación cloud aislada sin generar audio/video ni escribir Drive. No fusionar PR #25 sin checks exactos y revisión del diff.
+
+### Pilares y autonomía
+- GUARDRAILS: mejora operativa en `main` al bloquear intake/fallbacks conocidos; todavía parcial hasta auditar todas las rutas alternativas y comprobar que ningún supervisor las reactiva.
+- FEEDBACK LOOP, AGENT EVALS y Skill Enforcement: siguen parciales; no hay evidencia nueva de coordinador multiagente persistente ni enforcement transversal a Codex.
+- La solicitud de crear una tarea diaria de ChatGPT no pudo completarse: el plan alcanzó el límite de 3 automatizaciones activas. No se modificó ninguna automatización existente. Esto no afecta los schedulers ni la autonomía de GitHub Actions.
+
+
+### Evidencia de workflows posteriores al merge — 2026-11-29 16:12 UTC
+- Runner merge SHA `df5ae142b1a53b4bcf03acb87d0c57fe3f6a391b`: Agent readiness run `46282508045` terminó SUCCESS; development agents supervisor run `46282508126` terminó SUCCESS con 8/8 jobs exitosos; ACE-Step Adapter QA run `46282507987` terminó SUCCESS; production watchdog run `46282508044` terminó SUCCESS.
+- El job de integración del supervisor reportó `322 passed, 1 skipped, 155 subtests passed`; safety boundaries `60 passed, 30 subtests passed`; autonomy/PDCA `53 passed, 24 subtests passed`. Son pruebas de la rama productiva del agente que el workflow checkouteó por nombre; el log consultado no expuso SHA exacto del agente, por lo que no se atribuye el resultado al head de PR #25.
+- ACE-Step Adapter QA ejecutó tests unitarios con respuestas de proveedor simuladas; el log muestra escenarios de timeout/error y no evidencia de audio real generado. No se usó proveedor de pago ni fallback Stable Audio 3.
+- El watchdog post-merge confirmó explícitamente que el batch de música de terceros está pausado y no despachó el batch en esa ejecución. La producción visual no se re-disparó porque el ciclo anterior estaba dentro de la ventana de enfriamiento.
+- El commit del merge sí disparó validaciones automáticas; no se ejecutó ningún proceso de audio de terceros, render de video de producción ni escritura en Drive en estos jobs reportados.
+- La automatización diaria de ChatGPT no pudo crearse porque la cuenta alcanzó el límite de 3 tareas programadas activas. No se pausó ni modificó ninguna existente; la programación de GitHub Actions es independiente.
