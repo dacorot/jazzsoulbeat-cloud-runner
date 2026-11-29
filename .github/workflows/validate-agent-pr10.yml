@@ -234,6 +234,7 @@ jobs:
                   item.update(row)
                   item["file"] = destination.name
                   item["relative_path"] = destination.name
+                  item["index"] = int(item.get("index") or len(normalized) + 1)
                   if not item.get("motion_profile") and 1 <= int(item.get("index", 0)) <= len(MIDNIGHT_MOTION_PROFILES):
                       item["motion_profile"] = MIDNIGHT_MOTION_PROFILES[int(item["index"]) - 1]
                       item["motion_metadata_source"] = "scene_factory.MIDNIGHT_MOTION_PROFILES"
