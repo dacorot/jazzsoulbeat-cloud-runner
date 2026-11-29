@@ -245,8 +245,18 @@ jobs:
                   manifest_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2), encoding="utf-8")
                   existing = candidate
           if existing is not None:
+              # The recovered files are complete, but human QA is still pending.
+              # Normalize stale counts/status from an earlier partial provider run
+              # without converting the assets into approved production scenes.
+              existing["recovered_prior_status"] = existing.get("status")
+              existing["scene_count_generated"] = len(existing["scenes"])
+              existing["scene_count_original"] = len(existing["scenes"])
+              existing["scene_count_derived"] = 0
+              existing["status"] = "SCENE_SET_GENERATED_PENDING_HUMAN_QA"
+              existing["rights_or_publication_approval"] = False
+              manifest_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
               result = existing
-              print({"recovered_from_drive": True, "scene_count": len(existing["scenes"]), "status": existing.get("status")})
+              print({"recovered_from_drive": True, "scene_count": len(existing["scenes"]), "status": existing.get("status"), "prior_status": existing.get("recovered_prior_status")})
           else:
               result = generate_scene_library(
                   count=8, category="midnight_jazz_soul",
