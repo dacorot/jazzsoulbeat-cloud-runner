@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 from scripts.approval_gate import load, save, record_private_upload_receipt
 from scripts.telegram_approval import (
-    apply_update, build_review_message, callback_data, parse_callback,
+    apply_update, build_review_message, callback_data, parse_callback, find_request_ledger,
 )
 
 
@@ -49,6 +49,19 @@ class TelegramApprovalTests(unittest.TestCase):
         self.assertTrue(ok, reason)
         save(ledger, state)
         return result
+
+    def test_telegram_request_is_routed_to_its_own_ledger(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "first.json"
+            second = root / "second.json"
+            save(first, {"schema_version": 1, "requests": {"request_A": {"request_id": "request_A"}}})
+            save(second, {"schema_version": 1, "requests": {"request_B": {"request_id": "request_B"}}})
+            self.assertEqual(find_request_ledger([first, second], "request_B"), second)
+            self.assertIsNone(find_request_ledger([first, second], "missing"))
+            save(second, {"schema_version": 1, "requests": {"request_A": {"request_id": "request_A"}}})
+            with self.assertRaisesRegex(ValueError, "duplicate_request_id"):
+                find_request_ledger([first, second], "request_A")
 
     def test_callback_is_strict_and_private_callback_is_obsolete(self):
         value = callback_data("request_ABC123", "approve")
