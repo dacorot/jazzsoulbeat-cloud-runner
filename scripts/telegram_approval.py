@@ -16,17 +16,19 @@ import urllib.request
 from pathlib import Path
 
 try:
-    from scripts.approval_gate import load, record_decision, record_private_upload, record_public_schedule, save, sha256
+    from scripts.approval_gate import load, record_decision, record_private_upload_receipt, record_public_schedule, save, sha256
 except ModuleNotFoundError as exc:  # direct execution: python scripts/telegram_approval.py
     if exc.name not in {"scripts", "scripts.approval_gate"}:
         raise
     from approval_gate import load, record_decision, record_private_upload, record_public_schedule, save, sha256
 
 PREFIX = "jsb1"
-CALLBACK_RE = re.compile(r"^jsb1:([A-Za-z0-9_-]{8,64}):(approve|reject|private|public)$")
+CALLBACK_RE = re.compile(r"^jsb1:([A-Za-z0-9_-]{8,64}):(approve|reject|public)$")
 
 
 def callback_data(request_id: str, decision: str) -> str:
+    if decision not in {"approve", "reject", "public"}:
+        raise ValueError("unsupported_telegram_decision")
     value = f"{PREFIX}:{request_id}:{decision}"
     if len(value.encode("utf-8")) > 64:
         raise ValueError("Telegram callback_data exceeds 64 bytes")
@@ -90,8 +92,14 @@ def _post_document(token: str, chat_id: str, document: Path, caption: str, marku
 def build_review_message(request: dict, request_id: str) -> tuple[str, dict]:
     artifact = Path(request["artifact"])
     status = request.get("status")
-    if status == "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD":
-        intro = "Rights review is recorded. Only private YouTube upload authorization remains."
+    if status == "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW":
+        receipt = request.get("private_upload_receipt") or {}
+        intro = (
+            "This exact video is already uploaded PRIVATELY. Approve only its public release; "
+            "any artifact SHA change invalidates this request.\n"
+            f"YouTube video ID: {receipt.get('video_id', 'MISSING')}\n"
+            f"Private receipt SHA-256: {receipt.get('receipt_sha256', 'MISSING')}"
+        )
     else:
         intro = "Approve only the creative listening decision. Rights and YouTube remain blocked."
     caption = (
@@ -107,38 +115,61 @@ def build_review_message(request: dict, request_id: str) -> tuple[str, dict]:
             {"text": "Approve creative review", "callback_data": callback_data(request_id, "approve")},
             {"text": "Reject", "callback_data": callback_data(request_id, "reject")},
         ])
-    if (status == "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
+    receipt = request.get("private_upload_receipt") or {}
+    if (status == "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW"
             and request.get("artifact_kind") == "video"
             and request.get("creative_approval") is True
             and request.get("rights_verified") is True
-            and request.get("eligible_for_video_assembly") is True):
+            and request.get("eligible_for_video_assembly") is True
+            and request.get("qa_status") == "PASS"
+            and receipt.get("privacy_status") == "private"
+            and receipt.get("video_sha256") == request.get("artifact_sha256")
+            and receipt.get("video_id")
+            and receipt.get("receipt_sha256")):
         markup["inline_keyboard"].append([
-            {"text": "Authorize PRIVATE YouTube upload", "callback_data": callback_data(request_id, "private")},
-            {"text": "Schedule PUBLIC publication", "callback_data": callback_data(request_id, "public")},
+            {"text": "Approve PUBLIC release", "callback_data": callback_data(request_id, "public")},
         ])
     return caption, markup
 
 
-def apply_update(update: dict, ledger_path: Path, reviewer_id: str) -> dict:
+def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_granter=None) -> dict:
     callback = update.get("callback_query") or {}
     telegram_user = str((callback.get("from") or {}).get("id", ""))
     if not reviewer_id or telegram_user != str(reviewer_id):
         return {"status": "BLOCKED", "reason": "telegram_identity_not_authorized"}
-    request_id, decision = parse_callback(str(callback.get("data", "")))
+    try:
+        request_id, decision = parse_callback(str(callback.get("data", "")))
+    except ValueError:
+        return {"status": "BLOCKED", "reason": "unsupported_or_legacy_callback"}
     ledger = load(ledger_path)
     request = ledger["requests"].get(request_id)
     if not request:
         return {"status": "BLOCKED", "reason": "request_not_found", "request_id": request_id}
-    if decision == "private":
-        ok, reason, result = record_private_upload(
-            ledger, request_id, Path(request["artifact"]), telegram_user
-        )
-    elif decision == "public":
+    if decision == "public":
         from scripts.analytics_timing_agent import next_publication_at
         ok, reason, result = record_public_schedule(
             ledger, request_id, Path(request["artifact"]), telegram_user,
             next_publication_at(),
         )
+        if ok:
+            if approval_granter is None:
+                import autonomy
+                approval_granter = autonomy.grant_human_approval
+            receipt = request["private_upload_receipt"]
+            approval_id = approval_granter(
+                "schedule_publication", request["artifact_sha256"], telegram_user,
+                note=f"Telegram public approval for exact video {receipt['video_id']}",
+            )
+            request["public_approval_id"] = approval_id
+            request["public_approval_artifact_sha256"] = request["artifact_sha256"]
+            request["public_approval_video_id"] = receipt["video_id"]
+            request["events"].append({
+                "type": "autonomy_publication_approval_bound",
+                "approval_id": approval_id,
+                "artifact_sha256": request["artifact_sha256"],
+                "video_id": receipt["video_id"],
+            })
+            result["approval_id"] = approval_id
     else:
         ok, reason, result = record_decision(
             ledger, request_id, Path(request["artifact"]), telegram_user, decision
@@ -158,7 +189,7 @@ def notify(args: argparse.Namespace) -> int:
     ledger = load(args.ledger)
     request = ledger["requests"].get(args.request_id)
     if not request or request.get("status") not in {
-        "PENDING_HUMAN_REVIEW", "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
+        "PENDING_HUMAN_REVIEW", "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW"
     }:
         print(json.dumps({"status": "BLOCKED", "reason": "request_not_pending"}, indent=2))
         return 2
