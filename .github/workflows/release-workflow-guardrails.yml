@@ -9,6 +9,8 @@ on:
       - ".github/workflows/retry-private-youtube-upload.yml"
       - ".github/workflows/schedule-approved-youtube-publication.yml"
       - ".github/workflows/music-producer.yml"
+      - ".github/workflows/development-agents-supervisor.yml"
+      - ".github/workflows/agent-readiness.yml"
       - "scripts/check_release_workflow_safety.py"
   push:
     branches: [main]
