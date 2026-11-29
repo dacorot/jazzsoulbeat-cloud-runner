@@ -42,12 +42,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ inputs.python_version }}
-      - name: Install FFmpeg runtime for unit-test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
-          ffmpeg -version
-          ffprobe -version
       - name: Install dependencies
         working-directory: agent
         run: |
@@ -63,7 +57,7 @@ jobs:
         id: pdca_start
         working-directory: agent
         run: |
-          cycle_json="$(python main.py pdca-start --task cloud-preflight --objective "Validate code, unit tests and safety boundaries without generating media")"
+          cycle_json="$(python main.py pdca-start --task cloud-preflight --objective "Validate code and media-free unit tests without generating synthetic assets")"
           cycle_id="$(python -c 'import json,sys; print(json.load(sys.stdin)["cycle_id"])' <<< "$cycle_json")"
           echo "cycle_id=$cycle_id" >> "$GITHUB_OUTPUT"
       - name: Assert preflight does not generate or persist synthetic media
@@ -76,12 +70,38 @@ jobs:
             exit 1
           fi
           echo "PASS: no synthetic media generation or QA-media persistence commands."
-      - name: Compile and test
+      - name: Compile and run media-free unit tests
         id: tests
         working-directory: agent
         run: |
           python -m compileall -q .
-          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import unittest
+
+          # These existing modules intentionally generate synthetic image/audio
+          # fixtures. They are excluded from scheduled cloud preflight by policy.
+          excluded = {"test_backgrounds", "test_original_music"}
+          discovered = unittest.defaultTestLoader.discover("tests")
+
+          def without_media(suite):
+              filtered = unittest.TestSuite()
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      filtered.addTests(without_media(item))
+                  else:
+                      module = item.__class__.__module__.rsplit(".", 1)[-1]
+                      if module not in excluded:
+                          filtered.addTest(item)
+              return filtered
+
+          safe_suite = without_media(discovered)
+          result = unittest.TextTestRunner(verbosity=2).run(safe_suite)
+          if result.testsRun == 0:
+              raise SystemExit("No media-free tests were selected.")
+          if not result.wasSuccessful():
+              raise SystemExit(1)
+          print("Excluded media-generating test modules:", ", ".join(sorted(excluded)))
+          PY
       - name: Record PDCA execution
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
@@ -92,18 +112,18 @@ jobs:
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
-          checks='[{"name":"compile_and_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":${{ steps.no_media.outcome == 'success' }}},{"name":"no_publication","passed":true}]'
+          checks='[{"name":"compile_and_media_free_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":${{ steps.no_media.outcome == 'success' }}},{"name":"no_publication","passed":true}]'
           python main.py pdca-check --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --checks-json "$checks"
       - name: Complete PDCA ACT review
         if: ${{ always() && steps.pdca_check.outcome == 'success' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile and the full unit suite on the next preflight; verify no media-generation commands are present" --result "All acceptance criteria passed"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "All acceptance criteria passed"
       - name: Record corrective follow-up when PDCA checks fail
         if: ${{ always() && steps.pdca_check.outcome == 'failure' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile and the full unit suite; verify no media-generation commands are present" --result "Correction required; next preflight must verify the fix"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "Correction required; next preflight must verify the fix"
       - name: Generate daily KPI report from observed events
         if: ${{ always() && steps.restore_state.outcome == 'success' }}
         working-directory: agent
