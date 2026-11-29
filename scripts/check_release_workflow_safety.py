@@ -56,6 +56,15 @@ def main():
     require("\n  schedule:\n" not in producer,
             "original_music_producer_must_not_run_on_unattended_schedule")
 
+    dev_supervisor = read("development-agents-supervisor.yml")
+    require("test_multi_scene_video" not in dev_supervisor and
+            'tests: "tests"' not in dev_supervisor,
+            "development_supervisor_must_not_run_synthetic_video_or_full_suite")
+    readiness = read("agent-readiness.yml")
+    require("--ignore=tests/test_music_audio_qc.py" in readiness and
+            "--ignore=tests/test_visual_motion_agent.py" in readiness,
+            "agent_readiness_must_exclude_synthetic_audio_and_video_tests")
+
     print("RELEASE_WORKFLOW_SAFETY_PASS")
     print("Private render, stale upload recovery and public scheduling remain fail-closed.")
     print("Unattended original-music generation schedule is disabled.")
