@@ -227,3 +227,8 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 
 ### Siguiente dependencia
 Implementar una restauración por manifiesto acotado: IDs/rutas explícitos, SHA-256, evidencia individual de licencia, autoridad del publicador, composición, interpretación y master; verificar la duración agregada antes de restaurar audio. Solo entonces retirar el bloqueo de `build-evergreen` y reactivar una cadencia autónoma segura.
+
+
+## Política reforzada de validación sin medios — 2026-11-29
+
+La política vigente prohíbe generar audio o video sintético durante pruebas, preflight o validación. Se eliminó la opción `self-test` y su persistencia QA del workflow `private-cloud-agent.yml`; la tarea restante `build-evergreen` falla cerrado antes de restaurar o escanear la biblioteca. Las validaciones permitidas se limitan a compilación, pruebas unitarias, validación estática de workflows y auditorías no destructivas de metadatos. Esta política supersede las referencias históricas a `self-test` en este documento.
