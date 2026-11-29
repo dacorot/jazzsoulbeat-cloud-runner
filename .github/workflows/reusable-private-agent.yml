@@ -82,7 +82,7 @@ jobs:
         run: |
           python -m compileall -q .
           python -m unittest discover -s tests -v
-
+      - name: Record PDCA execution
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
