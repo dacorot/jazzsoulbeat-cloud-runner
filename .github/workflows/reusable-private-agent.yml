@@ -66,6 +66,15 @@ jobs:
           cycle_json="$(python main.py pdca-start --task cloud-preflight --objective "Validate code, unit tests and safety boundaries without generating media")"
           cycle_id="$(python -c 'import json,sys; print(json.load(sys.stdin)["cycle_id"])' <<< "$cycle_json")"
           echo "cycle_id=$cycle_id" >> "$GITHUB_OUTPUT"
+      - name: Assert preflight does not generate or persist synthetic media
+        id: no_media
+        run: |
+          set -euo pipefail
+          if grep -nE 'main\.py[[:space:]]+self-test|drive-push-qa' .github/workflows/reusable-private-agent.yml; then
+            echo "::error::Synthetic media generation or QA-media persistence is forbidden in preflight."
+            exit 1
+          fi
+          echo "PASS: no synthetic media generation or QA-media persistence commands."
       - name: Compile and test
         id: tests
         working-directory: agent
@@ -82,7 +91,7 @@ jobs:
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
-          checks='[{"name":"compile_and_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":true},{"name":"no_publication","passed":true}]'
+          checks='[{"name":"compile_and_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":${{ steps.no_media.outcome == 'success' }}},{"name":"no_publication","passed":true}]'
           python main.py pdca-check --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --checks-json "$checks"
       - name: Complete PDCA ACT review
         if: ${{ always() && steps.pdca_check.outcome == 'success' }}
