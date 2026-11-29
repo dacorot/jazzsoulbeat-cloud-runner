@@ -41,7 +41,7 @@ def main():
 
     autofix = read("private-agent-autofix.yml")
     require("workflow_run:" not in autofix and "AUTOFIX_TOKEN" not in autofix and
-            "jobs:\\n  blocked:" in autofix,
+            "jobs:\n  blocked:" in autofix,
             "legacy_private_agent_autofix_must_be_disabled_until_governed")
 
     retry = read("retry-private-youtube-upload.yml")
