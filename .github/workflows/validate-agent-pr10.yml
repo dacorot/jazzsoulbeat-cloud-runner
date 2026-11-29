@@ -431,6 +431,7 @@ jobs:
           import mutagen
           import ketsa_catalog
           import incompetech_catalog
+          import incompetech_download
           import incompetech_source_audit
           import incompetech_track_pages
 
@@ -459,7 +460,7 @@ jobs:
                   shutil.copy2(source, root / Path(source).name)
 
           # Stage official Incompetech downloads into this new catalog folder.
-          inc_receipt, _ = incompetech_catalog.download_curated(review_dir=incompetech_dir)
+          inc_receipt, _ = incompetech_download.download_curated(review_dir=incompetech_dir)
           if Path(inc_receipt).is_file():
               shutil.copy2(inc_receipt, root / "incompetech_download_receipt.json")
 
