@@ -39,6 +39,11 @@ def main():
     before(approved_review, "Fail closed — production evidence verifier is not integrated",
            "Checkout private agent", "approved_review_video_must_stop_before_private_checkout")
 
+    autofix = read("private-agent-autofix.yml")
+    require("workflow_run:" not in autofix and "AUTOFIX_TOKEN" not in autofix and
+            "jobs:\n  blocked:" in autofix,
+            "legacy_private_agent_autofix_must_be_disabled_until_governed")
+
     retry = read("retry-private-youtube-upload.yml")
     require("  push:" not in retry and "jobs:\n  blocked:" in retry,
             "stale_private_upload_retry_must_be_manual_and_blocked")
