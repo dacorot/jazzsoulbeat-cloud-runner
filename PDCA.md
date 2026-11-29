@@ -120,3 +120,86 @@ The initial editorial/identity KPIs from the reference model are adapted to Jazz
 ### Improvement acceptance
 
 A proposed improvement is not considered successful merely because code changed. The agent must state the observed defect, root cause, bounded correction, regression test and measured result. A correction that fails verification returns to the queue; it does not silently close the defect.
+
+
+## Registro operativo y congelación de adquisición de audio — 2026-11-29
+
+### Evidencia revisada en GitHub
+- library-growth-supervisor run 46229752092 (main SHA a074a9dd2aa3936c68aeb06bcc15f9855a7b5255): descargó 42 pistas Incompetech al runner en estado pendiente. La comprobación Ketsa falló por no poder verificar la política CC BY 4.0; la auditoría Incompetech falló por identificador inválido en el recibo. No hubo nuevas aprobaciones. El estado restaurado informó 19 pistas aprobadas y 4.215,59 s efectivos, cifra aún no reconciliada con el forense de derechos y por debajo de las 7.200 s necesarias.
+- Validación de la rama correctiva correction/jazzsoulbeats-mix-gates-20261128, run 46268834396, se ejecutó sobre el runner SHA fc00eef67aa9cd9b030c296ec6c469df3aa1ab05 y terminó success: 340 pruebas y render sintético de 36 s en H.264 2560×1440 + AAC. No valida un video de 2–3 h ni música real. La rama avanzó después a 38980c0549fedd98906c455e1c7215514051f15a; ese SHA todavía requiere una ejecución propia.
+- El mismo run 46268834396 ejecutó un intake no permitido: 146 archivos de audio de catálogo (225,36 min) fueron descargados/rehidratados en el runner; 0 candidatos coherentes y 0 elegibles. Los MP3 existentes en Drive quedaron unchanged; sí se persistieron recibos, informes y manifiesto en la carpeta privada output/music-catalog-20261129. No se aprobó ninguna pista.
+- El run 46261053715 de música original usó STABLE_AUDIO3_FALLBACK para dos candidatos después de agotar la cuota gratuita de ACE-Step. Permanecen PENDING_HUMAN_LISTENING; Stable Audio 3 no está autorizado.
+- El run visual 46264274956 falló: 7 de 8 escenas generadas; Cloudflare devolvió 403 de verificación de facturación y Hugging Face indicó cuota gratuita 0. No se habilitó facturación.
+- El watchdog visual 46259272284 falló porque encontró 4 escenas independientes frente a 48 exigidas. El preflight 46248084035 también terminó en failure y sigue pendiente de diagnóstico.
+- El render sintético de 36 s no es el video objetivo. Existe un paquete privado de revisión de 2 h anterior, pero no es publicable: usa música con derechos pendientes y mantiene QA humana pendiente.
+
+### Decisión de seguridad
+Hasta que exista evidencia individual completa para cada pista (fuente oficial, licencia aplicable, derechos de composición y master, sincronización, uso comercial, atribución y Content ID), quedan bloqueados descarga, staging, escucha técnica, análisis, mezcla, promoción e importación de audio de terceros. Se permite únicamente investigación de metadatos sin descargar audio mediante el workflow existente music-agents.yml. Stable Audio 3 permanece no autorizado; ACE-Step puede continuar solo con cuota gratuita y sin fallback.
+
+Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Ketsa, descubrimiento paralelo, Open Lo-Fi, Jahzzar y Stable Audio 3, elimina el fallback no autorizado y añade regresiones. El cambio queda pendiente de revisión/merge; main no fue modificado. No se borraron ni alteraron archivos de Drive, recibos ni estados de derechos.
+
+### Estado de los pilares
+- FEEDBACK LOOP: PARCIAL — memoria, PDCA y aprendizaje de transiciones existen; falta demostrar que defectos recurrentes se convierten automáticamente en propuestas versionadas de Skills.
+- AGENT EVALS: PARCIAL — 340 pruebas unitarias y render sintético; falta el coordinador que genere exámenes, ejecute agentes en paralelo, puntúe resultados y repita hasta mejorar Skills.
+- GUARDRAILS: PARCIAL — gates de derechos, permisos y SHA existen, pero las rutas de adquisición descritas arriba los eludían; el bloqueo propuesto aún no está activo en main.
+- Skill Enforcement: PARCIAL — hook fail-closed y pruebas existen; no está demostrado que todos los entrypoints y Codex queden obligados a cumplir Skills.
+
+### Siguiente dependencia crítica
+1. Revisar y fusionar el PR de congelación antes del siguiente ciclo programado de crecimiento; no hacer merge automáticamente.
+2. Validar documentalmente, sin descargar ni analizar audio, un subconjunto pequeño de pistas Incompetech/Ketsa y cerrar la matriz de derechos por pista.
+3. Auditar la discrepancia entre las 19 pistas marcadas como aprobadas y el forense de 56 pistas RIGHTS_INCOMPLETE.
+4. Revalidar la rama correctiva actual en su SHA exacto y preparar su PR privado por separado.
+5. Recuperar un paquete visual coherente y QA humana; después construir el video de 2–3 h únicamente con música elegible.
+
+- Safety PR #50 is open for review: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50. It targets main at base SHA a074a9dd2aa3936c68aeb06bcc15f9855a7b5255 and has not been merged.
+- Existing draft PR #49 had its catalog-intake job removed at runner commit 97b0a15c0a243cabfd18ade357d53fa9e4b235fb. Its new safe validation run 46271748949 is in progress and currently exposes only the synthetic validation job; no catalog-download job is present.
+
+
+## Registro operativo diario — 2026-11-29 14:30 UTC / 09:30 Colombia
+
+### Validación de integración
+- Runner PR #49 quedó listo para revisión: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/49.
+- Run 46271748949 terminó SUCCESS sobre el SHA exacto del runner `97b0a15c0a243cabfd18ade357d53fa9e4b235fb`; el log confirma checkout exacto del agente `d63d59923246394b6bf548f45c2609a6ceeca966`.
+- 340 pruebas unitarias pasaron; self-test FFmpeg pasó; fixture SQLite comprobado contra `PRAGMA table_info(tracks)` con 18 columnas/18 valores; DB efímera aislada en `/tmp/jazzsoulbeat-ci-46271748949.sqlite3`.
+- Render sintético de 36,00 s pasó: H.264 2560×1440 + AAC estéreo; mezcla y manifiesto presentes. No hubo Drive push ni YouTube upload. La restauración de assets visuales de Drive fue solo lectura.
+- La integración anterior con error de aridad SQLite queda corregida y validada en este SHA. Esto no valida un video de 2–3 h ni música real.
+
+### PR de agente preparado
+- Agente PR #25: https://github.com/dacorot/jazzsoulbeat-agent/pull/25.
+- Head `d63d59923246394b6bf548f45c2609a6ceeca966`, base productiva `fix/real-music-and-cinematic-motion` en `0f48f874343ff2d221e1ba3a4516cf0c26762009`.
+- 38 commits, 28 archivos. PR abierto para revisión; no se fusionó.
+- Incluye mixer adaptativo, análisis de transiciones, DB portable para CI, pruebas de integración, gates hash-bound, idempotencia de publicación y hook de Skill Enforcement.
+
+### Incidente de proveedor no autorizado
+- Run 46271644612 ejecutado desde `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255` terminó SUCCESS, pero el log confirma que el batch usó `STABLE_AUDIO3_FALLBACK` para dos candidatos: `jazz/candidate-025` y `soul/candidate-025`, después de agotar la cuota ACE-Step.
+- Ambos quedaron `PENDING_HUMAN_LISTENING`, `rights_verified=false` y `eligible_for_video_assembly=false`. Se persistieron únicamente en Drive privado bajo `output/original-music/batch-46271644612/`; no se subieron a YouTube ni se incorporaron a un video.
+- También quedó un candidato ACE-Step lofi pendiente; tampoco tiene derechos verificados ni elegibilidad para video.
+- No se borró ni modificó ningún original o artefacto de Drive. Estos candidatos deben permanecer fuera de producción.
+- El código de bloqueo está en Safety PR #50, pero el PR sigue sin merge. La rama `main` conserva todavía el fallback antiguo; por tanto, la ruta horaria no está protegida hasta que el cambio sea revisado y fusionado. No se hizo merge ni se modificó `main`.
+
+### Estado actual de PR y pruebas de seguridad
+- Safety PR #50: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50, head `4a04414941b408e64149d152a357311f81336a22`, base `main` `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`, abierto.
+- El cambio de código que elimina el fallback y bloquea Stable Audio 3 fue probado en SHA `f2cee0ae3ff3ec641e898949b7a818c3bebff777`: 28 pruebas de proveedor pasaron, incluyendo no-fallback y bloqueo sin red; readiness pasó con 91 pruebas. Los commits posteriores hasta el head actual solo actualizaron PDCA.
+- No se declara la política aplicada a producción mientras PR #50 no esté fusionado.
+
+### Pilares y autonomía — evaluación honesta
+- FEEDBACK LOOP: PARCIAL. Hay memoria, PDCA, aprendizaje de transiciones y feedback de analítica; falta convertir defectos recurrentes en propuestas de Skills versionadas y aplicar/medir la mejora automáticamente.
+- AGENT EVALS: PARCIAL. Hay 340 pruebas y render sintético; falta generación de exámenes, ejecución paralela de agentes, scoring comparable y repetición hasta mejorar Skills. El inventario de módulos del workflow no demuestra por sí solo Agent Evals operativos.
+- GUARDRAILS: PARCIAL. Existen gates de derechos, permisos y hash-bound release; el fallback ejecutado desde main demuestra que aún hay rutas inseguras sin cerrar.
+- Skill Enforcement: PARCIAL. El hook fail-closed se llama desde `main.py make()` y tiene pruebas, pero no está demostrado en todos los entrypoints ni en Codex. El CI declara las Skills disponibles por variables de entorno; todavía falta comprobarlas contra Skills reales y hacer enforcement transversal.
+- Autonomía real: GitHub Actions puede ejecutar pruebas, restaurar assets de Drive en solo lectura y generar artefactos sintéticos sin empuje humano. La revisión de PR, la resolución de derechos, la aprobación creativa/auditiva y la autorización de merge/publicación siguen siendo humanas. La automatización de ChatGPT no sustituye al coordinador autónomo persistente del producto.
+
+### Siguiente tarea priorizada
+1. Revisión humana y autorización de merge de Safety PR #50 para impedir nuevos fallbacks Stable Audio 3; no fusionar automáticamente.
+2. Después, revisar PR #25 y cerrar los huecos de Skill Enforcement y de los tres pilares.
+3. Mantener las 56 pistas `RIGHTS_INCOMPLETE` fuera de producción; no generar el video objetivo hasta disponer de música autorizada y QA visual/auditiva.
+
+
+## Mitigación adicional — 2026-11-29 15:20 UTC / 10:20 Colombia
+
+- La consulta de Actions confirmó que el workflow `.github/workflows/original-music-library-batch.yml` sigue activo en `main`: run 46276017134, SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`, evento schedule.
+- Su log confirmó que, tras `blocked_free_quota` de ACE-Step, volvió a invocar `STABLE_AUDIO3_FALLBACK` para `lofi/candidate-025` y `jazz/candidate-026`. Los candidatos quedaron `PENDING_HUMAN_LISTENING`, `rights_verified=false`, `eligible_for_video_assembly=false`; se persistieron en Drive privado. No se modificaron originales ni se intentó YouTube.
+- El workflow de crecimiento de biblioteca también se ejecutó desde el mismo SHA: run 46276076596. Reportó 19 aprobadas, 4.791,59 s brutos y 4.215,59 s efectivos, pero también intentó `download-ketsa` y `download-incompetech`. Este resultado no reconcilia el forense anterior de 0/56; no se toma como autorización nueva.
+- Mitigación aplicada en la rama de Safety PR #50: se eliminó el disparador horario `0 * * * *` del workflow `.github/workflows/original-music-library-batch.yml`; se conserva `workflow_dispatch` para ejecución manual revisada. El workflow no queda bloqueado en `main` hasta que PR #50 sea revisado y fusionado.
+- Commit de mitigación: `cb940f93d64aad6d0bd88d4f80547460017fc7f2`; blob verificado `c194ca1f329d9f7f8a04c1ce92ea3806a5ebe183`. PR #50 sigue abierto, base `main` SHA `a074a9dd2aa3936c68aeb06bcc15f9855a7b5255`; no merge ni ejecución de workflows.
+- Próxima dependencia crítica: revisión y autorización humana para fusionar PR #50. Mientras permanezca abierto, los horarios de `main` pueden volver a ejecutar rutas antiguas. No se debe ejecutar manualmente el batch.

@@ -10,12 +10,9 @@ on:
         description: "Target candidates for each soft genre"
         required: false
         default: "100"
-  schedule:
-    # Continuous bounded production: re-enter every hour until the
-    # persistent queue reaches the target for every genre. The queue state,
-    # provider quota handling and concurrency lock keep this from duplicating
-    # work or running over an active batch.
-    - cron: "0 * * * *"
+  # Scheduled production is intentionally paused until the no-fallback
+  # provider policy is active on main and verified. Manual dispatch remains
+  # available for an explicitly reviewed run.
 permissions:
   contents: read
 concurrency:
