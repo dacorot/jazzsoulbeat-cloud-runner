@@ -207,17 +207,20 @@ def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
     if not request:
         return False, "request_not_found", {}
     receipt = request.get("private_upload_receipt")
+    receipt_valid = (
+        isinstance(receipt, dict)
+        and receipt.get("privacy_status") == "private"
+        and receipt.get("video_sha256") == request.get("artifact_sha256")
+        and bool(receipt.get("video_id"))
+        and bool(re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("receipt_sha256", ""))))
+    )
     required = (request.get("artifact_kind") == "video",
                 request.get("creative_approval") is True,
                 request.get("rights_verified") is True,
                 request.get("eligible_for_video_assembly") is True,
                 request.get("qa_status") == "PASS",
                 request.get("status") == "PRIVATE_UPLOADED_PENDING_PUBLIC_REVIEW",
-                isinstance(receipt, dict),
-                receipt.get("privacy_status") == "private",
-                receipt.get("video_sha256") == request.get("artifact_sha256"),
-                bool(receipt.get("video_id")),
-                bool(re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("receipt_sha256", "")))))
+                receipt_valid)
     if not all(required):
         return False, "public_schedule_gates_incomplete", {}
     if not publication_at or "T" not in publication_at or not publication_at.endswith("Z"):
