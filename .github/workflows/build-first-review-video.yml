@@ -21,6 +21,12 @@ jobs:
       - name: Check out cloud controller
         uses: actions/checkout@v4
 
+      - name: Fail closed — production evidence verifier is not integrated
+        run: |
+          echo "::error::Two-hour rendering remains disabled until the trusted track-level rights, continuity and authenticated listening verifier is integrated on the protected agent revision."
+          echo "No private agent checkout, tests, Drive restore, audio scan, render or upload is permitted."
+          exit 1
+
       - name: Check out private agent branch at latest approved-track fix
         uses: actions/checkout@v4
         with:

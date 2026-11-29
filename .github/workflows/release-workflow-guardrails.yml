@@ -1,0 +1,39 @@
+name: Release workflow guardrails
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/private-cloud-agent.yml"
+      - ".github/workflows/build-first-review-video.yml"
+      - ".github/workflows/build-approved-video-review.yml"
+      - ".github/workflows/retry-private-youtube-upload.yml"
+      - ".github/workflows/schedule-approved-youtube-publication.yml"
+      - ".github/workflows/music-producer.yml"
+      - ".github/workflows/development-agents-supervisor.yml"
+      - ".github/workflows/agent-readiness.yml"
+      - "scripts/check_release_workflow_safety.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/private-cloud-agent.yml"
+      - ".github/workflows/build-first-review-video.yml"
+      - ".github/workflows/build-approved-video-review.yml"
+      - ".github/workflows/retry-private-youtube-upload.yml"
+      - ".github/workflows/schedule-approved-youtube-publication.yml"
+      - ".github/workflows/music-producer.yml"
+      - "scripts/check_release_workflow_safety.py"
+
+permissions:
+  contents: read
+
+jobs:
+  static-release-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify release workflow hard stops
+        run: python scripts/check_release_workflow_safety.py

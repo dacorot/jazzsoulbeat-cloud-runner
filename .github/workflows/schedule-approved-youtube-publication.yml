@@ -24,11 +24,6 @@ on:
         description: "UTC publication time, ISO-8601 ending in Z"
         required: true
         type: string
-      agent_ref:
-        description: "Private agent branch or full commit SHA"
-        required: true
-        default: fix/real-music-and-cinematic-motion
-        type: string
 
 permissions:
   contents: read
@@ -48,10 +43,15 @@ jobs:
       RUN_DIR: ${{ inputs.run_dir }}
       APPROVAL_ID: ${{ inputs.approval_id }}
       PUBLISH_AT_UTC: ${{ inputs.publish_at_utc }}
-      AGENT_REF: ${{ inputs.agent_ref }}
     steps:
       - name: Check out public controller
         uses: actions/checkout@v4
+
+      - name: Fail closed — Telegram approval verifier is not integrated on protected master
+        run: |
+          echo "::error::Public scheduling remains disabled until the Telegram approval callback, exact artifact SHA binding and release-board verifier are integrated and cloud-tested on protected master."
+          echo "No Drive restore, YouTube API call or public scheduling action is permitted."
+          exit 1
 
       - name: Validate dispatch inputs
         run: |
@@ -61,13 +61,12 @@ jobs:
           [[ "$RUN_DIR" =~ ^output/20[0-9]{6}-[0-9]{6}-[0-9]{6}$ ]]
           [[ "$APPROVAL_ID" =~ ^[A-Za-z0-9_-]{8,64}$ ]]
           [[ "$PUBLISH_AT_UTC" == *T*Z ]]
-          [[ -n "$AGENT_REF" && "$AGENT_REF" != *..* && "$AGENT_REF" != */ && "$AGENT_REF" != *//* ]]
 
       - name: Check out private agent
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: ${{ env.AGENT_REF }}
+          ref: fe879eadcd787015220673ecde4cc1a6909b1c83
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false

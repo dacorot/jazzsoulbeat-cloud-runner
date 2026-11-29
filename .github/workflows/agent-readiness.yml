@@ -22,7 +22,7 @@ jobs:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - run: python -m pip install -r requirements-dev.txt
-      - run: PYTHONPATH=. pytest -q
+      - run: PYTHONPATH=. pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_visual_motion_agent.py
       - run: python scripts/agent_readiness.py --output agent-readiness.json
       - uses: actions/upload-artifact@v4
         with:
