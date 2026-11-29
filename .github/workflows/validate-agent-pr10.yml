@@ -192,6 +192,7 @@ jobs:
               # Reconcile the current manifest with existing seed/candidate
               # manifests so environmental-motion metadata is not lost.
               metadata_by_name = {}
+              metadata_by_index = {}
               manifest_sources = [
                   scene_dir.parent / "seed_scenes" / "SCENE_MANIFEST.json",
                   scene_dir.parent / "candidate_scenes" / "CANDIDATE_MANIFEST.json",
@@ -209,6 +210,9 @@ jobs:
                           source_name = Path(str(source_row.get("file", ""))).name
                           if source_name:
                               metadata_by_name.setdefault(source_name, {}).update(source_row)
+                          source_index = source_row.get("index")
+                          if source_index is not None:
+                              metadata_by_index[str(source_index)] = dict(source_row)
               rows = candidate.get("scenes", [])
               normalized = []
               for row in rows:
@@ -225,7 +229,8 @@ jobs:
                   destination = scene_dir / source.name
                   if source.resolve() != destination.resolve():
                       shutil.copy2(source, destination)
-                  item = dict(metadata_by_name.get(destination.name, {}))
+                  item = dict(metadata_by_index.get(str(row.get("index", "")), {}))
+                  item.update(metadata_by_name.get(destination.name, {}))
                   item.update(row)
                   item["file"] = destination.name
                   item["relative_path"] = destination.name
