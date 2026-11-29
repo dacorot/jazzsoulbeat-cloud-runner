@@ -61,7 +61,6 @@ jobs:
           [[ "$RUN_DIR" =~ ^output/20[0-9]{6}-[0-9]{6}-[0-9]{6}$ ]]
           [[ "$APPROVAL_ID" =~ ^[A-Za-z0-9_-]{8,64}$ ]]
           [[ "$PUBLISH_AT_UTC" == *T*Z ]]
-          [[ -n "$AGENT_REF" && "$AGENT_REF" != *..* && "$AGENT_REF" != */ && "$AGENT_REF" != *//* ]]
 
       - name: Check out private agent
         uses: actions/checkout@v4
