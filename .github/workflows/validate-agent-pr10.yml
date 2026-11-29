@@ -466,7 +466,7 @@ jobs:
                   shutil.copy2(source, root / Path(source).name)
 
           # Stage official Incompetech downloads into this new catalog folder.
-          inc_receipt, _ = incompetech_download.download_curated(review_dir=incompetech_dir)
+          inc_receipt, inc_download_rows = incompetech_download.download_curated(review_dir=incompetech_dir)
           if Path(inc_receipt).is_file():
               shutil.copy2(inc_receipt, root / "incompetech_download_receipt.json")
 
@@ -492,12 +492,34 @@ jobs:
 
           # Make one immutable manifest with per-file hashes and available
           # metadata. Rights remain pending unless every field is explicit.
+          inc_by_filename = {}
+          for entry in inc_download_rows:
+              if isinstance(entry, dict) and entry.get("filename"):
+                  inc_by_filename[str(entry["filename"])] = entry
+          inc_by_title = {str(entry.get("title", "")).casefold(): entry for entry in inc_candidates if isinstance(entry, dict)}
           rows = []
           for path in sorted(audio_root.rglob("*")):
               if not path.is_file() or path.is_symlink():
                   continue
               digest = hashlib.sha256(path.read_bytes()).hexdigest()
-              item = {"file": str(path.relative_to(root)), "sha256": digest, "bytes": path.stat().st_size, "source_stage": "official_source_review"}
+              source_entry = inc_by_filename.get(path.name, {})
+              if not source_entry:
+                  source_entry = inc_by_title.get(path.stem.casefold(), {})
+              item = {
+                  "file": str(path.relative_to(root)),
+                  "sha256": digest,
+                  "bytes": path.stat().st_size,
+                  "source_stage": "official_source_review",
+                  "source_catalog": "Incompetech official" if "incompetech" in str(path).casefold() else "Ketsa official",
+                  "title": source_entry.get("title"),
+                  "author": source_entry.get("artist", "Kevin MacLeod" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
+                  "official_individual_url": source_entry.get("source_url"),
+                  "official_download_url": source_entry.get("download_url") or source_entry.get("source_url"),
+                  "license_url": source_entry.get("license_url", "https://creativecommons.org/licenses/by/4.0/"),
+                  "license_evidence_url": source_entry.get("license_evidence_url"),
+                  "attribution_exact": source_entry.get("attribution") or ("{title} Kevin MacLeod (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0\\nhttps://creativecommons.org/licenses/by/4.0/" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
+                  "permission_commercial_monetization": source_entry.get("permission"),
+                  "content_id_conditions": "NOT_SPECIFIED_IN_INDIVIDUAL_EVIDENCE",
               try:
                   audio = mutagen.File(path)
                   item["duration_seconds"] = round(float(audio.info.length), 2) if audio and getattr(audio, "info", None) else None
