@@ -582,6 +582,7 @@ jobs:
 
           from drive_storage import DriveStore
           store = DriveStore.from_token_json(__import__("os").environ["DRIVE_TOKEN_JSON"])
+          print(json.dumps({"catalog_metrics": {"audio_files": len(rows), "staged_duration_minutes": manifest["staged_duration_minutes"], "coherent_candidate_count": manifest["coherent_candidate_count"], "coherent_candidate_duration_minutes": manifest["coherent_candidate_duration_minutes"], "eligible": manifest["eligible_track_count"], "eligible_duration_minutes": manifest["eligible_duration_seconds"] / 60, "production_status": manifest["production_status"]}}, ensure_ascii=False))
           result = store.push(paths=("output/music-catalog-20261129/",), include_database=False)
           print(json.dumps({"drive_push": result, "catalog_manifest": str(root / "catalog_manifest.json"), "audio_files": len(rows), "eligible": manifest["eligible_track_count"]}, ensure_ascii=False))
           PY
