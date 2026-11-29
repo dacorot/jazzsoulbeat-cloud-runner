@@ -150,3 +150,6 @@ Esta rama implementa el bloqueo en los workflows existentes de crecimiento, Kets
 3. Auditar la discrepancia entre las 19 pistas marcadas como aprobadas y el forense de 56 pistas RIGHTS_INCOMPLETE.
 4. Revalidar la rama correctiva actual en su SHA exacto y preparar su PR privado por separado.
 5. Recuperar un paquete visual coherente y QA humana; después construir el video de 2–3 h únicamente con música elegible.
+
+- Safety PR #50 is open for review: https://github.com/dacorot/jazzsoulbeat-cloud-runner/pull/50. Head SHA c5e522fb1c88705009874f2f39e133b20e5dd24b; base main SHA a074a9dd2aa3936c68aeb06bcc15f9855a7b5255. It has not been merged.
+- Existing draft PR #49 had its catalog-intake job removed at runner commit 97b0a15c0a243cabfd18ade357d53fa9e4b235fb. Its new safe validation run 46271748949 is in progress and currently exposes only the synthetic validation job; no catalog-download job is present.
