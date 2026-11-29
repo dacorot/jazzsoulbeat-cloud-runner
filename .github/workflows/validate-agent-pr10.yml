@@ -520,6 +520,7 @@ jobs:
                   "attribution_exact": source_entry.get("attribution") or ("{title} Kevin MacLeod (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0\\nhttps://creativecommons.org/licenses/by/4.0/" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
                   "permission_commercial_monetization": source_entry.get("permission"),
                   "content_id_conditions": "NOT_SPECIFIED_IN_INDIVIDUAL_EVIDENCE",
+              }
               try:
                   audio = mutagen.File(path)
                   item["duration_seconds"] = round(float(audio.info.length), 2) if audio and getattr(audio, "info", None) else None
