@@ -444,11 +444,17 @@ jobs:
           incompetech_dir.mkdir(parents=True, exist_ok=True)
 
           # Official catalog discovery and official-domain downloads only.
-          ketsa_receipt, ketsa_rows = ketsa_catalog.download(limit=100, review_dir=ketsa_dir)
-          shutil.copy2(ketsa_receipt, root / "ketsa_download_receipt.json")
-          ketsa_csv = Path("output/ketsa_candidates.csv")
-          if ketsa_csv.is_file():
-              shutil.copy2(ketsa_csv, root / "ketsa_candidates.csv")
+          ketsa_error = None
+          try:
+              ketsa_receipt, ketsa_rows = ketsa_catalog.download(limit=100, review_dir=ketsa_dir)
+              shutil.copy2(ketsa_receipt, root / "ketsa_download_receipt.json")
+              ketsa_csv = Path("output/ketsa_candidates.csv")
+              if ketsa_csv.is_file():
+                  shutil.copy2(ketsa_csv, root / "ketsa_candidates.csv")
+          except Exception as exc:
+              ketsa_error = {"type": type(exc).__name__, "message": str(exc), "status": "BLOCKED_FAIL_CLOSED"}
+              (root / "ketsa_policy_block.json").write_text(json.dumps(ketsa_error, ensure_ascii=False, indent=2), encoding="utf-8")
+              print({"ketsa": ketsa_error})
 
           inc_path, inc_candidates = incompetech_catalog.discover()
           if Path(inc_path).is_file():
