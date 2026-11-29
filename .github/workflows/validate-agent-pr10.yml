@@ -519,6 +519,11 @@ jobs:
                   "license_evidence_url": source_entry.get("license_evidence_url"),
                   "attribution_exact": source_entry.get("attribution") or ("{title} Kevin MacLeod (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0\\nhttps://creativecommons.org/licenses/by/4.0/" if "incompetech" in str(path).casefold() else "Ketsa.uk"),
                   "permission_commercial_monetization": source_entry.get("permission"),
+                  "genre": source_entry.get("genre"),
+                  "instruments": source_entry.get("instruments"),
+                  "mood": source_entry.get("mood"),
+                  "energy": source_entry.get("energy"),
+                  "feel": source_entry.get("feel"),
                   "content_id_conditions": "NOT_SPECIFIED_IN_INDIVIDUAL_EVIDENCE",
               }
               try:
@@ -542,11 +547,25 @@ jobs:
                   "eligible_for_production": False,
               })
               rows.append(item)
+          staged_duration = sum(float(row.get("duration_seconds") or 0) for row in rows)
+          coherent = [
+              row for row in rows
+              if not any(term in str(row.get("energy", "")).casefold() for term in ("high", "upbeat", "energetic", "driving", "fast", "dance"))
+              and any(term in " ".join(str(row.get(key, "") or "") for key in ("genre", "mood", "feel")).casefold()
+                      for term in ("jazz", "soul", "lofi", "lo-fi", "smooth", "relaxed", "chill", "downtempo", "lounge"))
+          ]
+          coherent_duration = sum(float(row.get("duration_seconds") or 0) for row in coherent)
           manifest = {
               "catalog_id": "music-catalog-20261129",
               "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "sources": ["Ketsa official", "Incompetech official", "YouTube Audio Library official documentation"],
               "audio_files": rows,
+              "staged_track_count": len(rows),
+              "staged_duration_seconds": round(staged_duration, 2),
+              "staged_duration_minutes": round(staged_duration / 60, 2),
+              "coherent_candidate_count": len(coherent),
+              "coherent_candidate_duration_seconds": round(coherent_duration, 2),
+              "coherent_candidate_duration_minutes": round(coherent_duration / 60, 2),
               "eligible_track_count": sum(1 for row in rows if row["eligible_for_production"]),
               "eligible_duration_seconds": 0,
               "production_status": "BLOCKED_UNTIL_INDIVIDUAL_RIGHTS_EVIDENCE",
