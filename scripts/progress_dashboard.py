@@ -55,6 +55,8 @@ def calculate(payload: dict) -> dict:
                 score+=milestone_weight
             elif status=="PARTIAL":
                 score+=milestone_weight*0.5
+                all_done=False
+                blocking.append({"area":area_id,"milestone":milestone_id,"status":status,"evidence":item.get("evidence","")})
             else:
                 all_done=False
                 blocking.append({"area":area_id,"milestone":milestone_id,"status":status,"evidence":item.get("evidence","")})

@@ -42,6 +42,8 @@ def _push_scope(block: str, triggers: list[str]) -> str:
     if len(branch_lines) != 1:
         return "NOT VERIFIED"
     value = branch_lines[0].strip()
+    if not value:
+        return "NOT VERIFIED"
     if value in ("[main]", "['main']", '["main"]'):
         return "main-only-or-absent"
     if value.startswith("[") and "main" in value:
