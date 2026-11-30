@@ -1,6 +1,7 @@
 name: Discover new Jazz Soul Beat music candidates
 on:
   push:
+    branches: [main]
     paths:
       - "MUSIC_DISCOVERY_START.md"
   workflow_dispatch:
