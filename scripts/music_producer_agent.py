@@ -210,12 +210,12 @@ def main():
         )
 
     report = {
-        "status": "generated_audio_needs_human_review",
+        "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
         "category": brief.slug,
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
-        "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+        "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
@@ -225,7 +225,7 @@ def main():
         "negative_prompt": NEGATIVE,
         "engine": SPACE,
         "model": model,
-        "editorial_verdict": "PENDING_HUMAN_LISTENING",
+        "editorial_verdict": "PENDING_AGENT_MUSICAL_EVALUATION",
         "creative_approval": False,
         "eligible_for_video_assembly": False,
         "endpoint": "/generation_wrapper",
