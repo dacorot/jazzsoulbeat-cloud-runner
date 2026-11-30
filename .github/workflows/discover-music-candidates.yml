@@ -299,7 +299,7 @@ jobs:
             if [ -f "$file" ]; then cp "$file" "$RESEARCH_DIR/"; fi
           done
           python main.py drive-push-research
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Verify and close music-discovery PDCA cycle
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         uses: ./.github/actions/pdca-finish
