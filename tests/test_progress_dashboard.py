@@ -31,7 +31,7 @@ class ProgressDashboardTests(unittest.TestCase):
         payload=json.loads(Path("governance/progress_evidence.json").read_text(encoding="utf-8"))
         result=calculate(payload)
         self.assertEqual(result["verdict"],"NOT READY")
-        self.assertGreaterEqual(result["weighted_progress_percent"],0)
+        self.assertEqual(result["weighted_progress_percent"],35.0)
         self.assertLess(result["weighted_progress_percent"],100)
         self.assertTrue(result["blocking_milestones"])
 
