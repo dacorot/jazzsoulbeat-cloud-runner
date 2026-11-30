@@ -21,15 +21,20 @@ def before(source, first, later, message):
 
 def main():
     private = read("private-cloud-agent.yml")
-    require("Block unbounded production until a rights-approved subset exists" in private,
-            "private_cloud_agent_missing_rights_hard_stop")
-    before(private, "Block unbounded production until a rights-approved subset exists",
-           "Restore production library and validate state",
-           "private_cloud_agent_rights_gate_must_precede_drive_restore")
+    require("Evaluate bounded first-party admission gate" in private,
+            "private_cloud_agent_missing_bounded_first_party_gate")
+    require("first_party_music_gate.py" in private and
+            "config/first_party_production_manifest.json" in private,
+            "private_cloud_agent_first_party_gate_contract_missing")
+    before(private, "Evaluate bounded first-party admission gate",
+           "Restore bounded first-party manifest and validate state",
+           "private_cloud_agent_first_party_gate_must_precede_restore")
     require("agent_ref:" not in private and "AGENT_REF:" not in private,
             "private_cloud_agent_must_not_accept_arbitrary_agent_ref")
-    require("fe879eadcd787015220673ecde4cc1a6909b1c83" in private,
-            "private_cloud_agent_must_pin_protected_agent_revision")
+    require("788c24ddf4bed90a680b5d90103bf81d5391615b" in private,
+            "private_cloud_agent_must_pin_immutable_agent_revision")
+    require("drive-pull-library" not in private and "python main.py scan" not in private,
+            "private_cloud_agent_must_not_restore_or_scan_unbounded_library")
 
     first_review = read("build-first-review-video.yml")
     before(first_review, "Fail closed — production evidence verifier is not integrated",
