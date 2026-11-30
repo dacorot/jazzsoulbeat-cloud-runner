@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - forensics/rights-csv-crosswalk-20261130
+    paths:
+      - validation-results/rights-csv-crosswalk/GO.md
 
 permissions:
   contents: read
