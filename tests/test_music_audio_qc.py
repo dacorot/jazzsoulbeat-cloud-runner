@@ -66,6 +66,12 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
 
+    def test_blank_genre_signature_blocks(self):
+        self.report["genre_signature"] = "   "
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "genre signature"):
+            qc.verify_audio(self.record)
+
     def test_corrupted_file_checksum_blocks(self):
         self.path.write_bytes(self.path.read_bytes()+b"corrupted")
         with self.assertRaisesRegex(qc.AudioQualityError, "SHA-256"):
