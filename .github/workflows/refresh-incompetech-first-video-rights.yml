@@ -1,127 +1,19 @@
-name: Refresh Incompetech rights evidence for first video
-# Finalize the source-by-source distinction between FAQ license version and legacy copyright page.
+name: Jazz Soul Beat — Incompetech Rights Refresh with Media Restore (blocked by current policy)
+
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/refresh-incompetech-first-video-rights.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
-concurrency:
-  group: jazz-soul-beat-shared-private-drive-state
-  cancel-in-progress: false
+
 jobs:
-  refresh-rights:
+  blocked:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
     steps:
-      - name: Checkout private agent
-        uses: actions/checkout@v4
-        with:
-          repository: dacorot/jazzsoulbeat-agent
-          ref: fix/real-music-and-cinematic-motion
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
-          path: agent
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install agent dependencies
-        working-directory: agent
+      - name: Fail closed — scope, rights or synthetic-media gate not satisfied
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pytest
-      - name: Run private-agent tests
-        working-directory: agent
-        run: |
-          python -m compileall -q .
-          python -m pytest -q tests
-      - name: Restore current source evidence and review package from private Drive
-        working-directory: agent
-        env:
-          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          from drive_storage import DriveStore
-          paths = (
-              "tracks/review/incompetech/source_audit.csv",
-              "tracks/review/incompetech/inspection_report.csv",
-              "output/incompetech_candidates.csv",
-              "output/first-video-review/INCOMPETECH_JAZZ_FIRST_HOUR_REVIEW_ONLY.mp3",
-              "output/first-video-review/MUSIC_SOURCE_REVIEW_ONLY.txt",
-              "output/first-video-review/REVIEW_MIX_PROVENANCE.json",
-          )
-          store = DriveStore.from_token_json(os.environ["DRIVE_TOKEN_JSON"])
-          result = store.pull(paths=paths)
-          for path in paths:
-              p = Path(path)
-              if not p.is_file() or p.stat().st_size == 0:
-                  raise RuntimeError(f"Required private review input missing: {path}")
-          print({"restored": result, "paths": paths})
-          PY
-      - name: Refresh creator ownership, media permission and license-version evidence
-        working-directory: agent
-        run: |
-          python rights_audit.py incompetech
-          python - <<'PY'
-          import csv, hashlib, json
-          from pathlib import Path
-          out = Path("output")
-          rights_csv = out / "incompetech-rights" / "INCOMPETECH_RIGHTS_AUDIT.csv"
-          rights_json = out / "incompetech-rights" / "INCOMPETECH_RIGHTS_EVIDENCE.json"
-          provenance_path = out / "first-video-review" / "REVIEW_MIX_PROVENANCE.json"
-          rows = list(csv.DictReader(rights_csv.open(encoding="utf-8-sig")))
-          evidence = json.loads(rights_json.read_text(encoding="utf-8"))
-          provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
-          by_isrc = {row["isrc"]: row for row in rows}
-          for track in provenance["tracks"]:
-              row = by_isrc[track["isrc"]]
-              track["rights_chain_status"] = row["rights_chain_status"]
-              track["rights_review_status"] = row["review_status"]
-              track["rights_verified"] = row["rights_verified"]
-          provenance["rights_evidence_summary"] = evidence["rights_chain_status"]
-          provenance["rights_evidence_sha256"] = hashlib.sha256(rights_json.read_bytes()).hexdigest()
-          provenance["rights_verified_count"] = 0
-          provenance["youtube_upload"] = "not attempted"
-          provenance["drive_visibility"] = "private"
-          provenance_path.write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding="utf-8")
-          manifest_path = out / "first-video-review" / "MUSIC_SOURCE_REVIEW_ONLY.txt"
-          manifest = manifest_path.read_text(encoding="utf-8")
-          rights_note = (
-              "RIGHTS REVIEW NOTE: The current official FAQ states CC BY 4.0 and monetized YouTube use with attribution. "
-              "The older copyright page still links to CC BY 3.0 US, while the agent section identifies the creator but does not state the license version. "
-              "This version discrepancy is flagged for human review. No track is approved and rights_verified remains no."
-          )
-          if rights_note not in manifest:
-              manifest = manifest.rstrip() + "\\n\\n" + rights_note + "\\n"
-              manifest_path.write_text(manifest, encoding="utf-8")
-          assert len(provenance["tracks"]) == 16
-          assert provenance["rights_verified_count"] == 0
-          assert all(track["rights_verified"] == "no" for track in provenance["tracks"])
-          assert provenance["excluded_tracks"].get("USUAN2300005")
-          assert provenance["excluded_tracks"].get("USUAN1900030")
-          assert evidence["official_copyright_page"]["exclusive_recording_rights_claim"]
-          assert evidence["official_copyright_page"]["movies_and_other_media_permission"]
-          print(json.dumps({
-              "candidate_tracks": len(provenance["tracks"]),
-              "rights_verified_count": provenance["rights_verified_count"],
-              "creator_recording_rights_claim": evidence["official_copyright_page"]["exclusive_recording_rights_claim"],
-              "media_permission": evidence["official_copyright_page"]["movies_and_other_media_permission"],
-              "legacy_license_version_discrepancy": evidence["official_copyright_page"].get("license_version_discrepancy"),
-              "third_party_performer_excluded": list(provenance["excluded_tracks"]),
-              "rights_chain_status": evidence["rights_chain_status"],
-          }, ensure_ascii=False))
-          PY
-      - name: Persist updated rights evidence and provenance to private Drive
-        working-directory: agent
-        env:
-          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: |
-          python main.py drive-push
-          python main.py drive-status
-      - name: Confirm no approval or publication
-        run: |
-          echo "Rights evidence refresh only. All 16 tracks remain unapproved; no YouTube upload or publication."
+          echo "::error::The workflow restores a review MP3 and first-video review mix from Drive before track-level rights are verified. Use the metadata-only individual evidence audit instead."
+          echo "No private agent checkout, Drive API request, Drive restore/write, provider call, media download, media processing, artifact upload or YouTube action was attempted."
+          echo "Use the metadata-only source rights audit for track research. Drive work must be limited to explicit Jazz Soul Beat folders and bounded manifests."
+          echo "Re-enable only after a reviewed policy-compliant implementation and cloud evidence."
+          exit 1
