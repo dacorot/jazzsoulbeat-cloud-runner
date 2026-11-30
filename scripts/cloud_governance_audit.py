@@ -5,7 +5,7 @@ import argparse, json, re
 from pathlib import Path
 from typing import Any
 
-TASKS = [*[f"A{i:02d}" for i in range(1, 11)], *[f"B{i:02d}" for i in range(11, 21)], *[f"C{i:02d}" for i in range(21, 31)]]
+TASKS = [*[f"A{i:02d}" for i in range(1, 11)], *[f"B{i:02d}" for i in range(11, 21)], *[f"C{i:02d}" for i in range(21, 31)], *[f"D{i:02d}" for i in range(1, 21)]]
 SECRET_RE = re.compile(r"\$\{\{\s*secrets\.([A-Za-z0-9_]+)\s*\}\}")
 TRIGGER_KEYS = ("push","pull_request","schedule","workflow_run","workflow_dispatch","repository_dispatch")
 DRIVE_TERMS = ("drive-push","drive-pull","drive-status","DriveStore","googleapiclient")
@@ -66,6 +66,35 @@ def audit(root: Path) -> dict[str, Any]:
     task_matrix["B13"] = {"status":"DONE" if not any(r["destructive_terms"] for r in records) else "BLOCKED","evidence":"Destructive terms are enumerated"}
     task_matrix["B20"] = {"status":"DONE","evidence":"Matrix separates implementation, tests, and operation"}
     task_matrix["C26"] = {"status":"DONE","evidence":"Report is machine-readable and hashable by CI; no hash claimed until generated"}
+    # Second-cycle documentary/contract checks. These inspect text and filenames only.
+    required = {
+        "D01": ("MUSIC_SOURCE_POLICY.md", "Source policy document exists"),
+        "D02": ("PERSISTENCE_DECISION.md", "Persistence decision document exists"),
+        "D03": ("scripts/rights_provenance_agent.py", "Rights provenance component exists"),
+        "D04": ("scripts/artifact_manifest.py", "Artifact manifest component exists"),
+        "D05": ("scripts/export_video_approval.py", "Export approval component exists"),
+        "D06": ("scripts/telegram_approval.py", "Human approval component exists"),
+        "D07": ("scripts/visual_quality_gate.py", "Visual quality gate component exists"),
+        "D08": ("tests/test_export_video_approval.py", "Approval regression tests exist"),
+        "D09": ("tests/test_artifact_manifest_agent.py", "Artifact regression tests exist"),
+        "D10": ("tests/test_copyright_quarantine_agent.py", "Copyright quarantine tests exist"),
+        "D11": ("AUTONOMY.md", "Autonomy policy exists"),
+        "D12": ("ASSET_MANAGEMENT_POLICY.md", "Asset management policy exists"),
+        "D13": ("PRIVATE_AGENT_PREFLIGHT_START.md", "Private agent contract exists"),
+        "D14": ("README.md", "Repository contract exists"),
+        "D15": ("requirements-dev.txt", "Development test dependency contract exists"),
+        "D16": (".github/workflows/release-workflow-guardrails.yml", "Release guardrail workflow exists"),
+        "D17": (".github/workflows/cloud-readonly-diagnostic.yml", "Cloud-only diagnostic workflow exists"),
+        "D18": (".github/workflows/agent-readiness.yml", "Readiness workflow exists"),
+        "D19": (".github/workflows/private-cloud-agent.yml", "Private cloud workflow exists"),
+        "D20": ("scripts/check_release_workflow_safety.py", "Release static safety checker exists"),
+    }
+    for task, (relative, description) in required.items():
+        path = root / relative
+        task_matrix[task] = {
+            "status": "PARTIAL" if path.is_file() else "BLOCKED",
+            "evidence": description if path.is_file() else f"Missing required path: {relative}",
+        }
     return {"schema_version":1,"mode":"cloud_static_read_only","media_processing":"PROHIBITED","secret_values":"NOT_READ","workflow_count":len(files),"workflows":records,"task_matrix":task_matrix,"verdict":"NOT VERIFIED","note":"Presence of files is not treated as operational evidence."}
 
 def main() -> int:
