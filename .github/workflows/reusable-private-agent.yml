@@ -76,11 +76,13 @@ jobs:
         run: |
           python -m compileall -q .
           python - <<'PY'
+          import io
+          import json
           import unittest
 
           # These existing modules intentionally generate synthetic image/audio
           # fixtures. They are excluded from scheduled cloud preflight by policy.
-          excluded = {"test_backgrounds", "test_original_music"}
+          excluded = {"test_backgrounds", "test_original_music", "test_scene_factory"}
           discovered = unittest.defaultTestLoader.discover("tests")
 
           def without_media(suite):
@@ -95,12 +97,19 @@ jobs:
               return filtered
 
           safe_suite = without_media(discovered)
-          result = unittest.TextTestRunner(verbosity=2).run(safe_suite)
+          stream = io.StringIO()
+          result = unittest.TextTestRunner(stream=stream, verbosity=0).run(safe_suite)
+          summary = {
+              "tests_run": result.testsRun,
+              "failures": len(result.failures),
+              "errors": len(result.errors),
+              "excluded_media_modules": sorted(excluded),
+          }
+          print(json.dumps(summary, sort_keys=True))
           if result.testsRun == 0:
               raise SystemExit("No media-free tests were selected.")
           if not result.wasSuccessful():
               raise SystemExit(1)
-          print("Excluded media-generating test modules:", ", ".join(sorted(excluded)))
           PY
       - name: Record PDCA execution
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
