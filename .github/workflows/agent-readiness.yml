@@ -8,6 +8,8 @@ on:
       - "config/**"
       - "tests/**"
       - "requirements-dev.txt"
+      - "scripts/catalog_manifest_builder.py"
+      - "tests/test_catalog_manifest_builder.py"
 
 permissions:
   contents: read
@@ -23,6 +25,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - run: python -m pip install -r requirements-dev.txt
       - run: PYTHONPATH=. pytest -q
+      - run: PYTHONPATH=. pytest -q tests/test_catalog_manifest_builder.py
       - run: python scripts/agent_readiness.py --output agent-readiness.json
       - uses: actions/upload-artifact@v4
         with:
