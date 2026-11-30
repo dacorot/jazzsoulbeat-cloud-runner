@@ -16,13 +16,24 @@ def _workflow_files(root: Path) -> list[Path]:
     return sorted((root/".github"/"workflows").glob("*.y*ml"))
 
 def _trigger_block(text: str) -> str:
-    match = re.search(r"(?m)^on:\s*(?:\n|$)", text)
-    if not match: return ""
+    match = re.search(r"(?m)^on:\s*(.*)$", text)
+    if not match:
+        return ""
+    inline = match.group(1).strip()
+    if inline:
+        return inline
     tail = text[match.end():]
     stop = re.search(r"(?m)^(?:permissions|env|defaults|jobs):\s*", tail)
     return tail[:stop.start()] if stop else tail
 
 def _triggers(block: str) -> list[str]:
+    inline = block.strip()
+    if inline:
+        if inline in TRIGGER_KEYS:
+            return [inline]
+        if inline.startswith("[") and inline.endswith("]"):
+            return [key for key in TRIGGER_KEYS
+                    if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(key)}(?![A-Za-z0-9_-})", inline)]
     return [key for key in TRIGGER_KEYS if re.search(rf"(?m)^\s{{0,4}}{re.escape(key)}\s*:", block)]
 
 def _push_scope(block: str, triggers: list[str]) -> str:
