@@ -21,6 +21,7 @@ BLOCKED_MEDIA_WORKFLOWS = (
     "copyright-weekly-audit.yml",
     "audit-approved-visual-references.yml",
     "create-reference-folders.yml",
+    "remove-public-workflow-artifacts.yml",
 )
 
 
@@ -48,6 +49,7 @@ def check_blocked_media_workflow(name):
     forbidden = (
         "actions/checkout",
         "actions/upload-artifact",
+        "actions: write",
         "DRIVE_TOKEN_JSON",
         "YOUTUBE_TOKEN_JSON",
         "googleapiclient",
