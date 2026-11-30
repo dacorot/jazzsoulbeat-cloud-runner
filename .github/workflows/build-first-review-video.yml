@@ -85,7 +85,7 @@ jobs:
         run: |
           python main.py drive-pull-library
           python main.py scan
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
           python main.py library-status
 
       - name: Start Deming PDCA cycle for the scheduled two-hour private video build
@@ -203,7 +203,7 @@ jobs:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           python main.py drive-push
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
 
       - name: Verify and close two-hour video-build PDCA cycle
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
