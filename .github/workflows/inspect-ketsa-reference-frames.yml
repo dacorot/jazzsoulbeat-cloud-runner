@@ -124,7 +124,7 @@ jobs:
           mkdir -p "output/ketsa-review-frames/run-${{ github.run_id }}"
           cp -a ../review-frames/. "output/ketsa-review-frames/run-${{ github.run_id }}/"
           python main.py drive-push
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Verify and close Ketsa visual inspection PDCA cycle
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         uses: ./.github/actions/pdca-finish
