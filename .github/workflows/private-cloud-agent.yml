@@ -143,7 +143,7 @@ jobs:
           else
             python main.py drive-pull-state
           fi
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
 
       - name: Restore optional growth batch without blocking production
         id: restore_growth
@@ -575,7 +575,7 @@ jobs:
         run: |
           set -euo pipefail
           python main.py drive-push-visual-assets
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
 
       - name: Persist only the validated production folder and production database
         id: persist_outputs
@@ -587,7 +587,7 @@ jobs:
         run: |
           set -euo pipefail
           python main.py drive-push-production
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
 
       - name: Upload exact approved artifact privately to YouTube
         id: youtube_private_upload
@@ -653,7 +653,7 @@ jobs:
         working-directory: agent
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: python main.py drive-status
+        run: echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
 
       - name: State safety boundaries
         if: always()
