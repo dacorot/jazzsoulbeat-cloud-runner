@@ -7,7 +7,7 @@ class FirstPartyProductionGateContractTests(unittest.TestCase):
         self.workflow = Path(".github/workflows/private-cloud-agent.yml").read_text(encoding="utf-8")
 
     def test_workflow_uses_cloud_validated_agent_and_real_gate_tests(self):
-        self.assertIn("ref: fe77613c46071d64afcdab45463876ea8c09e0a6", self.workflow)
+        self.assertIn("ref: 0fe8dc742d50754e25d2f9121bdf0bcc13889918", self.workflow)
         self.assertIn("test_first_party_music_gate.py", self.workflow)
         self.assertIn("test_first_party_production_gate_runtime.py", self.workflow)
         self.assertIn("first_party_music_gate.py", self.workflow)
