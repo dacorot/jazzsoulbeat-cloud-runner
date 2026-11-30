@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free-only ACE-Step producer. Calls the verified Gradio generation endpoint."""
-import hashlib, json, math, os, shutil, subprocess, sys
+import hashlib, json, math, os, shutil, subprocess, sys, time
 from urllib.parse import urlparse
 
 from scripts.music_briefs import GENRE_SIGNATURES, choose_brief, choose_genre_brief
@@ -29,6 +29,30 @@ def fail(status, message, details=None):
     write_json(OUT / "production_report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
+
+def predict_with_free_capacity_retry(client, values, sleep=time.sleep):
+    """Retry only transient no-GPU responses; never retry quotas or rate limits."""
+    last_failure = ""
+    for attempt in range(3):
+        try:
+            return client.predict(*values, api_name="/generation_wrapper"), "", attempt + 1
+        except Exception as exc:
+            last_failure = str(exc)
+            lowered = last_failure.lower()
+            if "zerogpu quota" in lowered or "quota exceeded" in lowered:
+                return None, last_failure, attempt + 1
+            if "429" in lowered or "rate limit" in lowered:
+                return None, last_failure, attempt + 1
+            if "no gpu was available after 60s" in lowered and attempt < 2:
+                delay = 60 * (attempt + 1)
+                print(json.dumps({"status": "retrying_transient_free_gpu_capacity",
+                                  "attempt": attempt + 1, "max_attempts": 3,
+                                  "backoff_seconds": delay, "paid_fallback": False}))
+                sleep(delay)
+                continue
+            return None, last_failure, attempt + 1
+    return None, last_failure, 3
+
 
 def main():
     try:
@@ -106,29 +130,29 @@ def main():
         values.append(value)
         mapped[name or f"parameter_{len(values)}"] = value if isinstance(value, (str, int, float, bool, type(None))) else str(value)
 
-    try:
-        result = client.predict(*values, api_name="/generation_wrapper")
-    except Exception as e:
-        failure = str(e)
-        if "ZeroGPU quota" in failure or "quota exceeded" in failure.lower():
+    result, failure, attempts = predict_with_free_capacity_retry(client, values)
+    if result is None:
+        lowered = failure.lower()
+        if "zerogpu quota" in lowered or "quota exceeded" in lowered:
             return fail(
                 "blocked_free_quota",
-                "The free ZeroGPU allowance is exhausted; no paid fallback or immediate retry.",
+                "The free ZeroGPU allowance is exhausted; no paid fallback was used.",
                 {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
+                 "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
             )
-        if "429" in failure or "rate limit" in failure.lower():
+        if "429" in lowered or "rate limit" in lowered:
             return fail(
                 "blocked_rate_limit",
                 "Free model provider rate-limited this request; no immediate retry.",
                 {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
+                 "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
             )
         return fail(
             "blocked_generation",
-            "The ACE-Step generation endpoint failed; no paid fallback was used.",
+            "The ACE-Step generation endpoint failed after bounded free-capacity retries; no paid fallback was used.",
             {"endpoint": "/generation_wrapper", "error": failure[:1000],
-             "category": brief.slug, "genre": genre or None, "requested_duration": duration},
+             "category": brief.slug, "genre": genre or None, "requested_duration": duration,
+             "attempts": attempts},
         )
 
     found = []
@@ -210,12 +234,12 @@ def main():
         )
 
     report = {
-        "status": "generated_audio_needs_human_review",
+        "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
         "category": brief.slug,
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
-        "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+        "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
@@ -225,19 +249,19 @@ def main():
         "negative_prompt": NEGATIVE,
         "engine": SPACE,
         "model": model,
-        "editorial_verdict": "PENDING_HUMAN_LISTENING",
+        "editorial_verdict": "PENDING_AGENT_MUSICAL_EVALUATION",
         "creative_approval": False,
         "eligible_for_video_assembly": False,
         "endpoint": "/generation_wrapper",
         "parameters": mapped,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Step/Ace-Step1.5 model weights are MIT. The official model card explicitly permits commercial use of generated music. It does not provide a separate, explicit Spotify/Apple Music distribution clause or guarantee copyrightability/uniqueness. Human listening and similarity review remain mandatory.",
+        "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Step/Ace-Step1.5 model weights are MIT. The official model card permits commercial use of generated music; distribution-specific terms and originality are not guaranteed and require separate provenance/legal review. Musical approval requires independent audio-capable agents consuming the exact immutable audio.",
         "model_card_url": "https://huggingface.co/ACE-Step/Ace-Step1.5",
         "code_license_url": "https://github.com/ace-step/ACE-Step/blob/main/LICENSE",
         "commercial_use_statement": "explicitly_allowed_by_model_card",
         "streaming_distribution_status": "not_explicitly_addressed",
         "rights_verified": False,
-        "human_review_required": True,
+        "agent_audio_evaluation_required": True,
         "publication_status": "NOT_PUBLISHED",
         "quality_gate": "MUST_IMPROVE_APPROVED_BASELINE",
         "baseline_reference": "Moonlit Coffeehouse / run 45646476397"

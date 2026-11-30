@@ -25,6 +25,31 @@ QUALITY_FLOOR = (
 )
 
 GENRE_SIGNATURES = {
+    "coffee_time": (
+        "Authentic mellow coffeehouse jazz/soul identity: warm piano-led melodic phrasing, "
+        "upright-bass movement, brushed-kit timekeeping, restrained muted-trumpet responses, "
+        "jazz-guitar comping and coherent extended harmony; relaxed low-energy ensemble interplay."
+    ),
+    "sleep": (
+        "Authentic slow jazz-ballad identity: patient lyrical piano motifs, spacious extended harmony, "
+        "soft upright-bass support, delicate brushed percussion and sparse restrained melodic responses; "
+        "very low-energy phrasing with a resolved, unhurried coda."
+    ),
+    "chill": (
+        "Authentic late-night soul-jazz identity: sophisticated minor/major harmonic contrast, "
+        "conversational saxophone and piano phrasing, warm bass, restrained brushed-kit pocket, "
+        "muted-trumpet color and melodic development without a driving groove."
+    ),
+    "work_study": (
+        "Authentic soft ensemble-jazz identity: extended major/minor seventh and dominant harmony, "
+        "restrained piano/Rhodes comping, upright-bass motion, brushed timekeeping and concise melodic "
+        "conversation among saxophone, trumpet and guitar; low-fatigue dynamics."
+    ),
+    "christian_jazz_worship": (
+        "Authentic restrained gospel-jazz identity: reverent lyrical piano theme, gospel-informed "
+        "seventh/ninth harmony, warm upright bass, subtle organ support and brushed percussion; "
+        "instrumental devotional phrasing without quoting existing worship melodies."
+    ),
     "soft_jazz": (
         "Authentic soft jazz identity: extended major-7, minor-7, dominant-9/13 and ii-V-I movement; "
         "intentional comping, melodic improvisation and restrained brush swing or straight-eighth phrasing."
