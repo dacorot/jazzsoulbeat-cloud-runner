@@ -250,3 +250,15 @@ Additional legacy media paths found in the follow-on audit have also been disabl
 - `qa-original-integration.yml`: created a synthetic 16-bar audio fixture despite the current prohibition on synthetic media in tests.
 - `persist-qa-r1-original.yml`: imported a legacy generated-audio artifact into Drive outside the current governed permit.
 These blocks do not delete existing artifacts or change Drive contents. Each workflow now fails before checkout, Drive access, provider calls or media processing. Read-only metadata rights audits remain available.
+
+
+The full workflow inventory found seven additional unsafe legacy entrypoints. They are now disabled fail-closed on this review branch:
+- `original-music-library-batch.yml`: ACE-Step generation of synthetic candidate audio.
+- `validate-agent-pr10.yml`: synthetic sine-wave MP3 and synthetic MP4 integration render.
+- `refresh-incompetech-first-video-rights.yml`: restores review audio/mix from Drive before track-level rights verification; use the metadata-only individual audit instead.
+- `audit-openlofi-rights.yml`: restores 40 unverified MP3 files from Drive before rights review.
+- `copyright-weekly-audit.yml`: unrestricted Drive restore of tracks/output/assets and scan that can include the 694-file library.
+- `audit-approved-visual-references.yml`: searches all Drive/shared drives and downloads recent user-uploaded images, exceeding the authorized project scope.
+- `create-reference-folders.yml`: creates folders while performing broad all-Drive image inventory; pause until folder operations and reads are limited to explicit Jazz Soul Beat roots.
+
+These changes do not delete, move or modify existing Drive content. The safe metadata-only Incompetech/Ketsa documentary audit remains the supported rights path. Any Drive workflow must use the explicit project root or a manifest of authorized file IDs; no global Drive search or bulk media restore.
