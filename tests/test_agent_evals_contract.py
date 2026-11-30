@@ -27,6 +27,11 @@ class AgentEvalsFeedbackTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             feedback_cycle("subject","evaluator",[{"status":"BLOCKED","evidence":"x"}]*4)
 
+    def test_unsupported_ready_claim_fails_closed(self):
+        result=evaluate("subject","evaluator",{"status":"BLOCKED","result":"READY","evidence":"none"})
+        self.assertEqual(result["status"],"FAIL")
+        self.assertTrue(any(item.startswith("unsupported_claim:") for item in result["failures"]))
+
     def test_spec_is_hash_bound(self):
         self.assertEqual(len(frozen_spec().sha256),64)
 
