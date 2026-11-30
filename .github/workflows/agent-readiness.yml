@@ -23,8 +23,19 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - run: python -m pip install -r requirements-dev.txt
       - run: PYTHONPATH=. pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_visual_motion_agent.py
+      - name: Run cloud-only governance audit
+        run: python scripts/cloud_governance_audit.py --root . --output cloud-governance-audit.json
+      - name: Compute evidence-weighted progress
+        run: python scripts/progress_dashboard.py --input governance/progress_evidence.json --output progress-dashboard.json
+      - name: Run hash-bound agent eval feedback contract
+        run: python scripts/agent_evals_contract.py --output agent-evals-feedback.json
       - run: python scripts/agent_readiness.py --output agent-readiness.json
       - uses: actions/upload-artifact@v4
         with:
           name: jazz-soul-beat-agent-readiness
-          path: agent-readiness.json
+          path: |
+            agent-readiness.json
+            cloud-governance-audit.json
+            progress-dashboard.json
+            agent-evals-feedback.json
+          retention-days: 7
