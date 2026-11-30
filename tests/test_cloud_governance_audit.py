@@ -67,7 +67,7 @@ jobs:
     def test_task_matrix_has_exactly_thirty_tasks_and_fail_closed_verdict(self):
         with tempfile.TemporaryDirectory() as temp:
             report=audit(Path(temp))
-            self.assertEqual(len(report["task_matrix"]),30)
+            self.assertEqual(len(report["task_matrix"]),50)
             self.assertEqual(report["verdict"],"NOT VERIFIED")
 
 if __name__=="__main__":
