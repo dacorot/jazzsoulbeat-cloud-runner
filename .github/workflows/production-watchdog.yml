@@ -3,6 +3,7 @@ name: Jazz Soul Beat - first video watchdog
 
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/production-watchdog.yml"
   schedule:
