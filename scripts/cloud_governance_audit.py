@@ -33,7 +33,7 @@ def _triggers(block: str) -> list[str]:
             return [inline]
         if inline.startswith("[") and inline.endswith("]"):
             return [key for key in TRIGGER_KEYS
-                    if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(key)}(?![A-Za-z0-9_-})", inline)]
+                    if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(key)}(?![A-Za-z0-9_-])", inline)]
     return [key for key in TRIGGER_KEYS if re.search(rf"(?m)^\s{{0,4}}{re.escape(key)}\s*:", block)]
 
 def _push_scope(block: str, triggers: list[str]) -> str:
