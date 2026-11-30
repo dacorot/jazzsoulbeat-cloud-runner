@@ -31,3 +31,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Reviewed Agent pin and side-effect denylist are checked on every PR revision.
