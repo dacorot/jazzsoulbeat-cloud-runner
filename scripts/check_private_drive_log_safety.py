@@ -1,0 +1,23 @@
+from pathlib import Path
+
+
+def main() -> int:
+    workflow = Path(".github/workflows/rights-csv-private-drive-forensics.yml").read_text(encoding="utf-8")
+    forbidden = (
+        "PRIVATE_DRIVE_REPORTS=",
+        'print(json.dumps(links',
+        'print("PRIVATE_DRIVE_REPORTS',
+    )
+    for token in forbidden:
+        if token in workflow:
+            raise SystemExit(f"private_drive_log_leak:{token}")
+    if 'print("PRIVATE_DRIVE_UPLOAD_STATUS="' not in workflow:
+        raise SystemExit("sanitized_private_drive_upload_status_missing")
+    if '"private_links_withheld": True' not in workflow:
+        raise SystemExit("private_drive_links_must_be_withheld")
+    print("PASS: private Drive identifiers and links are not emitted to public logs.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
