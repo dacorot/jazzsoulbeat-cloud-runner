@@ -23,7 +23,7 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.path.write_bytes(b"a valid-shape placeholder" * 12000)
         self.record = Path("music-production/production_report.json")
         self.report = {
-            "status": "generated_audio_needs_human_review",
+            "status": "generated_audio_pending_agent_evaluation",
             "file": str(self.path),
             "sha256": hashlib.sha256(self.path.read_bytes()).hexdigest(),
             "duration_actual_seconds": 180.0,
@@ -33,7 +33,7 @@ class TechnicalAudioQATests(unittest.TestCase):
             "publication_status": "NOT_PUBLISHED",
             "genre": "jazz",
             "genre_signature": "extended harmony, comping, melodic improvisation",
-            "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+            "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
         }
         self.save()
 
@@ -77,7 +77,7 @@ class TechnicalAudioQATests(unittest.TestCase):
         with self.assertRaisesRegex(qc.AudioQualityError, "SHA-256"):
             qc.verify_audio(self.record)
 
-    def test_previous_human_approval_field_blocks_auto_reuse(self):
+    def test_previous_creative_approval_field_blocks_auto_reuse(self):
         self.report["creative_approval"] = True
         self.save()
         with self.assertRaisesRegex(qc.AudioQualityError, "cannot be creatively approved"):
