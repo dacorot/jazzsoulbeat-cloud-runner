@@ -58,7 +58,7 @@ jobs:
     def test_secret_inventory_never_exposes_secret_values(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            self.write_workflow(root, "secret.yml", "on:\\n  workflow_dispatch:\\njobs:\\n  check:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - run: echo ${{{{ secrets.DRIVE_TOKEN_JSON }}}}\\n")
+            self.write_workflow(root, "secret.yml", """name: secret\non:\n  workflow_dispatch:\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ secrets.DRIVE_TOKEN_JSON }}\n""")
             report = audit(root)
             serialized = json.dumps(report)
             self.assertIn("DRIVE_TOKEN_JSON", serialized)
