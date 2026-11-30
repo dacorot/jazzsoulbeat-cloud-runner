@@ -151,7 +151,7 @@ def main() -> int:
         success = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in outcome.items() if k != "error"}, ensure_ascii=False))
+    print(json.dumps(outcome, ensure_ascii=False))
     return 0 if success else 1
 
 
