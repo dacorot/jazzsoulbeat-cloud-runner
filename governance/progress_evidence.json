@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "runner_main_sha": "b6419283c658f95b18693db323cd2b3b0f79f147",
+    "governance_workflow_run": "46421170810",
+    "catalog_status": "0 eligible tracks; 225.36 staged minutes; individual rights evidence pending",
+    "media_processing": "PROHIBITED"
+  },
+  "areas": [
+    {
+      "id": "rights",
+      "label": "Derechos musicales y biblioteca autorizada",
+      "weight": 25,
+      "milestones": [
+        {"id":"rights-individual-evidence","weight":0.6,"status":"BLOCKED","evidence":"0 tracks eligible; individual composition/master/sync/monetization/Content ID evidence pending"},
+        {"id":"rights-duration-120-180","weight":0.4,"status":"BLOCKED","evidence":"0 eligible minutes"}
+      ]
+    },
+    {
+      "id": "motor",
+      "label": "Motor de producción y continuidad musical",
+      "weight": 20,
+      "milestones": [
+        {"id":"synthetic-integration-contract","weight":0.5,"status":"DONE","evidence":"Cloud run 46269889926 passed isolated synthetic integration and stream checks"},
+        {"id":"rights-bound-production-mix","weight":0.5,"status":"BLOCKED","evidence":"Production mix cannot run before individual rights gate"}
+      ]
+    },
+    {
+      "id": "visual",
+      "label": "Producción audiovisual",
+      "weight": 15,
+      "milestones": [
+        {"id":"eight-scene-technical-recovery","weight":0.5,"status":"DONE","evidence":"Eight Drive scenes recovered and hashes verified in cloud validation"},
+        {"id":"human-visual-qa","weight":0.5,"status":"BLOCKED","evidence":"Scene manifest remains PENDING_HUMAN_QA"}
+      ]
+    },
+    {
+      "id": "qa",
+      "label": "QA independiente y validación",
+      "weight": 15,
+      "milestones": [
+        {"id":"cloud-synthetic-qa","weight":0.5,"status":"DONE","evidence":"Workflow 46269889926 completed unit, FFmpeg, stream and duration checks"},
+        {"id":"production-audiovisual-qa","weight":0.5,"status":"BLOCKED","evidence":"No production video exists to validate"}
+      ]
+    },
+    {
+      "id": "cloud-drive",
+      "label": "Automatización cloud y Drive",
+      "weight": 10,
+      "milestones": [
+        {"id":"cloud-runner-readiness","weight":0.5,"status":"DONE","evidence":"Readiness workflow 46421170810 passed and emitted governance artifact"},
+        {"id":"production-drive-output","weight":0.5,"status":"BLOCKED","evidence":"No production artifact may be written before rights and QA gates"}
+      ]
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube y publicación segura",
+      "weight": 5,
+      "milestones": [
+        {"id":"private-upload-ready","weight":1.0,"status":"BLOCKED","evidence":"No final video; publication disabled"}
+      ]
+    },
+    {
+      "id": "pillars",
+      "label": "Feedback Loop, Agent Evals, Guardrails y Skill Enforcement",
+      "weight": 10,
+      "milestones": [
+        {"id":"static-governance-evidence","weight":0.25,"status":"DONE","evidence":"50-task static matrix emitted by cloud governance audit"},
+        {"id":"runtime-four-pillar-proof","weight":0.75,"status":"NOT VERIFIED","evidence":"Runner-only scan cannot prove private-agent runtime enforcement or independent evaluator behavior"}
+      ]
+    }
+  ]
+}
