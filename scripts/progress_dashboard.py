@@ -47,6 +47,9 @@ def calculate(payload: dict) -> dict:
                 raise ValueError(f"milestone ids must be non-empty and unique in area {area_id}")
             seen_milestones.add(milestone_id)
             status=item.get("status")
+            evidence = item.get("evidence")
+            if not isinstance(evidence, str) or not evidence.strip():
+                raise ValueError(f"milestone evidence is required: {area_id}:{milestone_id}")
             if status not in VALID:
                 raise ValueError(f"invalid status: {status}")
             milestone_weight=_number(item.get("weight"), f"milestone:{area_id}:{milestone_id}")
@@ -56,7 +59,7 @@ def calculate(payload: dict) -> dict:
             elif status=="PARTIAL":
                 score+=milestone_weight*0.5
                 all_done=False
-                blocking.append({"area":area_id,"milestone":milestone_id,"status":status,"evidence":item.get("evidence","")})
+                blocking.append({"area":area_id,"milestone":milestone_id,"status":status,"evidence":evidence})
             else:
                 all_done=False
                 blocking.append({"area":area_id,"milestone":milestone_id,"status":status,"evidence":item.get("evidence","")})
