@@ -15,7 +15,7 @@ def main() -> int:
         raise SystemExit("sanitized_private_drive_upload_status_missing")
     if '"private_links_withheld": True' not in workflow:
         raise SystemExit("private_drive_links_must_be_withheld")
-    if r'+ "\\\\n"' in workflow:
+    if r'+ "\\n"' in workflow:
         raise SystemExit("private_drive_receipt_must_use_json_whitespace_newline")
     if r'+ "\\n"' not in workflow:
         raise SystemExit("private_drive_receipt_newline_escape_missing")
