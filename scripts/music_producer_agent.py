@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free-only ACE-Step producer. Calls the verified Gradio generation endpoint."""
-import hashlib, json, math, os, shutil, subprocess, sys
+import hashlib, json, math, os, shutil, subprocess, sys, time
 from urllib.parse import urlparse
 
 from scripts.music_briefs import GENRE_SIGNATURES, choose_brief, choose_genre_brief
@@ -106,29 +106,49 @@ def main():
         values.append(value)
         mapped[name or f"parameter_{len(values)}"] = value if isinstance(value, (str, int, float, bool, type(None))) else str(value)
 
-    try:
-        result = client.predict(*values, api_name="/generation_wrapper")
-    except Exception as e:
-        failure = str(e)
-        if "ZeroGPU quota" in failure or "quota exceeded" in failure.lower():
-            return fail(
-                "blocked_free_quota",
-                "The free ZeroGPU allowance is exhausted; no paid fallback or immediate retry.",
-                {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
-            )
-        if "429" in failure or "rate limit" in failure.lower():
-            return fail(
-                "blocked_rate_limit",
-                "Free model provider rate-limited this request; no immediate retry.",
-                {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
-            )
+    result = None
+    last_failure = ""
+    # The public free Space occasionally has a transient empty-GPU window.
+    # Retry only that specific capacity response with bounded backoff; never
+    # retry quota exhaustion or provider rate limits, and never use a paid route.
+    for attempt in range(3):
+        try:
+            result = client.predict(*values, api_name="/generation_wrapper")
+            last_failure = ""
+            break
+        except Exception as e:
+            last_failure = str(e)
+            lowered = last_failure.lower()
+            if "zerogpu quota" in lowered or "quota exceeded" in lowered:
+                return fail(
+                    "blocked_free_quota",
+                    "The free ZeroGPU allowance is exhausted; no paid fallback was used.",
+                    {"endpoint": "/generation_wrapper",
+                     "provider_retry_hint": last_failure[:500], "category": brief.slug, "genre": genre or None},
+                )
+            if "429" in lowered or "rate limit" in lowered:
+                return fail(
+                    "blocked_rate_limit",
+                    "Free model provider rate-limited this request; no immediate retry.",
+                    {"endpoint": "/generation_wrapper",
+                     "provider_retry_hint": last_failure[:500], "category": brief.slug, "genre": genre or None},
+                )
+            transient_gpu = "no gpu was available after 60s" in lowered
+            if transient_gpu and attempt < 2:
+                delay = 60 * (attempt + 1)
+                print(json.dumps({"status": "retrying_transient_free_gpu_capacity",
+                                  "attempt": attempt + 1, "max_attempts": 3,
+                                  "backoff_seconds": delay, "paid_fallback": False}))
+                time.sleep(delay)
+                continue
+            break
+    if result is None:
         return fail(
             "blocked_generation",
-            "The ACE-Step generation endpoint failed; no paid fallback was used.",
-            {"endpoint": "/generation_wrapper", "error": failure[:1000],
-             "category": brief.slug, "genre": genre or None, "requested_duration": duration},
+            "The ACE-Step generation endpoint failed after bounded free-capacity retries; no paid fallback was used.",
+            {"endpoint": "/generation_wrapper", "error": last_failure[:1000],
+             "category": brief.slug, "genre": genre or None, "requested_duration": duration,
+             "attempts": 3 if "no gpu was available after 60s" in last_failure.lower() else 1},
         )
 
     found = []
