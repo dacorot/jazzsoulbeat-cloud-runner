@@ -4,3 +4,5 @@ This marker exists solely to trigger the reviewed free ACE-Step audition workflo
 No publication, merge, deployment or Drive mutation is authorized by this marker.
 
 Retry 2: safe QA diagnostics and no Drive write.
+
+Retry 3 after enabling the reviewed private candidate workflow.
