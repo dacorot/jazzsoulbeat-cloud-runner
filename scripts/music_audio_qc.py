@@ -151,7 +151,18 @@ def main() -> int:
         success = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in outcome.items() if k != "error"}, ensure_ascii=False))
+    # Keep failures diagnosable in hosted Actions logs without leaking file contents.
+    if not success:
+        print(json.dumps({
+            "status": outcome.get("status"),
+            "error": str(outcome.get("error", "unknown technical QC failure"))[:700],
+            "creative_approval": False,
+            "rights_verified": False,
+            "eligible_for_video_assembly": False,
+            "youtube_upload": "NOT_ATTEMPTED",
+        }, ensure_ascii=False))
+    else:
+        print(json.dumps(outcome, ensure_ascii=False))
     return 0 if success else 1
 
 
