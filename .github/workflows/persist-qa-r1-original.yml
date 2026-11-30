@@ -2,6 +2,7 @@ name: Jazz Soul Beat - Persist QA R1 Original Audio in Private Drive
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/workflows/persist-qa-r1-original.yml
 permissions:
