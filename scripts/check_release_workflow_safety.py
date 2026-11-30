@@ -31,8 +31,8 @@ def main():
            "private_cloud_agent_first_party_gate_must_precede_restore")
     require("agent_ref:" not in private and "AGENT_REF:" not in private,
             "private_cloud_agent_must_not_accept_arbitrary_agent_ref")
-    require("788c24ddf4bed90a680b5d90103bf81d5391615b" in private,
-            "private_cloud_agent_must_pin_immutable_agent_revision")
+    require("fe77613c46071d64afcdab45463876ea8c09e0a6" in private,
+            "private_cloud_agent_must_pin_cloud_validated_agent_revision")
     require("drive-pull-library" not in private and "python main.py scan" not in private,
             "private_cloud_agent_must_not_restore_or_scan_unbounded_library")
 
