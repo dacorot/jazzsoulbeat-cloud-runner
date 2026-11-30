@@ -37,6 +37,26 @@ GENRE_SIGNATURES = {
         "Authentic soft lo-fi identity: jazz harmony and a complete live-feeling ensemble remain primary; "
         "tape/room texture is subtle secondary character, never a repetitive beat loop or a substitute for composition."
     ),
+    "work_study": (
+        "Authentic low-fatigue ensemble jazz identity: extended seventh and ninth harmony, restrained piano/Rhodes comping, "
+        "upright-bass motion, brushed timekeeping and concise melodic conversation with no driving groove."
+    ),
+    "coffee_time": (
+        "Authentic intimate coffeehouse jazz identity: lyrical piano-led melody, warm upright bass, brushed kit, "
+        "muted-trumpet responses, spacious phrasing and a resolved quiet coda."
+    ),
+    "sleep": (
+        "Authentic sleep-friendly jazz-ballad identity: patient lyrical motifs, spacious extended harmony, soft upright bass, "
+        "delicate brushed percussion and sparse restrained melodic responses with very low-energy phrasing."
+    ),
+    "chill": (
+        "Authentic late-night soul-jazz identity: sophisticated minor/major harmonic contrast, conversational saxophone and piano, "
+        "warm bass, restrained brushed-kit pocket and melodic development without a driving groove."
+    ),
+    "christian_jazz_worship": (
+        "Authentic restrained gospel-jazz identity: reverent lyrical piano theme, gospel-informed seventh/ninth harmony, "
+        "warm upright bass, subtle organ support and brushed percussion without quoting existing worship melodies."
+    ),
 }
 
 @dataclass(frozen=True)
