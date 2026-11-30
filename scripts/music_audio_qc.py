@@ -40,7 +40,7 @@ def verify_audio(report_path: Path) -> dict:
     if not isinstance(report, dict):
         raise AudioQualityError("Production report must be a JSON object.")
     if report.get("status") != "generated_audio_pending_agent_evaluation":
-        raise AudioQualityError("No successful model output with pending human review.")
+        raise AudioQualityError("No successful model output pending independent agent musical evaluation.")
     if report.get("rights_verified") is not False:
         raise AudioQualityError("Unexpected rights status: rights must remain unapproved.")
     if report.get("creative_approval") is not False or report.get("eligible_for_video_assembly") is not False:
@@ -50,7 +50,7 @@ def verify_audio(report_path: Path) -> dict:
     if not report.get("genre_signature"):
         raise AudioQualityError("Report is missing the explicit genre signature used for human comparison.")
     if report.get("genre_authenticity_status") != "PENDING_AGENT_MUSICAL_EVALUATION":
-        raise AudioQualityError("Genre authenticity must remain pending human listening.")
+        raise AudioQualityError("Genre authenticity must remain pending independent agent musical evaluation.")
 
     # Input JSON is not trusted; ensure the audio is under the project staging directory.
     path = Path(report.get("file", ""))
