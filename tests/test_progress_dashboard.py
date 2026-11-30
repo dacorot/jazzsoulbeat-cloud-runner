@@ -24,6 +24,11 @@ class ProgressDashboardTests(unittest.TestCase):
         self.assertEqual(result["areas"][0]["weighted_contribution"],100.0)
         self.assertEqual(result["verdict"],"READY")
 
+    def test_done_without_evidence_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "evidence is required"):
+            calculate({"areas":[{"id":"a","label":"A","weight":100,
+                "milestones":[{"id":"x","weight":1,"status":"DONE"}]}]})
+
     def test_unknown_status_is_rejected(self):
         with self.assertRaises(ValueError):
             calculate({"areas":[{"id":"a","label":"A","weight":100,"milestones":[{"id":"x","weight":1,"status":"READY"}]}]})
