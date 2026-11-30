@@ -3,7 +3,7 @@ name: Private Drive rights CSV forensics (canonical runner)
 on:
   push:
     branches:
-      - forensics/rights-csv-private-drive-20261128
+      - forensics/rights-csv-crosswalk-20261130
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      PRIVATE_DRIVE_FOLDER_NAME: Jazz Soul Beat CSV Forensics 2026-11-28 run ${{ github.run_id }}
+      PRIVATE_DRIVE_FOLDER_NAME: Jazz Soul Beat CSV Crosswalk 2026-11-30 run ${{ github.run_id }}
     steps:
       - name: Verify canonical repository secrets are injected
         env:
@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: forensics/rights-csv-tool-20261128
+          ref: forensics/rights-csv-crosswalk-20261130
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false
@@ -47,12 +47,19 @@ jobs:
       - name: Install Drive client dependencies
         run: python -m pip install --disable-pip-version-check google-api-python-client google-auth google-auth-oauthlib requests
 
+      - name: Run metadata-only crosswalk unit tests (no Drive/media access)
+        run: python -m unittest discover -s agent/tests -p 'test_rights_candidate_crosswalk.py' -v
+
       - name: Run exact-byte CSV forensics (no audio access)
         id: analysis
         continue-on-error: true
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: python agent/scripts/rights_csv_forensics.py
+
+      - name: Run candidate and staged filename crosswalk
+        if: steps.analysis.outcome == 'success'
+        run: python agent/scripts/rights_candidate_crosswalk.py
 
       - name: Record cloud execution metadata
         if: always()
@@ -90,7 +97,7 @@ jobs:
           set -euo pipefail
           test -n "$DRIVE_TOKEN_JSON"
           python - <<'PY'
-          import io, json, os, sys
+          import hashlib, io, json, os, sys
           from pathlib import Path
           sys.path.insert(0, "agent")
           from googleapiclient.discovery import build
@@ -108,6 +115,9 @@ jobs:
               "rights_action_plan.json",
               "rights_action_plan.csv",
               "action_plan_summary.json",
+              "candidate_crosswalk_summary.json",
+              "candidate_crosswalk.json",
+              "candidate_crosswalk.csv",
           ]
           present = [name for name in names if (out / name).is_file()]
           if not present:
@@ -124,7 +134,7 @@ jobs:
           links = {"folder": folder.get("webViewLink"), "folder_id": folder["id"], "reports": {}}
           for name in present:
               content = (out / name).read_bytes()
-              mime = "text/markdown" if name.endswith(".md") else "application/json"
+              mime = "text/markdown" if name.endswith(".md") else ("text/csv" if name.endswith(".csv") else "application/json")
               uploaded = service.files().create(
                   body={"name": name, "parents": [folder["id"]], "mimeType": mime},
                   media_body=MediaIoBaseUpload(io.BytesIO(content), mimetype=mime, resumable=False),
@@ -133,8 +143,28 @@ jobs:
               links["reports"][name] = {
                   "id": uploaded.get("id"), "name": uploaded.get("name"),
                   "webViewLink": uploaded.get("webViewLink"), "size": uploaded.get("size"),
+                  "sha256": hashlib.sha256(content).hexdigest(),
               }
-          print("PRIVATE_DRIVE_REPORTS=" + json.dumps(links, ensure_ascii=False, sort_keys=True))
+          receipt = {
+              "created_at_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "folder": links["folder"],
+              "folder_id": links["folder_id"],
+              "reports": links["reports"],
+              "privacy": "private; links withheld from public workflow logs",
+          }
+          receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+          service.files().create(
+              body={"name": "private_drive_receipt.json", "parents": [folder["id"]], "mimeType": "application/json"},
+              media_body=MediaIoBaseUpload(io.BytesIO(receipt_bytes), mimetype="application/json", resumable=False),
+              fields="id",
+          ).execute(num_retries=3)
+          print("PRIVATE_DRIVE_UPLOAD_STATUS=" + json.dumps({
+              "folder_created": True,
+              "report_count": len(present),
+              "receipt_stored_privately": True,
+              "private_links_withheld": True,
+          }, sort_keys=True))
           PY
 
       - name: Confirm forensic reports were generated
@@ -150,4 +180,8 @@ jobs:
           test -s validation-results/rights-csv-forensics/rights_action_plan.json
           test -s validation-results/rights-csv-forensics/rights_action_plan.csv
           test -s validation-results/rights-csv-forensics/action_plan_summary.json
-          echo "Forensic diagnostics and per-track action plan completed and uploaded privately. This does not mean any rights decision is approved."
+          test -s validation-results/rights-csv-forensics/candidate_crosswalk_summary.json
+          test -s validation-results/rights-csv-forensics/candidate_crosswalk.json
+          test -s validation-results/rights-csv-forensics/candidate_crosswalk.csv
+          test -s validation-results/rights-csv-forensics/private_drive_receipt.json
+          echo "Forensic diagnostics and filename crosswalk uploaded privately. No rights decision was approved."
