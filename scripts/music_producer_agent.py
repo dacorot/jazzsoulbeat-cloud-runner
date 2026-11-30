@@ -216,6 +216,8 @@ def main():
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+        "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
+        "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
