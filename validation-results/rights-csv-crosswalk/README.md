@@ -1,0 +1,1 @@
+Cloud-only metadata crosswalk execution checkpoint. This directory contains no audio, personal data, Drive identifiers or credentials.
