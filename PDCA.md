@@ -242,3 +242,11 @@ Reactivation is not permitted by changing a workflow alone. It requires an expli
 
 
 The same restriction applies to synthetic visual scene generation. The scheduled workflows `.github/workflows/visual-production-batch.yml` and `.github/workflows/continuous-visual-library.yml` previously called the scene factory/providers and persisted generated scene candidates. They are now disabled fail-closed on this review branch. Existing approved visual references remain untouched and may be inventoried read-only. This does not approve any generated scene or authorize external image-provider calls. Reconsideration requires an explicit policy change and governed permits/evidence.
+
+
+Additional legacy media paths found in the follow-on audit have also been disabled fail-closed on this branch:
+- `build-first-video-review-clip.yml`: consumed an Incompetech review MP3 with unresolved track-level rights and rendered a preview.
+- `inspect-ketsa-reference-frames.yml`: downloaded/decoded a Ketsa review MP4 before the audio rights were verified.
+- `qa-original-integration.yml`: created a synthetic 16-bar audio fixture despite the current prohibition on synthetic media in tests.
+- `persist-qa-r1-original.yml`: imported a legacy generated-audio artifact into Drive outside the current governed permit.
+These blocks do not delete existing artifacts or change Drive contents. Each workflow now fails before checkout, Drive access, provider calls or media processing. Read-only metadata rights audits remain available.
