@@ -154,6 +154,7 @@ jobs:
               "privacy": "private; links withheld from public workflow logs",
           }
           receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\\n").encode("utf-8")
+          (out / "private_drive_receipt.json").write_bytes(receipt_bytes)
           service.files().create(
               body={"name": "private_drive_receipt.json", "parents": [folder["id"]], "mimeType": "application/json"},
               media_body=MediaIoBaseUpload(io.BytesIO(receipt_bytes), mimetype="application/json", resumable=False),
