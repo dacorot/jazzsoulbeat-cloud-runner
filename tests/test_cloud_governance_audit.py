@@ -55,6 +55,15 @@ jobs:
             self.assertEqual(row["permissions"],"contents: read")
             self.assertEqual(row["drive_effects"],[])
 
+    def test_secret_inventory_never_exposes_secret_values(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.write_workflow(root, "secret.yml", "on:\\n  workflow_dispatch:\\njobs:\\n  check:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - run: echo ${{{{ secrets.DRIVE_TOKEN_JSON }}}}\\n")
+            report = audit(root)
+            serialized = json.dumps(report)
+            self.assertIn("DRIVE_TOKEN_JSON", serialized)
+            self.assertNotIn("token-value", serialized)
+
     def test_task_matrix_has_exactly_thirty_tasks_and_fail_closed_verdict(self):
         with tempfile.TemporaryDirectory() as temp:
             report=audit(Path(temp))
