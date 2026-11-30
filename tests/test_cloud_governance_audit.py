@@ -144,6 +144,34 @@ jobs:
 """)
             self.assertEqual(audit(root)["workflows"][0]["push_scope"],"NO_PUSH_TRIGGER")
 
+    def test_inline_triggers_are_not_silently_ignored(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            self.write_workflow(root,"inline.yml",'''name: inline
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+''')
+            row=audit(root)["workflows"][0]
+            self.assertEqual(row["triggers"], ["push", "workflow_dispatch"])
+            self.assertEqual(row["push_scope"], "NOT VERIFIED")
+
+    def test_single_inline_trigger_is_detected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            self.write_workflow(root,"single.yml",'''name: single
+on: push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+''')
+            row=audit(root)["workflows"][0]
+            self.assertEqual(row["triggers"], ["push"])
+            self.assertEqual(row["push_scope"], "NOT VERIFIED")
+
     def test_secret_inventory_never_exposes_secret_values(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
