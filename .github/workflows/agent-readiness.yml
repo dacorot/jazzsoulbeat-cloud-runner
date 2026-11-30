@@ -25,6 +25,8 @@ jobs:
       - run: PYTHONPATH=. pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_visual_motion_agent.py
       - name: Run cloud-only governance audit
         run: python scripts/cloud_governance_audit.py --root . --output cloud-governance-audit.json
+      - name: Compute evidence-weighted progress
+        run: python scripts/progress_dashboard.py --input governance/progress_evidence.json --output progress-dashboard.json
       - run: python scripts/agent_readiness.py --output agent-readiness.json
       - uses: actions/upload-artifact@v4
         with:
@@ -32,4 +34,5 @@ jobs:
           path: |
             agent-readiness.json
             cloud-governance-audit.json
+            progress-dashboard.json
           retention-days: 7
