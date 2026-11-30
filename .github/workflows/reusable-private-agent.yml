@@ -30,6 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Validate private agent repository and immutable preflight SHA
+        env:
+          AGENT_REPOSITORY: ${{ inputs.agent_repository }}
+          AGENT_REF: ${{ inputs.agent_ref }}
+        run: |
+          set -euo pipefail
+          expected_repository="dacorot/jazzsoulbeat-agent"
+          expected_sha="eaef4d3b4a496cfaa0d91ef07a395eb8f28cd772"
+          test "$AGENT_REPOSITORY" = "$expected_repository"
+          test "$AGENT_REF" = "$expected_sha"
+          [[ "$AGENT_REF" =~ ^[0-9a-f]{40}$ ]]
+          echo "PASS: preflight agent repository and immutable SHA are pinned."
       - name: Check out private agent
         uses: actions/checkout@v4
         with:
