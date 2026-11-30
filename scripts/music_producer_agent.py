@@ -209,6 +209,7 @@ def main():
             {"error": str(exc)[:800]},
         )
 
+    run_id = os.getenv("GITHUB_RUN_ID", "local-cloud-run")
     report = {
         "status": "generated_audio_needs_human_review",
         "title": brief.title,
@@ -216,19 +217,17 @@ def main():
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
-        "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
-        "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
         "file_sha256": audio_sha256,
-        "exact_id": f"ace-step-{os.getenv(\"GITHUB_RUN_ID\", \"local-cloud-run\")}",
+        "exact_id": f"ace-step-{run_id}",
         "object_id": str(target),
-        "object_version": f"run-{os.getenv(\"GITHUB_RUN_ID\", \"local-cloud-run\")}",
+        "object_version": f"run-{run_id}",
         "origin": "owner_authorized_ai_generated",
         "creator": "Jazz Soul Beats owner-authorized ACE-Step route",
         "contributors": [],
-        "source_session": f"github-actions-run-{os.getenv(\"GITHUB_RUN_ID\", \"unknown\")}",
+        "source_session": f"github-actions-run-{run_id}",
         "owner_authorization_ref": "owner-ace-step-free-route-20261130",
         "provider": "ACE-Step",
         "free_only": True,
