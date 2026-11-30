@@ -1,7 +1,9 @@
 # Jazz Soul Beat — Category Agent Architecture
 
+> **Current execution status:** the five editorial profiles remain useful as metadata and planning contracts. Synthetic music generation, visual generation and provider routing are not authorized under the current policy. The pipeline below is a historical/future architecture, not permission to invoke generators.
+
 ## Decision
-Jazz Soul Beat is organized as five editorial playlist profiles, not one generic music producer. Each profile owns its playlist identity, musical direction, composition brief, arrangement rules and category-specific quality review. They share a single production scheduler, engine router, quality system and private catalog. The original four-agent taxonomy remains only as a legacy compatibility map.
+Jazz Soul Beat is organized as five editorial playlist profiles, not one generic music producer. Each profile owns its playlist identity, musical direction, composition brief, arrangement rules and category-specific quality review. The shared production pipeline remains inactive until the policy and rights gates authorize it.
 
 ## Category agents
 1. **Work & Study** — focused, low-fatigue jazz for concentration and reading.
@@ -10,35 +12,22 @@ Jazz Soul Beat is organized as five editorial playlist profiles, not one generic
 4. **Chill** — elegant late-night jazz/soul with atmospheric but human-feeling phrasing.
 5. **Christian Jazz & Worship** — original English lyrics or instrumental worship jazz with separate lyric and rights review.
 
-The machine-readable profiles live in `config/channel_agents.json`. They are the source of truth for each agent's identity and constraints.
+The machine-readable profiles live in `config/channel_agents.json`.
 
-## Shared production pipeline
-Each category agent sends a structured brief to the common pipeline:
-1. Category director chooses the emotional and musical objective.
-2. Composer/arranger prepares a distinct melody, harmony, instrumentation and song structure.
-3. Engine router checks free availability, current quota, model version, runtime and commercial-use conditions.
-4. Exactly one generation job runs at a time to avoid wasting free GPU quota.
-5. Audio QA measures and checks the generated file.
-6. Rights/provenance review records the exact model, weights, host, version, prompt, date and applicable terms.
-7. Catalog manager stores approved audio and its evidence in the permanent private library.
+## Future production contract (not currently executable)
+1. Category director defines the emotional and musical objective.
+2. Composition and arrangement specifications are prepared as metadata only.
+3. No generation engine or external provider is called under the current policy.
+4. Third-party music requires individual rights evidence and independent human review.
+5. No song enters the production catalog without technical, rights and human listening approval.
+6. No public upload or distribution occurs without the exact SHA-bound human approval.
 
-## Failover rules
-- ACE-Step is currently the first integration attempt, not the only approved engine.
-- HeartMuLa, Magenta RealTime and DiffRhythm are candidates, not production-ready engines until their exact free execution path, model/weight terms and output workflow are tested.
-- Do not use a candidate just because its source code is open. Check code license, weight license, host terms, account limits and output rights separately.
-- Run a lightweight availability/API preflight before spending GPU time.
-- Do not run several GPU generators in parallel on a shared free quota.
-- A failed engine must not block the other category agents from preparing briefs, lyrics, arrangements, QA rules or catalog work.
-- Never enable paid billing or paid fallback.
-
-## Production target
-The planning target is 12 approved songs per month, approximately one per day. This is a target, not a promise that free GPU quotas can guarantee it. Track attempts, successful generations, approved songs and remaining quota separately.
-
-## Publication and storage safeguards
-- No public upload or distribution without explicit user authorization.
-- GitHub Actions artifacts are temporary diagnostics/output handoff, not permanent music storage.
-- Do not mark a song approved until it has passed technical checks, rights/provenance checks and human listening review.
-- Christian lyric content must be original, coherent and in English. Record Psalm/Proverb references; verify any quoted Bible translation before commercial release.
+## Permanent safeguards
+- No paid billing or paid fallback.
+- No automatic rights approval.
+- GitHub Actions artifacts are not permanent or private music storage.
+- No generated or third-party candidate is considered approved merely because technical tests pass.
+- Christian lyric content requires separate originality, translation and rights review.
 
 ## Current implementation status
-This file and the category profiles define the architecture and musical policies. The five editorial profiles are operationally represented and covered by readiness checks; generation, rights approval, permanent private storage and publication remain deliberately gated. The ACE-Step generation workflow remains an unverified first engine integration, while approved audio is still insufficient for the one-hour target.
+The five editorial profiles are metadata/planning contracts only. Generation, rights approval, permanent production storage and publication remain gated. Any historical references to ACE-Step, HeartMuLa, Magenta RealTime, DiffRhythm or other engines do not authorize provider calls.
