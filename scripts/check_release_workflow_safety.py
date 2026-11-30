@@ -126,6 +126,7 @@ def main():
     require("TextTestRunner(stream=stream, verbosity=0)" in reusable and
             "actions/upload-artifact" not in reusable,
             "reusable_preflight_must_not_expose_private_test_logs_as_public_artifacts")
+    reusable_lines = reusable.splitlines()
     for command, target in (
         ("drive-pull-state", "drive-restore.log"),
         ("drive-push-state", "drive-persist.log"),
@@ -134,7 +135,8 @@ def main():
         ("pdca-do", "pdca-do.log"),
         ("pdca-check", "pdca-check.log"),
     ):
-        require(f"{command} > output/preflight/{target}" in reusable,
+        require(any(command in line and f"> output/preflight/{target}" in line
+                    for line in reusable_lines),
                 f"reusable_preflight_must_redact_private_command_output:{command}")
 
     for workflow in BLOCKED_MEDIA_WORKFLOWS:
