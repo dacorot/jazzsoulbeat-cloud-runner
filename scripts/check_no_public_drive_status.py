@@ -10,9 +10,10 @@ MAIN_ONLY_PUSH = {
     "continuous-development-supervisor.yml",
     "discover-music-candidates.yml",
 }
-SAFE_BRANCHLESS_PUSH = {
+SAFE_NON_MAIN_PUSH = {
     "agent-readiness.yml",  # CI-only tests; no Drive/media side effects.
     "qa-music-producer.yml",  # Mocked adapter contract; no provider request or audio output.
+    "release-workflow-guardrails.yml",  # CI-only static checks on the review branch.
 }
 BLOCKED_MEDIA_OR_DESTRUCTIVE = {
     "continuous-visual-library.yml",
@@ -50,7 +51,7 @@ def main() -> int:
         if match is None:
             continue
         push_count += 1
-        if path.name in SAFE_BRANCHLESS_PUSH:
+        if path.name in SAFE_NON_MAIN_PUSH:
             continue
         require(
             "branches: [main]" in match.group(1),
