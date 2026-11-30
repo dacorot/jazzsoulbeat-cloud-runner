@@ -1,8 +1,5 @@
 name: Jazz Soul Beat - Original Music Producer
 on:
-  push:
-    paths:
-      - "MUSIC_PRODUCER_START.md"
   workflow_dispatch:
 permissions:
   contents: read
