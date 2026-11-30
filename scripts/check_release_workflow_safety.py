@@ -15,7 +15,7 @@ def main():
     require("bounded-first-party-preflight" in private, "private_cloud_agent_missing_bounded_preflight")
     require("Run Agent gate tests in cloud" in private and "test_first_party_music_gate.py" in private and "test_first_party_production_gate_runtime.py" in private, "private_cloud_agent_missing_behavioral_gate_tests")
     require("Evaluate actual bounded manifest and baseline" in private and "first_party_music_gate.py" in private, "private_cloud_agent_missing_runtime_gate")
-    require("46d517e987894b8d40b1dc8b221bcd25e0682cbf" in private, "private_cloud_agent_must_pin_reviewed_agent")
+    require("32818f0c5fb51199af3d2cd0ec5d3c849ebe33a9" in private, "private_cloud_agent_must_pin_reviewed_agent")
     forbidden = ("DRIVE_TOKEN_JSON","drive-pull-library","drive-pull-growth-batch","drive-push-library","drive-push-visual-assets","drive-push-production","library-status","content-catalog","data/agent.db","promote-library","main.py make","YOUTUBE_TOKEN_JSON","CLOUDFLARE_API_TOKEN","youtube_upload.py","workflow_run:")
     for token in forbidden:
         require(token not in private, "private_cloud_agent_forbidden_side_effect:" + token)
