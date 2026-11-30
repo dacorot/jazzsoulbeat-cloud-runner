@@ -22,6 +22,8 @@ BLOCKED_MEDIA_WORKFLOWS = (
     "audit-approved-visual-references.yml",
     "create-reference-folders.yml",
     "remove-public-workflow-artifacts.yml",
+    "development-agents-supervisor.yml",
+    "continuous-development-supervisor.yml",
 )
 
 
@@ -116,6 +118,14 @@ def main():
     require("--ignore=tests/test_music_audio_qc.py" in readiness and
             "--ignore=tests/test_visual_motion_agent.py" in readiness,
             "agent_readiness_must_exclude_synthetic_audio_and_video_tests")
+
+
+    reusable = read("reusable-private-agent.yml")
+    require('excluded = {"test_backgrounds", "test_original_music", "test_scene_factory"}' in reusable,
+            "reusable_preflight_must_exclude_all_media_generating_test_modules")
+    require("TextTestRunner(stream=stream, verbosity=0)" in reusable and
+            "actions/upload-artifact" not in reusable,
+            "reusable_preflight_must_not_expose_private_test_logs_as_public_artifacts")
 
     for workflow in BLOCKED_MEDIA_WORKFLOWS:
         check_blocked_media_workflow(workflow)
