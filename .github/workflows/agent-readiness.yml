@@ -2,6 +2,12 @@ name: Jazz Soul Beat - Agent readiness
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/catalog_manifest_builder.py"
+      - "tests/test_catalog_manifest_builder.py"
+      - "docs/STAGED_CATALOG_MANIFEST_CORRECTION.md"
+      - ".github/workflows/agent-readiness.yml"
   push:
     paths:
       - "scripts/**"
