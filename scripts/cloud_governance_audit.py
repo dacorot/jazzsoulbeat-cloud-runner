@@ -36,9 +36,9 @@ def _push_scope(block: str, triggers: list[str]) -> str:
     section = tail[:stop.start()] if stop else tail
     # Deliberately support only the unambiguous single-line allowlist.
     # Multiline YAML, tags filters, anchors, and expressions remain unverified.
-    if re.search(r"(?m)^\s{4}tags\s*:", section):
+    if re.search(r"(?m)^[ \t]{4}tags[ \t]*:", section):
         return "NOT VERIFIED"
-    branch_lines = re.findall(r"(?m)^\s{4}branches\s*:\s*(.*?)\s*$", section)
+    branch_lines = re.findall(r"(?m)^[ \t]{4}branches[ \t]*:[ \t]*(.*)$", section)
     if len(branch_lines) != 1:
         return "NOT VERIFIED"
     value = branch_lines[0].strip()
