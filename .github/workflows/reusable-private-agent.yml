@@ -137,7 +137,7 @@ jobs:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           python main.py drive-push-state
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Confirm no public publication
         if: always()
         run: |

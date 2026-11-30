@@ -2,6 +2,7 @@ name: Autonomous project watchdog
 
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/autonomous-project-watchdog.yml"
   schedule:
@@ -116,7 +117,7 @@ jobs:
           PY
           python main.py drive-push-qa
           python main.py drive-push-state
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Notify Telegram of cycle result
         if: always()
         env:

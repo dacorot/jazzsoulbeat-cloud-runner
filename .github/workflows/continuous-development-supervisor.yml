@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "15 */6 * * *"
   push:
+    branches: [main]
     paths:
       - "DEVELOPMENT_SUPERVISOR_START.md"
   workflow_dispatch:

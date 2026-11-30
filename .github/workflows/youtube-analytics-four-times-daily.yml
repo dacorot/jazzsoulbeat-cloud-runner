@@ -70,7 +70,7 @@ jobs:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           python main.py drive-push-qa
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Confirm no publication action
         run: |
           echo "Analytics only: no upload, title edit, thumbnail edit or publication was performed."

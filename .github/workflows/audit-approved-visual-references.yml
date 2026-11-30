@@ -173,4 +173,4 @@ jobs:
           mkdir -p "output/visual-reference-audit/run-${{ github.run_id }}"
           cp -a ../visual-reference-audit/. "output/visual-reference-audit/run-${{ github.run_id }}/"
           python main.py drive-push
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."

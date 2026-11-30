@@ -121,7 +121,7 @@ jobs:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           python main.py drive-push
-          python main.py drive-status
+          echo "Drive inventory intentionally not scanned; use scoped private diagnostics."
       - name: Confirm no approval or publication
         run: |
           echo "Rights evidence refresh only. All 16 tracks remain unapproved; no YouTube upload or publication."
