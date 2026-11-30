@@ -126,6 +126,16 @@ def main():
     require("TextTestRunner(stream=stream, verbosity=0)" in reusable and
             "actions/upload-artifact" not in reusable,
             "reusable_preflight_must_not_expose_private_test_logs_as_public_artifacts")
+    for command, target in (
+        ("drive-pull-state", "drive-restore.log"),
+        ("drive-push-state", "drive-persist.log"),
+        ("drive-status", "drive-status.log"),
+        ("performance-report", "kpi-1d.log"),
+        ("pdca-do", "pdca-do.log"),
+        ("pdca-check", "pdca-check.log"),
+    ):
+        require(f"{command} > output/preflight/{target}" in reusable,
+                f"reusable_preflight_must_redact_private_command_output:{command}")
 
     for workflow in BLOCKED_MEDIA_WORKFLOWS:
         check_blocked_media_workflow(workflow)
