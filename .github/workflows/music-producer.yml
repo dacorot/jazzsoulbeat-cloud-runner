@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   produce:
+    if: false # Disabled: this public Runner workflow still contains private Drive persistence. Use the private Agent workflow instead.
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
