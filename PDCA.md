@@ -262,3 +262,10 @@ The full workflow inventory found seven additional unsafe legacy entrypoints. Th
 - `create-reference-folders.yml`: creates folders while performing broad all-Drive image inventory; pause until folder operations and reads are limited to explicit Jazz Soul Beat roots.
 
 These changes do not delete, move or modify existing Drive content. The safe metadata-only Incompetech/Ketsa documentary audit remains the supported rights path. Any Drive workflow must use the explicit project root or a manifest of authorized file IDs; no global Drive search or bulk media restore.
+
+
+Two additional public test loops are now fail-closed on this branch:
+- `development-agents-supervisor.yml`: its 30-minute matrix checked out private agent code, included tests that generate image fixtures and uploaded detailed private test logs to artifacts in the public controller.
+- `continuous-development-supervisor.yml`: its six-hour loop ran the full private test suite (including media-generating modules) and uploaded private logs/artifacts through the public controller.
+
+The reusable private preflight remains available but now excludes `test_scene_factory` in addition to `test_backgrounds` and `test_original_music`; it prints only sanitized test counts and does not upload raw private test logs as public artifacts. The static guard now verifies these conditions and both disabled supervisors.
