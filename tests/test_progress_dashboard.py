@@ -18,6 +18,11 @@ class ProgressDashboardTests(unittest.TestCase):
         self.assertEqual(result["verdict"],"NOT READY")
         self.assertEqual(result["blocking_milestones"][0]["status"],"BLOCKED")
 
+    def test_area_weights_are_preserved_in_contribution(self):
+        result = calculate({"areas":[{"id":"a","label":"A","weight":10,"milestones":[{"id":"x","weight":1,"status":"DONE"}]}]})
+        self.assertEqual(result["weighted_progress_percent"], 10.0)
+        self.assertEqual(result["areas"][0]["weighted_contribution"], 10.0)
+
     def test_unknown_status_is_rejected(self):
         with self.assertRaises(ValueError):
             calculate({"areas":[{"id":"a","label":"A","weight":100,"milestones":[{"id":"x","weight":1,"status":"READY"}]}]})
