@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: fe77613c46071d64afcdab45463876ea8c09e0a6
+          ref: 0fe8dc742d50754e25d2f9121bdf0bcc13889918
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false
