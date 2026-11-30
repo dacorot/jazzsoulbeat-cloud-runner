@@ -6,8 +6,8 @@ class FirstPartyProductionGateContractTests(unittest.TestCase):
     def setUp(self):
         self.workflow = Path(".github/workflows/private-cloud-agent.yml").read_text(encoding="utf-8")
 
-    def test_workflow_uses_cloud_validated_agent_and_real_gate_tests(self):
-        self.assertIn("ref: 0fe8dc742d50754e25d2f9121bdf0bcc13889918", self.workflow)
+    def test_workflow_uses_reviewed_agent_and_real_gate_tests(self):
+        self.assertIn("ref: 46d517e987894b8d40b1dc8b221bcd25e0682cbf", self.workflow)
         self.assertIn("test_first_party_music_gate.py", self.workflow)
         self.assertIn("test_first_party_production_gate_runtime.py", self.workflow)
         self.assertIn("first_party_music_gate.py", self.workflow)
@@ -17,13 +17,7 @@ class FirstPartyProductionGateContractTests(unittest.TestCase):
         self.assertIn('if [[ ! -f "$manifest" ]]; then', self.workflow)
         self.assertIn("BLOCKED_NO_FIRST_PARTY_MANIFEST", self.workflow)
         self.assertIn("exit 2", self.workflow)
-        forbidden = (
-            "DRIVE_TOKEN_JSON", "drive-pull-library", "drive-pull-growth-batch",
-            "drive-push-library", "drive-push-visual-assets", "drive-push-production",
-            "library-status", "content-catalog", "data/agent.db",
-            "promote-library", "main.py make", "youtube_upload.py",
-            "YOUTUBE_TOKEN_JSON", "CLOUDFLARE_API_TOKEN",
-        )
+        forbidden = ("DRIVE_TOKEN_JSON","drive-pull-library","drive-pull-growth-batch","drive-push-library","drive-push-visual-assets","drive-push-production","library-status","content-catalog","data/agent.db","promote-library","main.py make","youtube_upload.py","YOUTUBE_TOKEN_JSON","CLOUDFLARE_API_TOKEN")
         for token in forbidden:
             self.assertNotIn(token, self.workflow, token)
 
