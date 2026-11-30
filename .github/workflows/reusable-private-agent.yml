@@ -52,7 +52,10 @@ jobs:
         working-directory: agent
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: python main.py drive-pull-state
+        run: |
+          mkdir -p output/preflight
+          python main.py drive-pull-state > output/preflight/drive-restore.log 2>&1
+          echo "PASS: private governance state restored; details redacted."
       - name: Start PDCA cycle
         id: pdca_start
         working-directory: agent
@@ -115,38 +118,45 @@ jobs:
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
-          python main.py pdca-do --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --result-json '{"workflow":"private-agent-qa","run_id":"${{ github.run_id }}","job_status":"${{ job.status }}"}' --evidence "GitHub Actions run ${{ github.run_id }}"
+          python main.py pdca-do --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --result-json '{"workflow":"private-agent-qa","run_id":"${{ github.run_id }}","job_status":"${{ job.status }}"}' --evidence "GitHub Actions run ${{ github.run_id }}" > output/preflight/pdca-do.log 2>&1
+          echo "PASS: PDCA execution evidence recorded; details redacted."
       - name: Verify PDCA acceptance criteria
         id: pdca_check
         if: ${{ always() && steps.pdca_start.outcome == 'success' }}
         working-directory: agent
         run: |
           checks='[{"name":"compile_and_media_free_unit_tests","passed":${{ steps.tests.outcome == 'success' }}},{"name":"no_synthetic_media_generated","passed":${{ steps.no_media.outcome == 'success' }}},{"name":"no_publication","passed":true}]'
-          python main.py pdca-check --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --checks-json "$checks"
+          python main.py pdca-check --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --checks-json "$checks" > output/preflight/pdca-check.log 2>&1
+          echo "PASS: PDCA acceptance checks recorded; details redacted."
       - name: Complete PDCA ACT review
         if: ${{ always() && steps.pdca_check.outcome == 'success' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "All acceptance criteria passed"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "Acceptance criteria passed; no active defect detected" --corrective-action "Retain the validated configuration and use this run as the next comparison baseline" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "All acceptance criteria passed" > output/preflight/pdca-act.log 2>&1
+          echo "PASS: PDCA ACT review recorded; details redacted."
       - name: Record corrective follow-up when PDCA checks fail
         if: ${{ always() && steps.pdca_check.outcome == 'failure' }}
         working-directory: agent
         run: |
-          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "Correction required; next preflight must verify the fix"
+          python main.py pdca-act --cycle-id "${{ steps.pdca_start.outputs.cycle_id }}" --root-cause "One or more cloud preflight acceptance checks failed; inspect the failed step logs" --corrective-action "Keep the production gates closed, diagnose the first failing check and apply a bounded correction" --regression-test "Repeat compile and the media-free unit suite; keep media-generating test modules excluded" --result "Correction required; next preflight must verify the fix" > output/preflight/pdca-act-failure.log 2>&1
+          echo "Recorded corrective follow-up; details redacted."
       - name: Generate daily KPI report from observed events
         if: ${{ always() && steps.restore_state.outcome == 'success' }}
         working-directory: agent
         run: |
-          python main.py performance-report --days 1 --save
-          python main.py performance-report --days 7 --save
+          mkdir -p output/preflight
+          python main.py performance-report --days 1 --save > output/preflight/kpi-1d.log 2>&1
+          python main.py performance-report --days 7 --save > output/preflight/kpi-7d.log 2>&1
+          echo "PASS: private KPI reports generated; metrics redacted from public logs."
       - name: Persist governance state only to private Drive
         if: ${{ always() && steps.restore_state.outcome == 'success' }}
         working-directory: agent
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
-          python main.py drive-push-state
-          python main.py drive-status
+          python main.py drive-push-state > output/preflight/drive-persist.log 2>&1
+          python main.py drive-status > output/preflight/drive-status.log 2>&1
+          echo "PASS: governance state persisted to private Drive; IDs and file details redacted."
       - name: Confirm no public publication
         if: always()
         run: |
