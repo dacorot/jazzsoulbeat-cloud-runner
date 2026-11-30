@@ -77,6 +77,11 @@ jobs:
           assert report.get("creative_approval") is False
           assert report.get("eligible_for_video_assembly") is False
           assert report.get("publication_status") == "NOT_PUBLISHED"
+          for field in ("exact_id", "object_id", "object_version", "origin", "file_sha256", "owner_authorization_ref", "provider", "source_run_id", "rights"):
+            assert report.get(field), f"Missing provenance field: {field}"
+          assert report["origin"] == "owner_authorized_ai_generated"
+          assert report["provider"] == "ACE-Step"
+          assert report["rights"]["human_approval"] is False
           audio = Path(report["file"]).resolve()
           root = Path("music-production/generated").resolve()
           assert audio.is_file() and root in audio.parents and audio.stat().st_size > 100_000
