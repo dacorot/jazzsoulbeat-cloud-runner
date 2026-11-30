@@ -120,7 +120,19 @@ def main():
             "agent_readiness_must_exclude_synthetic_audio_and_video_tests")
 
 
+    preflight = read("private-agent-preflight.yml")
+    expected_agent_sha = "eaef4d3b4a496cfaa0d91ef07a395eb8f28cd772"
+    require(f"agent_ref: {expected_agent_sha}" in preflight and
+            "fix/real-music-and-cinematic-motion" not in preflight,
+            "private_preflight_must_pin_reviewed_agent_master_sha")
+
     reusable = read("reusable-private-agent.yml")
+    before(reusable, "Validate private agent repository and immutable preflight SHA",
+           "Check out private agent",
+           "reusable_preflight_must_validate_repository_and_sha_before_checkout")
+    require("expected_repository=\"dacorot/jazzsoulbeat-agent\"" in reusable and
+            f'expected_sha="{expected_agent_sha}"' in reusable,
+            "reusable_preflight_must_allow_only_pinned_private_agent_sha")
     require('excluded = {"test_backgrounds", "test_original_music", "test_scene_factory"}' in reusable,
             "reusable_preflight_must_exclude_all_media_generating_test_modules")
     require("TextTestRunner(stream=stream, verbosity=0)" in reusable and
