@@ -13,8 +13,10 @@ on:
       - ".github/workflows/development-agents-supervisor.yml"
       - ".github/workflows/agent-readiness.yml"
       - "scripts/check_release_workflow_safety.py"
+      - "scripts/check_no_public_drive_status.py"
+      - ".github/workflows/**"
   push:
-    branches: [main]
+    branches: [main, safety/remove-public-drive-status-calls-20261130]
     paths:
       - ".github/workflows/private-cloud-agent.yml"
       - ".github/workflows/build-first-review-video.yml"
@@ -38,3 +40,5 @@ jobs:
           python-version: "3.11"
       - name: Verify release workflow hard stops
         run: python scripts/check_release_workflow_safety.py
+      - name: Reject public broad Drive inventory output
+        run: python scripts/check_no_public_drive_status.py
