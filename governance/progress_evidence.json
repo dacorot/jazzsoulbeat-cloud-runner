@@ -66,7 +66,8 @@
       "weight": 10,
       "milestones": [
         {"id":"static-governance-evidence","weight":0.25,"status":"DONE","evidence":"50-task static matrix emitted by cloud governance audit"},
-        {"id":"runtime-four-pillar-proof","weight":0.75,"status":"NOT VERIFIED","evidence":"Runner-only scan cannot prove private-agent runtime enforcement or independent evaluator behavior"}
+        {"id":"eval-feedback-contract","weight":0.25,"status":"DONE","evidence":"Cloud run 46423595301 passed hash-bound evaluator independence, bounded retry, escalation and reevaluation tests"},
+        {"id":"runtime-four-pillar-proof","weight":0.5,"status":"NOT VERIFIED","evidence":"Runner-only evidence cannot prove private-agent runtime enforcement, cross-agent adjudication or production feedback integration"}
       ]
     }
   ]
