@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `217 passed, 89 subtests passed`.
+  `218 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -72,6 +72,9 @@
   evaluación musical independiente: `CONTINUITY_EVALUATION` ya no puede
   sustituir `AUDIO_EVALUATION`, que exige el bundle hash-bound contra Moonlit
   Coffeehouse antes del render.
+- El puente deriva la decisión `APPROVED_IMPROVED` del adjudicador de audio y
+  el estado de derechos del registro Guardrails cuando el delivery no los
+  repite; los campos ausentes siguen bloqueando el flujo.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

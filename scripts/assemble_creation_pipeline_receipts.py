@@ -29,8 +29,12 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
     track_hashes = video.get("track_hashes", [])
     music_selection_hash = _sha_payload({"track_hashes": track_hashes})
     visual_selection_hash = _sha_payload({"scenes": video.get("scenes", []), "effect": video.get("effect", "")})
-    quality = delivery.get("music_quality", {})
-    rights = delivery.get("music_rights", {})
+    quality = delivery.get("music_quality", {}) or {"decision": evaluation.get("adjudication", {}).get("decision")}
+    guardrails = pillars.get("guardrails", {})
+    rights = delivery.get("music_rights", {}) or {
+        "status": guardrails.get("rights_status"),
+        "evidence_ref": guardrails.get("evidence_ref", ""),
+    }
     visual = visual_evidence if visual_evidence is not None else delivery.get("visual_qa_evidence", {})
     music_pass = evaluation.get("status") == "PASS" and quality.get("decision") == "APPROVED_IMPROVED" and rights.get("status") == "VERIFIED"
     visual_pass = delivery.get("scene_effects_validated") is True and visual.get("status") == "PASS"
@@ -86,9 +90,14 @@ def main() -> int:
     pillars = {}
     for name in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement"):
         summary_record = summary.get("pillars", {}).get(name, {})
+        guardrails_record = {}
+        if name == "guardrails":
+            path = args.pillar_evidence / "guardrails.json"
+            guardrails_record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         pillars[name] = {
             "status": summary_record.get("status", "BLOCKED") if summary.get("status") == "PASS" else "BLOCKED",
             "evidence_ref": f"{args.artifact_prefix}/pillars/{name}.json" if summary.get("status") == "PASS" else "",
+            "rights_status": guardrails_record.get("rights_status"),
         }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     results = []

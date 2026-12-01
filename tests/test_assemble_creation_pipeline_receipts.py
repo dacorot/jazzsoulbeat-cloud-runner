@@ -35,6 +35,17 @@ def test_pillar_summary_is_the_authoritative_status():
     assert all(item["status"] == "PASS" for item in result["pillar_evidence"].values())
 
 
+def test_music_fields_are_derived_from_audio_adjudication_and_guardrails():
+    delivery = _delivery()
+    delivery.pop("music_quality")
+    delivery.pop("music_rights")
+    pillars = {p: {"status": "PASS", "evidence_ref": f"actions://run-1/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}
+    pillars["guardrails"].update({"rights_status": "VERIFIED", "evidence_ref": "actions://run-1/guardrails.json"})
+    result = build_receipt(delivery, {"status": "PASS", "adjudication": {"decision": "APPROVED_IMPROVED"}, "evidence_ref": "gs://private/audio.json"}, pillars, 0, "actions://run-1")
+    assert result["stages"][0]["quality_decision"] == "APPROVED_IMPROVED"
+    assert result["stages"][0]["rights_status"] == "VERIFIED"
+
+
 def test_cli_boundary_requires_exactly_two_video_records(tmp_path):
     delivery = _delivery()
     delivery["videos"] = []
