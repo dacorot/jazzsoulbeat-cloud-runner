@@ -294,6 +294,9 @@ def main():
         **build_provenance(brief.slug, audio_sha256),
         "rights_verified": False,
         "agent_audio_evaluation_required": True,
+        "feedback_loop_status": "REQUIRED_BEFORE_ADMISSION",
+        "feedback_ledger_required": True,
+        "max_feedback_retries": 2,
         "publication_status": "NOT_PUBLISHED",
         "quality_gate": "MUST_IMPROVE_APPROVED_BASELINE",
         "baseline_reference": "Moonlit Coffeehouse / run 45646476397"
