@@ -87,8 +87,10 @@ def validate_bundle(directory: Path, *, contract_path: Path = CONTRACT_PATH) -> 
                 worker_ids = attestation.get("worker_ids")
                 if not isinstance(evaluator_ids, list) or not isinstance(worker_ids, list):
                     failures.append("agent_evals:independence_identity_lists_invalid")
-                elif (not evaluator_ids or len(evaluator_ids) != len(set(evaluator_ids))
-                      or not worker_ids or len(worker_ids) != len(set(worker_ids))
+                elif (not evaluator_ids or not worker_ids
+                      or not all(isinstance(value, str) and value.strip() for value in evaluator_ids + worker_ids)
+                      or len(evaluator_ids) != len(set(evaluator_ids))
+                      or len(worker_ids) != len(set(worker_ids))
                       or set(evaluator_ids) & set(worker_ids)
                       or attestation.get("identities_disjoint") is not True):
                     failures.append("agent_evals:independence_identity_overlap")

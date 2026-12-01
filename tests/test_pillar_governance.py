@@ -52,6 +52,16 @@ class PillarGovernanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "independence_identity_overlap"):
                 validate_bundle(root)
 
+    def test_malformed_identity_values_block_without_crashing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records = evidence()
+            records["agent_evals"]["independence_attestation"]["evaluator_ids"] = [{"id": "bad"}]
+            for pillar, record in records.items():
+                (root / f"{pillar}.json").write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "independence_identity_overlap"):
+                validate_bundle(root)
+
 
 if __name__ == "__main__":
     unittest.main()
