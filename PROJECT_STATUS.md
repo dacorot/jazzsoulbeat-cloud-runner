@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `188 passed, 88 subtests passed`.
+  `190 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -76,6 +76,8 @@
   el destino; ledger y ensamblaje los bloquean explícitamente.
 - La persistencia privada exige ahora el SHA-256 esperado del manifest y lo
   compara con el MP4 justo antes de copiarlo a la raíz privada.
+- El recibo de persistencia queda restringido al checkout del controller y se
+  bloquean symlinks o rutas fuera de esa raíz.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.

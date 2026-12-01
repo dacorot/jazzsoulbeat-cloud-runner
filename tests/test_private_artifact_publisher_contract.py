@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.private_artifact_publisher import publish, verify_private_root
+from scripts.private_artifact_publisher import publish, validate_receipt_path, verify_private_root
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts/private_artifact_publisher.py"
@@ -65,6 +65,7 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
         self.assertIn("permissions().list", text)
         self.assertIn("broad Drive permissions", text)
         self.assertIn("private_root_permissions_checked", text)
+        self.assertIn("validate_receipt_path", text)
         self.assertIn("expected_sha256", text)
         self.assertIn("source artifact does not match manifest digest", text)
 
@@ -96,3 +97,19 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
                  patch("pathlib.Path.cwd", return_value=root):
                 with self.assertRaisesRegex(SystemExit, "source artifact must be a regular file"):
                     publish(link, root / "agent", "run-1", "video.mp4", "token", "folder", "0" * 64)
+
+    def test_receipt_path_cannot_escape_controller_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(SystemExit, "escaped controller root"):
+                validate_receipt_path(root.parent / "outside.json", root)
+
+    def test_receipt_path_cannot_be_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target.json"
+            target.write_text("synthetic", encoding="utf-8")
+            link = root / "receipt.json"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(SystemExit, "receipt cannot be a symlink"):
+                validate_receipt_path(link, root)

@@ -43,6 +43,16 @@ def _safe_identifier(value: str, label: str) -> str:
     return value
 
 
+def validate_receipt_path(receipt: Path, controller_root: Path | None = None) -> Path:
+    root = (controller_root or Path.cwd()).resolve()
+    receipt = Path(receipt)
+    if receipt.is_symlink():
+        raise SystemExit("blocked: persistence receipt cannot be a symlink")
+    if not receipt.resolve().is_relative_to(root):
+        raise SystemExit("blocked: persistence receipt escaped controller root")
+    return receipt
+
+
 def verify_private_root(store) -> None:
     """Read the destination boundary; never grant, revoke or change access."""
     folder = store.service.files().get(
@@ -176,7 +186,7 @@ def main() -> None:
         os.environ.get("PRIVATE_DRIVE_ROOT_ID", ""),
         args.expected_sha256,
     )
-    receipt = args.receipt
+    receipt = validate_receipt_path(args.receipt)
     if receipt.exists() or receipt.is_symlink():
         raise SystemExit("blocked: persistence receipt already exists")
     receipt.parent.mkdir(parents=True, exist_ok=True)
