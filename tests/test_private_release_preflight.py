@@ -66,3 +66,13 @@ def test_release_preflight_blocks_track_reuse_between_videos(tmp_path):
     result = validate(manifest, contract)
     assert result["status"] == "BLOCKED"
     assert "track_repetition_between_videos" in result["failures"]
+
+
+def test_release_preflight_blocks_duplicate_video_hashes(tmp_path):
+    manifest, contract = _fixture(tmp_path)
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    payload["videos"][1]["sha256"] = payload["videos"][0]["sha256"]
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    result = validate(manifest, contract)
+    assert result["status"] == "BLOCKED"
+    assert "duplicate_video_hash" in result["failures"]
