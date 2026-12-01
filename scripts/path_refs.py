@@ -11,12 +11,13 @@ def resolve_repo_ref(value: object) -> Path:
     path = Path(str(value or ""))
     if path.is_absolute():
         return path
-    resolved = (REPOSITORY_ROOT / path).resolve()
+    candidate = REPOSITORY_ROOT / path
+    resolved = candidate.resolve()
     try:
         resolved.relative_to(REPOSITORY_ROOT)
     except ValueError as exc:
         raise ValueError("repository_reference_escape") from exc
-    return resolved
+    return candidate
 
 
 def portable_repo_ref(path: Path) -> str:

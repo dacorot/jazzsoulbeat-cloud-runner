@@ -49,7 +49,7 @@ def audit(ledger_path: Path) -> dict:
             continue
         artifact = resolve_repo_ref(row.get("artifact", ""))
         expected = str(row.get("artifact_sha256") or "")
-        if (not artifact.is_file()
+        if (not artifact.is_file() or artifact.is_symlink()
                 or hashlib.sha256(artifact.read_bytes()).hexdigest() != expected):
             artifact_hash_mismatches += 1
     return {

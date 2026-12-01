@@ -30,3 +30,17 @@ def test_symlink_reference_cannot_escape_repository(tmp_path):
             resolve_repo_ref(link.name + "/candidate.mp3")
     finally:
         link.unlink(missing_ok=True)
+
+
+def test_internal_symlink_identity_is_preserved_for_downstream_guard():
+    root = Path(__file__).resolve().parents[1]
+    target = root / "tests" / ".path-ref-target"
+    link = root / "tests" / ".path-ref-internal-link"
+    target.write_bytes(b"synthetic")
+    try:
+        link.symlink_to(target)
+        resolved = resolve_repo_ref("tests/.path-ref-internal-link")
+        assert resolved.is_symlink()
+    finally:
+        link.unlink(missing_ok=True)
+        target.unlink(missing_ok=True)

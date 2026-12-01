@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `187 passed, 88 subtests passed`.
+  `188 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -71,6 +71,8 @@
   escapen del repositorio antes de intentar leerlas.
 - `private_artifact_publisher` verifica el symlink del origen antes de
   resolverlo; los enlaces no pueden convertirse en artefactos de release.
+- `path_refs` conserva la identidad de symlinks internos después de validar
+  el destino; ledger y ensamblaje los bloquean explícitamente.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
