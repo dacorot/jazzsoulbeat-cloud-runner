@@ -24,6 +24,11 @@ def contract() -> dict:
 
 
 def _quality_gate(candidate: dict) -> list[str]:
+    artifact = resolve_repo_ref(candidate.get("artifact", ""))
+    expected_artifact_sha = str(candidate.get("artifact_sha256") or "").lower()
+    if (not artifact.is_file() or artifact.is_symlink()
+            or hashlib.sha256(artifact.read_bytes()).hexdigest() != expected_artifact_sha):
+        return ["candidate_artifact_hash_mismatch"]
     try:
         baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):

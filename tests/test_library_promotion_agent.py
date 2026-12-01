@@ -14,6 +14,9 @@ class LibraryPromotionTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
 
     def candidate(self, **overrides):
+        artifact = Path(self.temp.name) / "blue.mp3"
+        artifact.write_bytes(b"synthetic approved audio")
+        artifact_sha256 = hashlib.sha256(artifact.read_bytes()).hexdigest()
         dimensions = {name: {"improved": True} for name in (
             "composition", "harmony", "groove", "instrumentation", "realism",
             "continuity", "technical_audio", "listener_experience")}
@@ -30,15 +33,15 @@ class LibraryPromotionTests(unittest.TestCase):
             },
             "decision": "APPROVED_IMPROVED",
             "baseline_sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
-            "candidate_sha256": "a" * 64,
+            "candidate_sha256": artifact_sha256,
             "criteria_sha256": hashlib.sha256(BASELINE_PATH.read_bytes()).hexdigest(),
             "improvement_evidence": {"evaluation_id": "eval-blue-1", "dimensions": dimensions},
         }), encoding="utf-8")
         row = {
             "decision": "ELIGIBLE_FOR_LIBRARY", "rights_verified": True,
             "eligible_for_video_assembly": True, "title": "Blue Hour",
-            "artist": "Artist", "artifact": "tracks/blue.mp3",
-            "artifact_sha256": "a" * 64, "duration_seconds": 240,
+            "artist": "Artist", "artifact": str(artifact),
+            "artifact_sha256": artifact_sha256, "duration_seconds": 240,
             "license_name": "CC BY 4.0", "source_url": "https://example.test/blue",
             "attribution": "Artist — CC BY 4.0",
             "quality_status": "APPROVED_IMPROVED",
@@ -87,6 +90,14 @@ class LibraryPromotionTests(unittest.TestCase):
         result = promote([candidate])
         self.assertEqual(result["approved"], [])
         self.assertIn("independent_quality_attestation_required",
+                      result["rejected"][0]["reasons"])
+
+    def test_rejects_replaced_artifact_before_promotion(self):
+        candidate = self.candidate()
+        Path(candidate["artifact"]).write_bytes(b"substituted audio")
+        result = promote([candidate])
+        self.assertEqual(result["approved"], [])
+        self.assertIn("candidate_artifact_hash_mismatch",
                       result["rejected"][0]["reasons"])
 
 
