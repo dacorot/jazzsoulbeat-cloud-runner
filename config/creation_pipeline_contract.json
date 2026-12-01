@@ -12,6 +12,9 @@
   },
   "image_effects": {
     "qa_status": "PASS",
+    "qa_evaluator_required": true,
+    "qa_worker_required": true,
+    "qa_identities_must_differ": true,
     "camera": "locked",
     "effect_profile_required": true,
     "base_image_hash_required": true,

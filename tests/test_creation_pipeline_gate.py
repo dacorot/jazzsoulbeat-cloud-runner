@@ -21,9 +21,9 @@ def _manifest():
     image_hash = "2" * 64
     video_hash = "3" * 64
     music = _stage("music", music_hash, quality_decision="APPROVED_IMPROVED", human_approval=False, rights_status="VERIFIED", independent_evaluation_status="PASS")
-    image = _stage("image_effects", image_hash, input_artifact_sha256=music_hash, camera="locked", effect_profile="rain", base_image_sha256="4" * 64, effect_sha256="5" * 64, visual_qa={"status": "PASS"})
+    image = _stage("image_effects", image_hash, input_artifact_sha256=music_hash, camera="locked", effect_profile="rain", base_image_sha256="4" * 64, effect_sha256="5" * 64, visual_qa={"status": "PASS", "evaluator_id": "visual-evaluator", "worker_id": "visual-worker"})
     video = _stage("video", video_hash, input_artifact_sha256=image_hash, duration_seconds=7200, publication="PRIVATE_ONLY", unique_track_hashes=["6" * 64, "7" * 64])
-    return {"pipeline_id": "p-1", "cloud_run_id": "run-1", "execution": "CLOUD_ONLY", "publication": "PRIVATE_ONLY", "stages": [music, image, video], "pillar_evidence": {p: {"status": "PASS"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}}
+    return {"pipeline_id": "p-1", "cloud_run_id": "run-1", "execution": "CLOUD_ONLY", "publication": "PRIVATE_ONLY", "stages": [music, image, video], "pillar_evidence": {p: {"status": "PASS", "evidence_ref": f"gs://private/evidence/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}}
 
 
 def test_three_stage_chain_passes_with_hash_bound_receipts(tmp_path):
@@ -55,3 +55,15 @@ def test_video_cannot_follow_unvalidated_visual_stage(tmp_path):
     result = validate(path, ROOT / "config/creation_pipeline_contract.json")
     assert result["status"] == "BLOCKED"
     assert "image_effects_qa_not_pass" in result["failures"]
+
+
+def test_visual_evaluator_cannot_be_the_render_worker(tmp_path):
+    data = _manifest()
+    data["stages"][1]["visual_qa"]["worker_id"] = "visual-evaluator"
+    data["stages"][1].pop("receipt_sha256")
+    data["stages"][1]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][1], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "image_effects_qa_evaluator_worker_overlap" in result["failures"]

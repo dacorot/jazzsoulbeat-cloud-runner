@@ -92,6 +92,14 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
     visual_qa = visual.get("visual_qa", {})
     if visual_qa.get("status") != visual_contract.get("qa_status"):
         failures.append("image_effects_qa_not_pass")
+    evaluator_id = str(visual_qa.get("evaluator_id", "")).strip()
+    worker_id = str(visual_qa.get("worker_id", "")).strip()
+    if visual_contract.get("qa_evaluator_required") and not evaluator_id:
+        failures.append("image_effects_qa_evaluator_missing")
+    if visual_contract.get("qa_worker_required") and not worker_id:
+        failures.append("image_effects_qa_worker_missing")
+    if visual_contract.get("qa_identities_must_differ") and evaluator_id and evaluator_id == worker_id:
+        failures.append("image_effects_qa_evaluator_worker_overlap")
     if visual.get("camera") != visual_contract.get("camera"):
         failures.append("image_effects_camera_not_locked")
     if visual_contract.get("effect_profile_required") and not str(visual.get("effect_profile", "")).strip():
@@ -113,8 +121,11 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
         failures.append("video_track_repetition_or_missing_hashes")
     pillars = manifest.get("pillar_evidence", {})
     for pillar in contract.get("required_pillars", []):
-        if not isinstance(pillars.get(pillar), dict) or pillars[pillar].get("status") != "PASS":
+        record = pillars.get(pillar)
+        if not isinstance(record, dict) or record.get("status") != "PASS":
             failures.append(f"pillar_not_pass:{pillar}")
+        elif not str(record.get("evidence_ref", "")).strip():
+            failures.append(f"pillar_evidence_ref_missing:{pillar}")
     return {
         "status": "PASS" if not failures else "BLOCKED",
         "pipeline_id": manifest.get("pipeline_id"),
