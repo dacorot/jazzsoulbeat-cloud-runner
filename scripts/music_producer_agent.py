@@ -30,6 +30,24 @@ def fail(status, message, details=None):
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
+def build_provenance(brief_slug: str, audio_sha256: str) -> dict:
+    """Bind a generated candidate to the exact cloud run and source revision."""
+    run_id = os.getenv("GITHUB_RUN_ID", "")
+    repository = os.getenv("GITHUB_REPOSITORY", "")
+    revision = os.getenv("GITHUB_SHA", "")
+    return {
+        "exact_id": f"ace-step:{run_id or 'unbound'}:{brief_slug}",
+        "object_id": f"{repository or 'unbound'}:ace-step:{brief_slug}",
+        "object_version": revision or "unbound",
+        "origin": "owner_authorized_ai_generated",
+        "provider": "ACE-Step",
+        "owner_authorization_ref": "owner-ace-step-free-route-20261130",
+        "source_run_id": run_id,
+        "free_only": True,
+        "file_sha256": audio_sha256,
+    }
+
+
 def predict_with_free_capacity_retry(client, values, sleep=time.sleep):
     """Retry only transient no-GPU responses; never retry quotas or rate limits."""
     last_failure = ""
@@ -260,14 +278,7 @@ def main():
         "code_license_url": "https://github.com/ace-step/ACE-Step/blob/main/LICENSE",
         "commercial_use_statement": "explicitly_allowed_by_model_card",
         "streaming_distribution_status": "not_explicitly_addressed",
-        "exact_id": f"ace-step:{os.getenv('GITHUB_RUN_ID', 'unbound')}:{brief.slug}",
-        "object_id": f"{os.getenv('GITHUB_REPOSITORY', 'unbound')}:ace-step:{brief.slug}",
-        "object_version": os.getenv("GITHUB_SHA", "unbound"),
-        "origin": "owner_authorized_ai_generated",
-        "provider": "ACE-Step",
-        "owner_authorization_ref": "owner-ace-step-free-route-20261130",
-        "source_run_id": os.getenv("GITHUB_RUN_ID", ""),
-        "free_only": True,
+        **build_provenance(brief.slug, audio_sha256),
         "rights_verified": False,
         "agent_audio_evaluation_required": True,
         "publication_status": "NOT_PUBLISHED",
