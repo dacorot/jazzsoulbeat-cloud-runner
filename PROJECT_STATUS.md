@@ -26,8 +26,8 @@
   separadas dentro de Agent Evals; el bundle actual devuelve `BLOCKED` por
   defectos sin corrección/regresión y falta de evaluación cloud PASS.
 - Issue #97 es el registro central de coordinación. Commits locales recientes
-  no publicados: `44152ee`, `9bcb917`, `47a857f`, `0ee7c08`, `7a6c226`,
-  `b220575`, `80b2328`, `6101441`.
+  no publicados: `828586b`, `800dc20`, `6e25800`, `b52b9c3`, `844db4f`,
+  `4849d89`.
 - No se procesaron medios localmente, no se ejecutaron renders ni subidas, y no
   se declara ningún video entregado.
 - Bloqueo visual cloud observado en Issue #97: run `46602629942` dejó 0/8
