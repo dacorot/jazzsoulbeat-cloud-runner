@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Final pre-assembly gate for an original track.
 
-Technical QA and creative approval are necessary but not sufficient. This
-gate requires the immutable artifact hash, an explicit rights record and the
-hash-bound human ledger to agree before any video assembly is allowed. The
-technical report remains a pending report; human decisions are not inferred
-from or written into it.
+Technical QA and automatic creative approval are necessary but not sufficient.
+This gate requires the immutable artifact hash, an independent quality receipt,
+an explicit rights record and the hash-bound ledger to agree before assembly.
+Human music approval is never inferred or accepted.
 """
 from __future__ import annotations
 
@@ -15,6 +14,13 @@ import json
 import os
 import sys
 from pathlib import Path
+
+try:
+    from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
+except ModuleNotFoundError:  # Direct CLI execution from the repository root.
+    from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 def _agent_root() -> Path:
     candidates = []
@@ -33,7 +39,6 @@ def _agent_root() -> Path:
 AGENT_ROOT = _agent_root()
 if str(AGENT_ROOT) not in sys.path:
     sys.path.insert(0, str(AGENT_ROOT))
-from continuity_manifest import validate_manifest
 
 
 def sha256(path: Path) -> str:
@@ -44,13 +49,28 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def has_separate_rights_evidence(request: dict) -> bool:
+    return any(
+        isinstance(event, dict)
+        and event.get("type") == "rights_review"
+        and event.get("decision") == "verify"
+        and str(event.get("evidence_url", "")).startswith("https://")
+        and str(event.get("notes", "")).strip()
+        for event in request.get("events", [])
+    )
+
+
 def evaluate(report_path: Path, ledger_path: Path, request_id: str,
              continuity_manifest_path: Path | None = None) -> dict:
     report = json.loads(report_path.read_text(encoding="utf-8"))
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     request = ledger.get("requests", {}).get(request_id)
     reasons = []
-    artifact = Path(report.get("file", ""))
+    try:
+        artifact = resolve_repo_ref(report.get("file", ""))
+    except ValueError:
+        artifact = Path("__invalid_artifact_reference__")
+        reasons.append("artifact_reference_invalid")
     if not request:
         reasons.append("review_request_not_found")
     if not artifact.is_file():
@@ -61,12 +81,17 @@ def evaluate(report_path: Path, ledger_path: Path, request_id: str,
         reasons.append("artifact_hash_mismatch")
     if report.get("sha256") and report["sha256"] != current_hash:
         reasons.append("report_hash_mismatch")
-    if report.get("status") not in {"generated_audio_needs_human_review", "PASS_TECHNICAL_AUDIO_ONLY"}:
+    if report.get("status") not in {"generated_audio_pending_agent_evaluation", "PENDING_AGENT_MUSICAL_EVALUATION", "PASS_TECHNICAL_AUDIO_ONLY"}:
         reasons.append("report_not_a_verified_pending_audio_candidate")
-    if not request or request.get("creative_approval") is not True:
-        reasons.append("ledger_creative_approval_missing")
+    if not request or request.get("quality_approval") is not True:
+        reasons.append("ledger_automatic_quality_approval_missing")
+    else:
+        quality_reasons = _quality_gate(request)
+        reasons.extend("quality:" + reason for reason in quality_reasons)
     if not request or request.get("rights_verified") is not True:
         reasons.append("ledger_rights_verification_missing")
+    elif not has_separate_rights_evidence(request):
+        reasons.append("separate_rights_evidence_missing")
     if not request or request.get("eligible_for_video_assembly") is not True:
         reasons.append("ledger_assembly_eligibility_missing")
     if request and request.get("youtube_upload") not in {"NOT_AUTHORIZED", "PRIVATE_ONLY_AUTHORIZED"}:
@@ -74,7 +99,11 @@ def evaluate(report_path: Path, ledger_path: Path, request_id: str,
     if continuity_manifest_path is None:
         reasons.append("continuity_manifest_missing")
     else:
-        valid, manifest_reasons = validate_manifest(continuity_manifest_path, artifact_path=artifact)
+        try:
+            from continuity_manifest import validate_manifest
+            valid, manifest_reasons = validate_manifest(continuity_manifest_path, artifact_path=artifact)
+        except Exception as exc:  # noqa: BLE001 - the gate must report BLOCKED as JSON
+            valid, manifest_reasons = False, [f"manifest_unreadable:{type(exc).__name__}"]
         if not valid:
             reasons.extend("continuity:" + reason for reason in manifest_reasons)
     return {

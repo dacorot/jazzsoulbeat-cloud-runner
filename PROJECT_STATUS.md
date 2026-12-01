@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `185 passed, 88 subtests passed`.
+  `186 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -67,6 +67,8 @@
   promoción automáticamente.
 - El gate de evaluación independiente tiene regresión explícita para hashes de
   recibo inválidos; la evidencia malformada permanece bloqueada.
+- `production_gate` bloquea ahora referencias relativas de artefacto que
+  escapen del repositorio antes de intentar leerlas.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
