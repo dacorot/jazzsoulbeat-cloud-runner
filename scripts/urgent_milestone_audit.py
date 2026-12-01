@@ -6,6 +6,11 @@ import json
 import re
 from pathlib import Path
 
+try:
+    from scripts.library_promotion_agent import _quality_gate
+except ModuleNotFoundError:  # direct execution
+    from library_promotion_agent import _quality_gate
+
 
 def audit(root: Path) -> dict:
     root = Path(root).resolve()
@@ -20,7 +25,7 @@ def audit(root: Path) -> dict:
             continue
         if not all(request.get(field) is True for field in ("quality_approval", "rights_verified", "eligible_for_video_assembly")):
             continue
-        if not request.get("quality_evaluation_receipt"):
+        if _quality_gate(request):
             continue
         digest = request.get("artifact_sha256")
         artifact = Path(str(request.get("artifact", "")))

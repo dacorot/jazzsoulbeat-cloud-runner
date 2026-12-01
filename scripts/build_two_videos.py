@@ -18,9 +18,11 @@ from pathlib import Path
 try:
     from scripts.audio_mix import build_crossfaded_audio
     from scripts.pillar_governance import validate_bundle
+    from scripts.library_promotion_agent import _quality_gate
 except ModuleNotFoundError:  # Direct CLI execution from the repository root.
     from audio_mix import build_crossfaded_audio
     from pillar_governance import validate_bundle
+    from library_promotion_agent import _quality_gate
 
 def _agent_root() -> Path:
     candidates = []
@@ -193,7 +195,7 @@ def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
                 and row.get("rights_verified") is True
                 and row.get("eligible_for_video_assembly") is True
                 and has_separate_rights_evidence(row)
-                and Path(str(row.get("quality_evaluation_receipt", ""))).is_file()
+                and not _quality_gate(row)
                 and Path(str(row.get("artifact", ""))).suffix.lower() == ".mp3"):
             continue
         digest = str(row.get("artifact_sha256") or "")

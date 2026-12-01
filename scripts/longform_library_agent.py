@@ -3,14 +3,29 @@
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import subprocess
 from pathlib import Path
 
+try:
+    from scripts.library_promotion_agent import _quality_gate
+except ModuleNotFoundError:  # direct execution
+    from library_promotion_agent import _quality_gate
 
-TARGET_SECONDS = 36000
+
+ROOT = Path(__file__).resolve().parents[1]
+ACTIVE_CONTRACT = ROOT / "config/active_contract.json"
+try:
+    _AUDIO_CONTRACT = json.loads(ACTIVE_CONTRACT.read_text(encoding="utf-8"))["audio"]
+    TARGET_SECONDS = int(_AUDIO_CONTRACT["minimum_approved_seconds"])
+    MIN_UNIQUE_TRACKS = int(_AUDIO_CONTRACT["minimum_unique_tracks"])
+except (OSError, ValueError, TypeError, KeyError):
+    # Keep import diagnostics deterministic; readiness will report the blocked
+    # contract rather than silently falling back to a weaker threshold.
+    TARGET_SECONDS = 0
+    MIN_UNIQUE_TRACKS = 0
 MAX_TARGET_SECONDS = 43200
-MIN_UNIQUE_TRACKS = 500
 
 
 def media_duration(path: str) -> float:
@@ -26,6 +41,8 @@ def media_duration(path: str) -> float:
 
 
 def plan(ledger: dict, target_seconds: int = TARGET_SECONDS) -> dict:
+    if TARGET_SECONDS <= 0 or MIN_UNIQUE_TRACKS <= 0:
+        raise ValueError("active_audio_contract_unavailable")
     if not TARGET_SECONDS <= target_seconds <= MAX_TARGET_SECONDS:
         raise ValueError("longform_target_must_be_between_10_and_12_hours")
     approved = []
@@ -34,14 +51,17 @@ def plan(ledger: dict, target_seconds: int = TARGET_SECONDS) -> dict:
         if request.get("artifact_kind") != "audio":
             continue
         if not all(request.get(field) is True for field in (
-                "creative_approval", "rights_verified", "eligible_for_video_assembly")):
+                "quality_approval", "rights_verified", "eligible_for_video_assembly")):
+            continue
+        if _quality_gate(request):
             continue
         artifact = str(request.get("artifact", ""))
-        digest = request.get("artifact_sha256")
-        key = (artifact, digest)
-        if key in seen:
+        digest = str(request.get("artifact_sha256") or "")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
             continue
-        seen.add(key)
+        if digest in seen:
+            continue
+        seen.add(digest)
         duration = request.get("duration_seconds")
         if duration is None:
             duration = request.get("technical_duration_seconds", 0)
