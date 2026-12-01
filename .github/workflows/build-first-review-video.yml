@@ -142,7 +142,9 @@ jobs:
             if [ "$SCENE_GENERATION_STATUS" -ne 0 ]; then exit "$SCENE_GENERATION_STATUS"; fi
           fi
           MIX_HOURS=$((2 + $(date +%s) % 2))
-          python main.py make --hours "$MIX_HOURS" --auto
+          python main.py make --hours "$MIX_HOURS" --auto \
+            --continuity-manifest output/continuity/session.json \
+            --analysis-evidence output/continuity/analysis.json
 
       - name: Verify video, thumbnail, metadata, and licensed music provenance
         id: video_verify

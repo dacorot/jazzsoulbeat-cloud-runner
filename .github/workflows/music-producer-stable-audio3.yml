@@ -1,0 +1,146 @@
+name: Jazz Soul Beat - Stable Audio 3 instrumental audition
+
+on:
+  schedule:
+    # Generate a new long-form music candidate every 48 hours.
+    - cron: "0 1 */2 * *"
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: "Audition duration (180–380 seconds)"
+        required: true
+        default: "360"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jazz-soul-beat-music-production
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MUSIC_DURATION_SECONDS: ${{ inputs.duration_seconds || '360' }}
+      TELEGRAM_CONFIGURED: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID != '' }}
+    steps:
+      - name: Checkout cloud controller
+        uses: actions/checkout@v4
+
+      - name: Checkout private agent continuity package
+        uses: actions/checkout@v4
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: fix/real-music-and-cinematic-motion
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: agent
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install free generation client and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade gradio_client
+
+      - name: Generate one original instrumental jazz/soul audition
+        id: generate
+        run: python -m scripts.stable_audio3_producer
+
+      - name: Create lossless level-safe master for review
+        if: ${{ steps.generate.outcome == 'success' }}
+        run: |
+          python scripts/master_audio_candidate.py \
+            --report music-production/production_report.json \
+            --output music-production/generated/candidate-master.flac
+
+      - name: Run technical-only audio QA
+        if: ${{ steps.generate.outcome == 'success' }}
+        run: python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
+
+      - name: Create hash-bound human review request
+        id: create_request
+        if: ${{ steps.generate.outcome == 'success' }}
+        run: |
+          python scripts/approval_gate.py create-request \
+            --artifact "$(python -c 'import json; print(json.load(open("music-production/production_report.json"))["file"])')" \
+            --kind audio \
+            --ledger music-production/approval_ledger.json > music-production/review_request.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          print("request_id=" + json.loads(Path("music-production/review_request.json").read_text())["request_id"])
+          PY
+
+      - name: Notify authorized reviewer in Telegram
+        if: ${{ steps.generate.outcome == 'success' && env.TELEGRAM_CONFIGURED == 'true' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID }}
+          JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID }}
+        run: |
+          python scripts/telegram_approval.py notify \
+            --ledger music-production/approval_ledger.json \
+            --request-id "${{ steps.create_request.outputs.request_id }}"
+
+      - name: Confirm pending candidate cannot enter video assembly
+        if: ${{ steps.generate.outcome == 'success' }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.production_gate import evaluate
+          ledger = Path("music-production/approval_ledger.json")
+          request_id = json.loads(Path("music-production/review_request.json").read_text())["request_id"]
+          result = evaluate(Path("music-production/production_report.json"), ledger, request_id,
+                            Path("agent/output/continuity/session.json"))
+          assert result["status"] == "BLOCKED", result
+          print(json.dumps(result, indent=2))
+          PY
+
+      - name: Checkout private agent for Drive persistence
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: fix/real-music-and-cinematic-motion
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: agent
+          persist-credentials: false
+
+      - name: Install private agent dependencies
+        if: always()
+        working-directory: agent
+        run: python -m pip install -r requirements.txt
+
+      - name: Copy candidate and provenance into private agent output
+        if: ${{ steps.generate.outcome == 'success' }}
+        run: |
+          STAGED="agent/output/original-music/stable-audio3-${{ github.run_id }}"
+          mkdir -p "$STAGED"
+          cp -a music-production/. "$STAGED/"
+          python scripts/relocate_review_paths.py \
+            --ledger "$STAGED/approval_ledger.json" \
+            --report "$STAGED/production_report.json" \
+            --source-root "$PWD/music-production" \
+            --destination-root "$PWD/$STAGED" \
+            --relative-to "$PWD/agent"
+
+      - name: Persist candidate and QA to private Drive
+        if: ${{ steps.generate.outcome == 'success' }}
+        working-directory: agent
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: |
+          python main.py drive-push-original-music
+          python main.py drive-status
+
+      - name: Confirm human gate
+        if: always()
+        run: echo "No automatic creative approval, rights approval, video assembly or YouTube upload occurred."

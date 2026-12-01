@@ -61,6 +61,9 @@ jobs:
       COLLECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.collection || 'evergreen' }}
       SEASON: ${{ github.event_name == 'workflow_dispatch' && inputs.season || '' }}
       AGENT_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.agent_ref || 'fix/real-music-and-cinematic-motion' }}
+      JSB_AGENT_ROOT: ${{ github.workspace }}/agent
+      CONTINUITY_MANIFEST: output/continuity/session.json
+      CONTINUITY_ANALYSIS: output/continuity/analysis.json
     steps:
       - name: Check out public controller
         uses: actions/checkout@v4
@@ -268,6 +271,12 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                   summary.write("## Production gate\n\n**SKIPPED — no video was rendered.**\n\n" + reason + "\n")
               raise SystemExit(0)
+          manifest_path = Path(os.environ["CONTINUITY_MANIFEST"])
+          if not manifest_path.is_file():
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("eligible=false\n")
+              print("BLOCKED safely: current analysis has not produced a continuity manifest")
+              raise SystemExit(0)
           message = f"ELIGIBLE: {len(tracks)} approved tracks; {source_seconds/3600:.2f} source hours for a {hours:.2f}-hour render."
           print(message)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -305,7 +314,8 @@ jobs:
           # Motion is limited to verified in-image effects; no scene factory
           # or multi-scene fallback may override that contract.
           export JSB_REQUIRE_MULTI_SCENE=0
-          args=(make --hours "$MIX_HOURS" --auto --collection "$COLLECTION")
+          args=(make --hours "$MIX_HOURS" --auto --collection "$COLLECTION" \
+            --continuity-manifest "$CONTINUITY_MANIFEST" --analysis-evidence "$CONTINUITY_ANALYSIS")
           if [[ "$COLLECTION" == "seasonal" ]]; then
             if [[ ! "$SEASON" =~ ^[a-z0-9][a-z0-9_-]{0,39}$ ]]; then
               echo "Temporada inválida o ausente; no se construirá ningún video."

@@ -1,6 +1,15 @@
 {
   "schema_version": 2,
   "channel": "Jazz Soul Beat",
+  "music_policy": {
+    "identity": "Jazz Soul Beat",
+    "allowed_families": ["jazz", "soul"],
+    "all_subgenres_allowed": true,
+    "non_identity_behavior": "UNVERIFIED",
+    "quality_gates": ["rhythmic_continuity", "soft_coherence", "professional_transitions"],
+    "human_listening_required": true,
+    "genre_labels_are_not_quality_gates": true
+  },
   "editorial_categories": [
     {"id": "work_study", "display_name": "Work & Study", "mode": "instrumental", "mission": "Focused, low-fatigue jazz for concentration and reading."},
     {"id": "coffee_time", "display_name": "Coffee Time", "mode": "instrumental", "mission": "Warm, sophisticated café jazz with an organic pulse."},
