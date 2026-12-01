@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `220 passed, 89 subtests passed`.
+  `221 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -82,6 +82,8 @@
   ya no puede pasar el encadenamiento.
 - La regresión cubre explícitamente una evaluación visual válida pero
   correspondiente a otra selección; queda bloqueada por desalineación de SHA.
+- La ruta manual legacy `build-first-review-video.yml` quedó bloqueada antes
+  del render para impedir que evite el pipeline canónico de tres etapas.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

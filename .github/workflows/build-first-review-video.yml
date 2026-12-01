@@ -127,6 +127,12 @@ jobs:
         run: |
           echo "No automatic build until the active contract's approved, rights-verified library gate is satisfied."
 
+      - name: Block legacy builder outside the canonical creation pipeline
+        if: ${{ steps.library_gate.outputs.ready == 'true' }}
+        run: |
+          echo "BLOCKED: legacy review builder cannot render without the canonical music -> image/effects -> private-video gate. Use build-two-private-videos.yml with independent audio and visual receipts."
+          exit 2
+
       - name: Generate 2–3 hour review video from approved real tracks
         if: ${{ steps.library_gate.outputs.ready == 'true' }}
         working-directory: agent

@@ -46,6 +46,12 @@ class WorkflowYamlContractTests(unittest.TestCase):
         self.assertIn("Preserve three-stage gate evidence", text)
         self.assertIn("actions/upload-artifact@v4", text)
 
+    def test_legacy_review_builder_cannot_bypass_canonical_gate(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / ".github/workflows/build-first-review-video.yml").read_text(encoding="utf-8")
+        self.assertIn("Block legacy builder outside the canonical creation pipeline", text)
+        self.assertLess(text.index("Block legacy builder outside the canonical creation pipeline"), text.index("Generate 2–3 hour review video from approved real tracks"))
+
 
 if __name__ == "__main__":
     unittest.main()
