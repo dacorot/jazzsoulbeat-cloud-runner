@@ -38,6 +38,9 @@
 - El contrato final de dos videos conserva su mínimo de lote; `launch_video_audit.py`
   aplica el alcance canónico de un video por vez y no confunde capacidad final
   con condición de arranque.
+- El workflow de primer video lee flags del SQLite del Agent, pero ese esquema
+  no aporta el recibo de evaluación perceptual independiente; esos flags no
+  cuentan como aprobación musical autónoma y el bloqueo queda en Agent P0-02.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
