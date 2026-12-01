@@ -76,3 +76,13 @@ def test_release_preflight_blocks_duplicate_video_hashes(tmp_path):
     result = validate(manifest, contract)
     assert result["status"] == "BLOCKED"
     assert "duplicate_video_hash" in result["failures"]
+
+
+def test_release_preflight_blocks_invalid_owner_approval_hash(tmp_path):
+    manifest, contract = _fixture(tmp_path)
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    payload["owner_release_approval"]["approval_sha256"] = "invalid"
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    result = validate(manifest, contract)
+    assert result["status"] == "BLOCKED"
+    assert "owner_release_approval_hash_missing" in result["failures"]
