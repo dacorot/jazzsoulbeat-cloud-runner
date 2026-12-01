@@ -106,6 +106,7 @@ def run(runner_root: Path, agent_root: Path) -> dict:
               "Reparé duraciones faltantes y migré al ledger las aprobaciones hash-bound verificadas; no cambié flags de publicación.",
               {"reconciliation_status": reconciliation.get("status"),
                "ledger_sha256": reconciliation.get("ledger", {}).get("sha256"),
+               "inconsistent_eligibility_count": reconciliation.get("ledger", {}).get("inconsistent_eligibility_count"),
                "agent_rights_verified_count": reconciliation.get("agent_database", {}).get("approved_rights_verified_count"),
                "delivery_unique_hashes": reconciliation.get("delivery", {}).get("unique_video_hashes")},
               "Mantener las dos fuentes reconciliadas en cada nueva promoción."),

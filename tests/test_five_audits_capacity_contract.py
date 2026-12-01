@@ -22,3 +22,4 @@ def test_five_audits_reconciles_current_state_instead_of_stale_artifact():
     assert "state-reconciliation-2026-11-22.json" not in text
     assert "not _quality_gate(row)" in text
     assert 'return 0 if result["overall_status"] == "PASS" else 2' in text
+    assert "inconsistent_eligibility_count" in text
