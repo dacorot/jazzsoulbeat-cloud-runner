@@ -95,7 +95,7 @@ def test_unbounded_https_references_cannot_be_treated_as_private(tmp_path):
 
 def test_contract_points_to_existing_stage_implementations():
     contract = json.loads((ROOT / "config/creation_pipeline_contract.json").read_text(encoding="utf-8"))
-    references = contract["music"]["producer_scripts"] + [contract["music"]["evaluation_gate"], contract["music"]["rights_gate"], contract["image_effects"]["producer_script"], contract["image_effects"]["render_validator"], contract["image_effects"]["visual_contract"], contract["video"]["builder_script"], contract["video"]["private_release_gate"]]
+    references = contract["music"]["producer_scripts"] + [contract["music"]["evaluation_gate"], contract["music"]["rights_gate"], contract["image_effects"]["producer_script"], contract["image_effects"]["render_validator"], contract["image_effects"]["visual_contract"], contract["image_effects"]["evaluation_gate"], contract["video"]["builder_script"], contract["video"]["private_release_gate"]]
     assert all((ROOT / reference).is_file() for reference in references), references
 
 
