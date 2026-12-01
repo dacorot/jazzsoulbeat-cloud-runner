@@ -42,6 +42,13 @@ class TechnicalAudioQATests(unittest.TestCase):
             "provider": "ACE-Step",
             "owner_authorization_ref": "owner-ace-step-free-route-20261130",
             "source_run_id": "run-123",
+            "rights": {
+                "ownership_verified": False,
+                "contributors_verified": False,
+                "samples_declared": False,
+                "source_session_verified": False,
+                "human_approval": False,
+            },
         }
         self.save()
 
@@ -73,6 +80,7 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["eligible_for_video_assembly"])
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
+        self.assertFalse(report["rights"]["ownership_verified"])
 
     def test_blank_genre_signature_blocks(self):
         self.report["genre_signature"] = "   "
