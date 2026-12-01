@@ -85,6 +85,13 @@ jobs:
         working-directory: controller
         run: |
           set -euo pipefail
+          python scripts/p0_input_preflight.py \
+            --agent-ref "$AGENT_REF" \
+            --allowlist config/agent_ref_allowlist.json \
+            --continuity-evaluation "$CONTINUITY_EVALUATION" \
+            --audio-evaluation "$AUDIO_EVALUATION" \
+            --continuity-dir "$CONTINUITY_MANIFEST_DIR" \
+            --visual-dir "$VISUAL_EVALUATION_DIR"
           if [[ ! "$AGENT_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
             echo "BLOCKED: agent_ref must be an immutable 40-character commit SHA" >&2
             exit 2

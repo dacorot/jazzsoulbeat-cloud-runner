@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `222 passed, 89 subtests passed`.
+  `224 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -99,6 +99,9 @@
 - El builder P0 valida ahora, antes de crear la carpeta de salida o ejecutar
   FFmpeg, que cada recibo visual corresponde exactamente a las escenas y el
   efecto seleccionados para ese video.
+- El P0 tiene ahora un preflight único metadata-only que reporta en JSON los
+  faltantes de Agent cloud validation, audio/visual evals y manifests de
+  continuidad antes de cualquier render.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

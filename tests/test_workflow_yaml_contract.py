@@ -41,6 +41,7 @@ class WorkflowYamlContractTests(unittest.TestCase):
         self.assertIn("Validate independent visual and effect evaluations", text)
         self.assertLess(text.index("Validate independent visual and effect evaluations"), text.index("Render two private candidates with disjoint audio"))
         self.assertIn("AUDIO_EVALUATION", text)
+        self.assertIn("scripts/p0_input_preflight.py", text)
         self.assertIn("independent_audio_evaluation.json", text)
         self.assertLess(text.index("AUDIO_EVALUATION"), text.index("Render two private candidates with disjoint audio"))
         self.assertIn("Preserve three-stage gate evidence", text)
