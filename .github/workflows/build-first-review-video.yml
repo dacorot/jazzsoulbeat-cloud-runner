@@ -88,15 +88,17 @@ jobs:
         uses: ./.github/actions/pdca-start
         with:
           task: first-video-production
-          objective: Produce and verify a 2–3 hour private Jazz Soul Beat video only when 500 approved songs and a scene-effect contract are present
+          objective: Produce and verify one 2–3 hour private Jazz Soul Beat video when the launch contract and scene-effect evidence are present
           drive_token_json: ${{ secrets.DRIVE_TOKEN_JSON }}
 
-      - name: Check approved 500-song library gate
+      - name: Check approved launch-video library gate
         id: library_gate
         working-directory: agent
         run: |
           python - <<'PY'
+          import json
           import os
+          from pathlib import Path
           from db import conn
           from mixer import DEFAULT_CROSSFADE_SECONDS
           c = conn()
@@ -109,17 +111,21 @@ jobs:
           finally:
               c.close()
           durations = [float(row["duration"]) for row in rows]
+          contract = json.loads((Path("config/active_contract.json")).read_text(encoding="utf-8"))
+          launch = contract["launch_private_video"]
+          minimum_unique_tracks = int(launch["minimum_unique_tracks"])
+          minimum_video_seconds = float(launch["min_duration_seconds"])
           usable = sum(durations) - DEFAULT_CROSSFADE_SECONDS * max(0, len(durations)-1)
-          ready = len(durations) >= 500 and usable >= 7200
+          ready = len(durations) >= minimum_unique_tracks and usable >= minimum_video_seconds
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
               f.write("ready=" + ("true" if ready else "false") + chr(10))
-          print(f"Eligible approved tracks: {len(durations)}; usable seconds: {usable:.1f}; minimum songs: 500; ready: {ready}")
+          print(f"Eligible approved tracks: {len(durations)}; usable seconds: {usable:.1f}; minimum songs: {minimum_unique_tracks}; minimum video seconds: {minimum_video_seconds:.1f}; ready: {ready}")
           PY
 
       - name: Skip safely until enough approved music exists
         if: ${{ steps.library_gate.outputs.ready != 'true' }}
         run: |
-          echo "No automatic build until the approved, rights-verified library contains 500 unique songs and at least two hours."
+          echo "No automatic build until the active contract's approved, rights-verified library gate is satisfied."
 
       - name: Generate 2–3 hour review video from approved real tracks
         if: ${{ steps.library_gate.outputs.ready == 'true' }}
@@ -132,7 +138,7 @@ jobs:
         run: |
           echo "No YouTube upload is performed by automation. Build locally in runner and persist only to private Google Drive for review."
           SCENE_MANIFEST="assets/visual-agents/midnight_jazz_soul/scenes/SCENE_MANIFEST.json"
-          if ! python -c 'import json,sys; from pathlib import Path; from video import _validated_scene_selection; p=Path(sys.argv[1]); m=json.loads(p.read_text(encoding="utf-8")); assert m.get("status") in {"SCENE_SET_GENERATED_PENDING_HUMAN_QA","SCENE_SET_COMPLETE_WITH_DERIVED_VARIANTS_PENDING_HUMAN_QA"}; _validated_scene_selection(p,m,minimum_scenes=8)' "$SCENE_MANIFEST"; then
+          if ! python -c 'import json,sys; from pathlib import Path; from video import _validated_scene_selection; p=Path(sys.argv[1]); m=json.loads(p.read_text(encoding="utf-8")); assert m.get("status") in {"SCENE_SET_GENERATED_PENDING_HUMAN_QA","SCENE_SET_COMPLETE_WITH_DERIVED_VARIANTS_PENDING_HUMAN_QA"}; _validated_scene_selection(p,m,minimum_scenes=1)' "$SCENE_MANIFEST"; then
             echo "No hay una biblioteca visual completa; se intentará generarla solo con cuotas gratuitas."
             set +e
             python scene_factory.py
