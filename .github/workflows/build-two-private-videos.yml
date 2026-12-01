@@ -20,6 +20,11 @@ on:
         required: true
         default: music-production/evaluations/continuity-parameter-evaluation.json
         type: string
+      audio_evaluation:
+        description: Independent audio-evaluation bundle bound to Moonlit Coffeehouse and the selected candidate
+        required: true
+        default: music-production/evaluations/independent_audio_evaluation.json
+        type: string
       visual_evaluation_dir:
         description: Cloud workspace directory containing independently evaluated video-01.json and video-02.json effect receipts
         required: true
@@ -42,6 +47,7 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}/controller
       CONTINUITY_MANIFEST_DIR: ${{ inputs.continuity_manifest_dir }}
       CONTINUITY_EVALUATION: ${{ inputs.continuity_evaluation }}
+      AUDIO_EVALUATION: ${{ inputs.audio_evaluation }}
       VISUAL_EVALUATION_DIR: ${{ inputs.visual_evaluation_dir }}
       AGENT_REF: ${{ inputs.agent_ref }}
       DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
@@ -107,6 +113,7 @@ jobs:
             test -f "../agent/$required_agent_file"
           done
           test -f "$CONTINUITY_EVALUATION"
+          test -f "$AUDIO_EVALUATION"
           test -f "$CONTINUITY_MANIFEST_DIR/video-01.json"
           test -f "$CONTINUITY_MANIFEST_DIR/video-02.json"
           test -f "$VISUAL_EVALUATION_DIR/video-01.json"
@@ -152,7 +159,7 @@ jobs:
           recorded = json.loads((bundle / "skill_enforcement.json").read_text(encoding="utf-8"))
           if recorded.get("instruction_hashes") != skill.get("instruction_hashes"):
               raise SystemExit("skill_evidence_stale_for_current_checkout")
-          result = validate(Path(os.environ["CONTINUITY_EVALUATION"]), Path("config/music_quality_baseline.json"))
+          result = validate(Path(os.environ["AUDIO_EVALUATION"]), Path("config/music_quality_baseline.json"))
           if result.get("status") != "PASS":
               raise SystemExit("independent_audio_evaluation_blocked:" + ",".join(result.get("failures", [])))
           print(json.dumps(result, indent=2))
@@ -181,7 +188,7 @@ jobs:
           set -euo pipefail
           python scripts/assemble_creation_pipeline_receipts.py \
             --delivery-manifest "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json" \
-            --continuity-evaluation "$CONTINUITY_EVALUATION" \
+            --audio-evaluation "$AUDIO_EVALUATION" \
             --visual-evaluation-dir "$VISUAL_EVALUATION_DIR" \
             --pillar-evidence music-production/evidence/urgent-private-2/current \
             --output-dir "music-production/evidence/urgent-private-2/creation-pipeline" \

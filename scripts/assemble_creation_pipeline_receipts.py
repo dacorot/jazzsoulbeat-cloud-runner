@@ -71,7 +71,7 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--delivery-manifest", type=Path, required=True)
-    parser.add_argument("--continuity-evaluation", type=Path, required=True)
+    parser.add_argument("--audio-evaluation", type=Path, required=True)
     parser.add_argument("--pillar-evidence", type=Path, required=True)
     parser.add_argument("--visual-evaluation-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -80,7 +80,7 @@ def main() -> int:
     delivery = json.loads(args.delivery_manifest.read_text(encoding="utf-8"))
     if not isinstance(delivery.get("videos"), list) or len(delivery["videos"]) != 2:
         raise SystemExit("blocked: exactly two video delivery records are required")
-    evaluation = json.loads(args.continuity_evaluation.read_text(encoding="utf-8"))
+    evaluation = json.loads(args.audio_evaluation.read_text(encoding="utf-8"))
     summary_path = args.pillar_evidence / "bundle-summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
     pillars = {}

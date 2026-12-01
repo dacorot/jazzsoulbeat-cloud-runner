@@ -47,7 +47,7 @@ def test_cli_boundary_requires_exactly_two_video_records(tmp_path):
         import sys
         old = sys.argv
         try:
-            sys.argv = ["assemble", "--delivery-manifest", str(path), "--continuity-evaluation", str(path), "--pillar-evidence", str(tmp_path), "--visual-evaluation-dir", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--artifact-prefix", "actions://run"]
+            sys.argv = ["assemble", "--delivery-manifest", str(path), "--audio-evaluation", str(path), "--pillar-evidence", str(tmp_path), "--visual-evaluation-dir", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--artifact-prefix", "actions://run"]
             main()
         finally:
             sys.argv = old

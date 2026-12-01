@@ -68,6 +68,10 @@
   del render y los usa como fuente de `image_effects`.
 - El gate visual exige también una referencia `gs://`, `s3://` o `actions://`
   para su recibo; un PASS sin ubicación auditable queda bloqueado.
+- Se separó en el workflow P0 la evaluación de continuidad técnica de la
+  evaluación musical independiente: `CONTINUITY_EVALUATION` ya no puede
+  sustituir `AUDIO_EVALUATION`, que exige el bundle hash-bound contra Moonlit
+  Coffeehouse antes del render.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.
