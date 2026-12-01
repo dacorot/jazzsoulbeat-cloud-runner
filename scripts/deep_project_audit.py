@@ -22,23 +22,15 @@ from pathlib import Path
 
 EXCLUDED_DIRS = {".venv", ".git", "__pycache__", ".pytest_cache", "node_modules"}
 
-# Active production contract. Historical reports may mention the former
-# 36,000-second target, but readiness must be evaluated against this contract.
-DEFAULT_CONTRACT = {
-    "minimum_unique_tracks": 500,
-    "minimum_approved_seconds": 36000,
-    "min_duration_seconds": 7200,
-    "max_duration_seconds": 10800,
-}
-
-
 def load_contract(runner: Path) -> dict:
     path = runner / "config/active_contract.json"
     if not path.is_file():
-        return DEFAULT_CONTRACT
+        raise FileNotFoundError("active_contract_missing")
     data = json.loads(path.read_text(encoding="utf-8"))
     delivery = data.get("delivery", {})
     audio = data.get("audio", {})
+    if any(key not in audio for key in ("minimum_unique_tracks", "minimum_approved_seconds")):
+        raise ValueError("active_audio_contract_incomplete")
     return {
         "minimum_unique_tracks": int(audio["minimum_unique_tracks"]),
         "minimum_approved_seconds": int(audio["minimum_approved_seconds"]),
@@ -49,11 +41,15 @@ def load_contract(runner: Path) -> dict:
 
 def files(root: Path, suffix: str | None = None) -> list[Path]:
     result = []
-    for path in root.rglob("*"):
-        if not path.is_file() or any(part in EXCLUDED_DIRS for part in path.parts):
-            continue
-        if suffix is None or path.suffix == suffix:
-            result.append(path)
+    root = Path(root)
+    if not root.is_dir():
+        return result
+    for current, directories, filenames in os.walk(root):
+        directories[:] = sorted(set(directories) - EXCLUDED_DIRS)
+        for filename in filenames:
+            path = Path(current) / filename
+            if suffix is None or path.suffix == suffix:
+                result.append(path)
     return sorted(result)
 
 
@@ -106,7 +102,8 @@ def ledger_audit(runner: Path, agent: Path, contract: dict) -> dict:
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     requests = list(ledger.get("requests", {}).values())
     approved = [row for row in requests if all(row.get(key) is True for key in (
-        "creative_approval", "rights_verified", "eligible_for_video_assembly"))]
+        "quality_approval", "rights_verified", "eligible_for_video_assembly"))
+        and row.get("quality_evaluation_receipt")]
     missing = []
     for row in approved:
         artifact = Path(row.get("artifact", ""))
@@ -120,6 +117,16 @@ def ledger_audit(runner: Path, agent: Path, contract: dict) -> dict:
     manifest = json.loads(delivery.read_text(encoding="utf-8"))
     videos = manifest.get("videos", [])
     approved_hashes = {row.get("artifact_sha256") for row in approved if row.get("artifact_sha256")}
+    approved_unique = []
+    seen_hashes = set()
+    for row in approved:
+        digest = str(row.get("artifact_sha256") or "")
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            continue
+        if digest in seen_hashes:
+            continue
+        seen_hashes.add(digest)
+        approved_unique.append(row)
     video_durations = [float(row.get("duration_seconds") or 0) for row in videos]
     scene_effects_validated = bool(manifest.get("scene_effects_validated")) and all(
         bool(row.get("scene_effect_validated")) for row in videos
@@ -137,7 +144,7 @@ def ledger_audit(runner: Path, agent: Path, contract: dict) -> dict:
         "ledger_requests": len(requests),
         "approved_requests": len(approved),
         "approved_unique_tracks": len(approved_hashes),
-        "approved_seconds": round(sum(float(row.get("duration_seconds") or row.get("technical_duration_seconds") or 0) for row in approved), 2),
+        "approved_seconds": round(sum(float(row.get("duration_seconds") or row.get("technical_duration_seconds") or 0) for row in approved_unique), 2),
         "missing_or_mismatched_approved_artifacts": missing,
         "delivery_videos": len(videos),
         "delivery_unique_hashes": len({row.get("sha256") for row in videos}),
