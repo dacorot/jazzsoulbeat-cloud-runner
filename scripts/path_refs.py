@@ -9,7 +9,14 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 def resolve_repo_ref(value: object) -> Path:
     path = Path(str(value or ""))
-    return path if path.is_absolute() else REPOSITORY_ROOT / path
+    if path.is_absolute():
+        return path
+    resolved = (REPOSITORY_ROOT / path).resolve()
+    try:
+        resolved.relative_to(REPOSITORY_ROOT)
+    except ValueError as exc:
+        raise ValueError("repository_reference_escape") from exc
+    return resolved
 
 
 def portable_repo_ref(path: Path) -> str:

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from scripts.path_refs import portable_repo_ref, resolve_repo_ref
 
 
@@ -12,3 +14,8 @@ def test_repository_artifact_reference_is_portable():
     root = Path(__file__).resolve().parents[1]
     assert portable_repo_ref(root / "music-production/generated/candidate.mp3") == \
         "music-production/generated/candidate.mp3"
+
+
+def test_relative_reference_cannot_escape_repository():
+    with pytest.raises(ValueError, match="repository_reference_escape"):
+        resolve_repo_ref("../../outside/candidate.mp3")
