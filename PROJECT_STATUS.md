@@ -41,6 +41,9 @@
 - El workflow de primer video lee flags del SQLite del Agent, pero ese esquema
   no aporta el recibo de evaluación perceptual independiente; esos flags no
   cuentan como aprobación musical autónoma y el bloqueo queda en Agent P0-02.
+- El bundle `music-production/evaluations/independent_audio_evaluation.json`
+  tampoco está presente en el Runner; no se acepta un bundle genérico sin
+  vínculo por SHA con los tracks seleccionados.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
