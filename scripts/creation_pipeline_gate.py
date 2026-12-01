@@ -19,7 +19,7 @@ STAGES = ("music", "image_effects", "video")
 
 def _is_cloud_ref(value: object) -> bool:
     ref = str(value or "").strip().lower()
-    return ref.startswith(("gs://", "s3://", "https://", "actions://"))
+    return ref.startswith(("gs://", "s3://", "actions://"))
 
 
 def _load(path: Path) -> dict:

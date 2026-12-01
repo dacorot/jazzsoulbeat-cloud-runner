@@ -81,6 +81,18 @@ def test_local_media_paths_cannot_enter_the_cloud_pipeline(tmp_path):
     assert "video_artifact_ref_must_be_cloud" in result["failures"]
 
 
+def test_unbounded_https_references_cannot_be_treated_as_private(tmp_path):
+    data = _manifest()
+    data["stages"][0]["artifact_ref"] = "https://public.example/song.flac"
+    data["stages"][0].pop("receipt_sha256")
+    data["stages"][0]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][0], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "music_artifact_ref_must_be_cloud" in result["failures"]
+
+
 def test_contract_points_to_existing_stage_implementations():
     contract = json.loads((ROOT / "config/creation_pipeline_contract.json").read_text(encoding="utf-8"))
     references = contract["music"]["producer_scripts"] + [contract["music"]["evaluation_gate"], contract["music"]["rights_gate"], contract["image_effects"]["producer_script"], contract["image_effects"]["render_validator"], contract["image_effects"]["visual_contract"], contract["video"]["builder_script"], contract["video"]["private_release_gate"]]

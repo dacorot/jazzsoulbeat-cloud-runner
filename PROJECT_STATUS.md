@@ -34,9 +34,9 @@
   etiqueta PASS sin evidencia queda bloqueada. La regresión cubre el solape
   evaluador/worker.
 - Las referencias de artefactos y evidencias del pipeline deben ser cloud
-  (`gs://`, `s3://`, `https://` o `actions://`); rutas locales como `/tmp` se
-  bloquean para preservar el requisito cloud-only. La regresión cubre ese
-  intento de entrada local.
+  (`gs://`, `s3://` o `actions://`); rutas locales y HTTPS públicos se
+  bloquean para preservar el requisito cloud-only/private. Las regresiones
+  cubren ambos intentos de entrada no autorizada.
 - El contrato enlaza explícitamente cada etapa con sus implementaciones
   existentes: productores y evaluación/rights gate de música, agente y
   validador visual, y builder/preflight privado de video. Una prueba verifica
