@@ -141,6 +141,9 @@ def verify_audio(report_path: Path) -> dict:
         "youtube_upload": "NOT_ATTEMPTED",
         "provenance": {field: report[field] for field in PROVENANCE_FIELDS},
         "rights": report.get("rights", {}),
+        "feedback_loop_status": report.get("feedback_loop_status"),
+        "feedback_ledger_required": report.get("feedback_ledger_required"),
+        "max_feedback_retries": report.get("max_feedback_retries"),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
     }
 
