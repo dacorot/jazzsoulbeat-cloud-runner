@@ -11,6 +11,10 @@ from pathlib import Path
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
+def _cloud_ref(value: object) -> bool:
+    return str(value or "").strip().lower().startswith(("gs://", "s3://", "actions://"))
+
+
 def _digest(value: object) -> str:
     return str(value or "").lower()
 
@@ -44,6 +48,8 @@ def validate(path: Path) -> dict:
             failures.append(f"{field}_not_attested")
     if bundle.get("decision") != "PASS":
         failures.append("visual_decision_not_pass")
+    if not _cloud_ref(bundle.get("evidence_ref")):
+        failures.append("visual_evidence_ref_not_cloud")
     if _digest(bundle.get("receipt_sha256")) != _receipt_hash(bundle):
         failures.append("receipt_hash_mismatch")
     return {"status": "PASS" if not failures else "BLOCKED", "failures": sorted(set(failures)), "evaluator_id": evaluator, "worker_id": worker}

@@ -5,7 +5,7 @@ from scripts.independent_visual_eval_gate import validate
 
 
 def _bundle():
-    value = {"candidate_sha256": "1" * 64, "base_image_sha256": "2" * 64, "effect_sha256": "3" * 64, "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "authenticated": True, "cloud_runtime_attested": True, "camera_locked": True, "localized_effect_verified": True, "forbidden_effects_absent": True, "decision": "PASS"}
+    value = {"candidate_sha256": "1" * 64, "base_image_sha256": "2" * 64, "effect_sha256": "3" * 64, "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "authenticated": True, "cloud_runtime_attested": True, "camera_locked": True, "localized_effect_verified": True, "forbidden_effects_absent": True, "decision": "PASS", "evidence_ref": "gs://private/visual-eval.json"}
     value["receipt_sha256"] = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return value
 

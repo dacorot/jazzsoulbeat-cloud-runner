@@ -66,6 +66,8 @@
   identidad, cámara bloqueada, efecto localizado y ausencia de efectos
   prohibidos. El workflow P0 exige dos recibos visuales independientes antes
   del render y los usa como fuente de `image_effects`.
+- El gate visual exige también una referencia `gs://`, `s3://` o `actions://`
+  para su recibo; un PASS sin ubicación auditable queda bloqueado.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
