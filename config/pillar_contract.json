@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "project": "Jazz Soul Beat",
+  "music_quality_baseline": "config/music_quality_baseline.json",
+  "pillars": {
+    "feedback_loop": ["cycle_id", "observations", "defects", "corrections_applied", "regression_status", "next_action"],
+    "agent_evals": ["eval_id", "checks", "status", "independent_audio_evaluation", "independence_attestation"],
+    "guardrails": ["rights_status", "publication", "artifact_hash"],
+    "skill_enforcement": ["skill_id", "instruction_hash", "contract_version", "compliance_status"]
+  },
+  "publication": "DISABLED"
+}
