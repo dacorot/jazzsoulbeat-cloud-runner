@@ -78,10 +78,15 @@ def main() -> int:
     args = parser.parse_args()
     delivery = json.loads(args.delivery_manifest.read_text(encoding="utf-8"))
     evaluation = json.loads(args.continuity_evaluation.read_text(encoding="utf-8"))
+    summary_path = args.pillar_evidence / "bundle-summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
     pillars = {}
     for name in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement"):
-        path = args.pillar_evidence / f"{name}.json"
-        pillars[name] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        summary_record = summary.get("pillars", {}).get(name, {})
+        pillars[name] = {
+            "status": summary_record.get("status", "BLOCKED") if summary.get("status") == "PASS" else "BLOCKED",
+            "evidence_ref": f"{args.artifact_prefix}/pillars/{name}.json" if summary.get("status") == "PASS" else "",
+        }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for index in range(len(delivery.get("videos", []))):
