@@ -27,6 +27,8 @@ def export(ledger_path: Path, request_id: str, output: Path) -> dict:
     if not request:
         raise RuntimeError("review_request_not_found")
     artifact = resolve_repo_ref(request.get("artifact", ""))
+    if artifact.is_symlink():
+        raise RuntimeError("artifact_symlink_not_allowed")
     actual = sha256(artifact) if artifact.is_file() else None
     if request.get("artifact_kind") != "video":
         raise RuntimeError("video_request_required")

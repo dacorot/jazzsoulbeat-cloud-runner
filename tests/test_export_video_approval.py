@@ -95,6 +95,26 @@ class ExportVideoApprovalTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("public_upload_approval_missing", result.stdout)
 
+    def test_symlink_video_is_blocked_before_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "real.mp4"
+            target.write_bytes(b"video")
+            link = root / "linked.mp4"
+            link.symlink_to(target)
+            digest = hashlib.sha256(b"video").hexdigest()
+            ledger = root / "ledger.json"
+            ledger.write_text(json.dumps({"requests": {"v1": {
+                "artifact": str(link), "artifact_sha256": digest, "artifact_kind": "video",
+                "creative_approval": True, "rights_verified": True,
+                "private_upload_approval": True, "youtube_upload": "PRIVATE_ONLY_AUTHORIZED"
+            }}}))
+            result = subprocess.run([sys.executable, str(SCRIPT), "--ledger", ledger,
+                                     "--request-id", "v1", "--output", root / "approval.json"],
+                                    cwd=ROOT, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("artifact_symlink_not_allowed", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
