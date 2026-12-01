@@ -18,7 +18,17 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `198 passed, 88 subtests passed`.
+  `202 passed, 89 subtests passed`.
+- Se implementó `config/creation_pipeline_contract.json` y
+  `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
+  cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
+  saltos, derechos ausentes, evaluación musical no independiente, efectos sin
+  QA, duración fuera de 120–180 minutos, repetición de pistas o evidencia
+  incompleta de los cuatro pilares.
+- Se añadió `.github/workflows/creation-pipeline-gate.yml`, invocable por
+  `workflow_call` o manualmente, que descarga el paquete de recibos cloud,
+  ejecuta el gate y conserva únicamente evidencia de validación. No procesa
+  medios, no publica y no usa FFmpeg. Pruebas nuevas: 4 PASS.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.

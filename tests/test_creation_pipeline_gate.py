@@ -1,0 +1,57 @@
+import hashlib
+import json
+from pathlib import Path
+
+from scripts.creation_pipeline_gate import validate
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _stage(name, artifact_hash, **extra):
+    stage = {"name": name, "status": "PASS", "artifact_ref": f"gs://private/{name}/receipt.json", "artifact_sha256": artifact_hash}
+    stage.update(extra)
+    payload = dict(stage)
+    stage["receipt_sha256"] = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return stage
+
+
+def _manifest():
+    music_hash = "1" * 64
+    image_hash = "2" * 64
+    video_hash = "3" * 64
+    music = _stage("music", music_hash, quality_decision="APPROVED_IMPROVED", human_approval=False, rights_status="VERIFIED", independent_evaluation_status="PASS")
+    image = _stage("image_effects", image_hash, input_artifact_sha256=music_hash, camera="locked", effect_profile="rain", base_image_sha256="4" * 64, effect_sha256="5" * 64, visual_qa={"status": "PASS"})
+    video = _stage("video", video_hash, input_artifact_sha256=image_hash, duration_seconds=7200, publication="PRIVATE_ONLY", unique_track_hashes=["6" * 64, "7" * 64])
+    return {"pipeline_id": "p-1", "cloud_run_id": "run-1", "execution": "CLOUD_ONLY", "publication": "PRIVATE_ONLY", "stages": [music, image, video], "pillar_evidence": {p: {"status": "PASS"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}}
+
+
+def test_three_stage_chain_passes_with_hash_bound_receipts(tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(_manifest()), encoding="utf-8")
+    result = validate(manifest, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "PASS", result
+
+
+def test_music_cannot_skip_independent_improvement(tmp_path):
+    data = _manifest()
+    data["stages"][0]["quality_decision"] = "APPROVED"
+    data["stages"][0].pop("receipt_sha256")
+    data["stages"][0]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][0], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "music_not_strictly_improved_over_baseline" in result["failures"]
+
+
+def test_video_cannot_follow_unvalidated_visual_stage(tmp_path):
+    data = _manifest()
+    data["stages"][1]["visual_qa"] = {"status": "PENDING"}
+    data["stages"][1].pop("receipt_sha256")
+    data["stages"][1]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][1], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "image_effects_qa_not_pass" in result["failures"]

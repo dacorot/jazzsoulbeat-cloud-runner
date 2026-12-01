@@ -1,0 +1,54 @@
+name: Jazz Soul Beat - three-stage creation pipeline gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_artifact:
+        description: "Artifact containing creation-pipeline-manifest.json from the cloud stages"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      manifest_artifact:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  gate:
+    name: Enforce music -> image/effects -> private video
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out cloud controller
+        uses: actions/checkout@v4
+
+      - name: Download hash-bound stage receipts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.manifest_artifact }}
+          path: pipeline-evidence
+
+      - name: Compile metadata gate
+        run: python -m py_compile scripts/creation_pipeline_gate.py
+
+      - name: Enforce the complete three-stage chain
+        run: |
+          set -euo pipefail
+          test -s pipeline-evidence/creation-pipeline-manifest.json
+          python scripts/creation_pipeline_gate.py \
+            --manifest pipeline-evidence/creation-pipeline-manifest.json \
+            --contract config/creation_pipeline_contract.json \
+            | tee pipeline-evidence/creation-pipeline-gate.json
+
+      - name: Publish gate evidence without media
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creation-pipeline-gate-${{ github.run_id }}
+          path: pipeline-evidence/creation-pipeline-gate.json
+          if-no-files-found: error
+          retention-days: 14

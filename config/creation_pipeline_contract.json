@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "jazz_soul_beats_creation_pipeline",
+  "execution": "CLOUD_ONLY",
+  "publication": "PRIVATE_ONLY",
+  "stage_order": ["music", "image_effects", "video"],
+  "music": {
+    "quality_decision": "APPROVED_IMPROVED",
+    "human_approval": false,
+    "rights_status": "VERIFIED",
+    "independent_evaluation_status": "PASS"
+  },
+  "image_effects": {
+    "qa_status": "PASS",
+    "camera": "locked",
+    "effect_profile_required": true,
+    "base_image_hash_required": true,
+    "effect_hash_required": true
+  },
+  "video": {
+    "min_duration_seconds": 7200,
+    "max_duration_seconds": 10800,
+    "publication": "PRIVATE_ONLY",
+    "unique_track_hashes_required": true,
+    "four_pillar_evidence_status": "PASS"
+  },
+  "required_pillars": ["feedback_loop", "agent_evals", "guardrails", "skill_enforcement"]
+}
