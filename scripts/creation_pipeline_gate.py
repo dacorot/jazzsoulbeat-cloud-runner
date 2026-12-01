@@ -17,6 +17,11 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 STAGES = ("music", "image_effects", "video")
 
 
+def _is_cloud_ref(value: object) -> bool:
+    ref = str(value or "").strip().lower()
+    return ref.startswith(("gs://", "s3://", "https://", "actions://"))
+
+
 def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -64,8 +69,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
             continue
         if stage.get("status") != "PASS":
             failures.append(f"{name}_stage_not_pass")
-        if not str(stage.get("artifact_ref", "")).strip():
-            failures.append(f"{name}_artifact_ref_missing")
+        if not _is_cloud_ref(stage.get("artifact_ref")):
+            failures.append(f"{name}_artifact_ref_must_be_cloud")
         artifact_hash = _hash(stage.get("artifact_sha256"))
         if not SHA256.fullmatch(artifact_hash):
             failures.append(f"{name}_artifact_hash_invalid")
@@ -124,8 +129,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
         record = pillars.get(pillar)
         if not isinstance(record, dict) or record.get("status") != "PASS":
             failures.append(f"pillar_not_pass:{pillar}")
-        elif not str(record.get("evidence_ref", "")).strip():
-            failures.append(f"pillar_evidence_ref_missing:{pillar}")
+        elif not _is_cloud_ref(record.get("evidence_ref")):
+            failures.append(f"pillar_evidence_ref_must_be_cloud:{pillar}")
     return {
         "status": "PASS" if not failures else "BLOCKED",
         "pipeline_id": manifest.get("pipeline_id"),

@@ -67,3 +67,15 @@ def test_visual_evaluator_cannot_be_the_render_worker(tmp_path):
     result = validate(path, ROOT / "config/creation_pipeline_contract.json")
     assert result["status"] == "BLOCKED"
     assert "image_effects_qa_evaluator_worker_overlap" in result["failures"]
+
+
+def test_local_media_paths_cannot_enter_the_cloud_pipeline(tmp_path):
+    data = _manifest()
+    data["stages"][2]["artifact_ref"] = "/tmp/video.mp4"
+    data["stages"][2].pop("receipt_sha256")
+    data["stages"][2]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][2], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "video_artifact_ref_must_be_cloud" in result["failures"]
