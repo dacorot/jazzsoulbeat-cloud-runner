@@ -51,6 +51,12 @@ def verify_audio(report_path: Path) -> dict:
         raise AudioQualityError("Report is missing the explicit genre signature used for human comparison.")
     if report.get("genre_authenticity_status") != "PENDING_HUMAN_LISTENING":
         raise AudioQualityError("Genre authenticity must remain pending human listening.")
+    required_provenance = ("exact_id", "object_id", "object_version", "origin", "file_sha256", "owner_authorization_ref", "provider", "source_run_id", "rights")
+    missing_provenance = [key for key in required_provenance if not report.get(key)]
+    if missing_provenance:
+        raise AudioQualityError("Missing candidate provenance: " + ",".join(missing_provenance))
+    if report.get("origin") != "owner_authorized_ai_generated" or report.get("provider") != "ACE-Step":
+        raise AudioQualityError("Candidate provenance is not the authorized ACE-Step route.")
 
     # Input JSON is not trusted; ensure the audio is under the project staging directory.
     path = Path(report.get("file", ""))
@@ -151,7 +157,7 @@ def main() -> int:
         success = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in outcome.items() if k != "error"}, ensure_ascii=False))
+    print(json.dumps(outcome, ensure_ascii=False))
     return 0 if success else 1
 
 

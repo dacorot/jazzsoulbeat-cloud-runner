@@ -77,6 +77,11 @@ jobs:
           assert report.get("creative_approval") is False
           assert report.get("eligible_for_video_assembly") is False
           assert report.get("publication_status") == "NOT_PUBLISHED"
+          for field in ("exact_id", "object_id", "object_version", "origin", "file_sha256", "owner_authorization_ref", "provider", "source_run_id", "rights"):
+            assert report.get(field), f"Missing provenance field: {field}"
+          assert report["origin"] == "owner_authorized_ai_generated"
+          assert report["provider"] == "ACE-Step"
+          assert report["rights"]["human_approval"] is False
           audio = Path(report["file"]).resolve()
           root = Path("music-production/generated").resolve()
           assert audio.is_file() and root in audio.parents and audio.stat().st_size > 100_000
@@ -106,30 +111,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Checkout private agent for private Drive persistence
-        if: always()
-        uses: actions/checkout@v4
-        with:
-          repository: dacorot/jazzsoulbeat-agent
-          ref: fix/real-music-and-cinematic-motion
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
-          path: agent
-      - name: Install private Drive sync dependencies
-        if: always()
-        run: python -m pip install -r agent/requirements.txt
-      - name: Copy original-music report and audio into private output library
+      - name: Record Drive persistence boundary
         if: always()
         run: |
-          mkdir -p "agent/output/original-music/run-${{ github.run_id }}"
-          cp -a music-production/. "agent/output/original-music/run-${{ github.run_id }}/"
-      - name: Persist original-music result and diagnostics to private Drive
-        if: always()
-        working-directory: agent
-        env:
-          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: |
-          python main.py drive-push-original-music
-          python main.py drive-status
+          echo "Drive persistence is intentionally disabled until append-only artifact writing is integrated."
+          echo "The generated candidate remains in the private GitHub Actions artifact for this run."
+          echo "No original, library object, permission or Drive version was modified."
+
       - name: Confirm human-review and publication gates
         if: always()
         run: |

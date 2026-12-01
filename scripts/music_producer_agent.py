@@ -209,6 +209,7 @@ def main():
             {"error": str(exc)[:800]},
         )
 
+    run_id = os.getenv("GITHUB_RUN_ID", "local-cloud-run")
     report = {
         "status": "generated_audio_needs_human_review",
         "title": brief.title,
@@ -219,6 +220,19 @@ def main():
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
+        "file_sha256": audio_sha256,
+        "exact_id": f"ace-step-{run_id}",
+        "object_id": str(target),
+        "object_version": f"run-{run_id}",
+        "origin": "owner_authorized_ai_generated",
+        "creator": "Jazz Soul Beats owner-authorized ACE-Step route",
+        "contributors": [],
+        "source_session": f"github-actions-run-{run_id}",
+        "owner_authorization_ref": "owner-ace-step-free-route-20261130",
+        "provider": "ACE-Step",
+        "free_only": True,
+        "source_run_id": os.getenv("GITHUB_RUN_ID", "unknown"),
+        "rights": {"ownership_verified": False, "contributors_verified": False, "samples_declared": False, "source_session_verified": True, "human_approval": False},
         "duration_actual_seconds": round(actual_duration, 3),
         "duration_requested_seconds": duration,
         "prompt": prompt,
