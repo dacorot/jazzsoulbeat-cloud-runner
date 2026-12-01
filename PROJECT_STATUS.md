@@ -28,7 +28,7 @@
 - Se añadió `.github/workflows/creation-pipeline-gate.yml`, invocable por
   `workflow_call` o manualmente, que descarga el paquete de recibos cloud,
   ejecuta el gate y conserva únicamente evidencia de validación. No procesa
-  medios, no publica y no usa FFmpeg. Pruebas nuevas: 4 PASS.
+  medios, no publica y no usa FFmpeg. Pruebas nuevas: 8 PASS.
 - El gate visual exige ahora evaluador y worker distintos, además de una
   referencia de evidencia para cada pilar; una autoevaluación visual o una
   etiqueta PASS sin evidencia queda bloqueada. La regresión cubre el solape
