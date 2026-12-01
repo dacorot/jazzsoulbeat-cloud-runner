@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `224 passed, 89 subtests passed`.
+  `225 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -106,6 +106,9 @@
   `agent_ref_not_cloud_validated`, bundle de audio ausente, evaluación de
   continuidad ausente, dos manifests de continuidad ausentes y dos recibos
   visuales ausentes. Exit code observado: `2`; no se procesaron medios.
+- El workflow P0 tiene ahora un límite duro ejecutable de `240` minutos; el
+  timeout produce estado bloqueado y nunca se interpreta como éxito de
+  producción ni permite saltar gates.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

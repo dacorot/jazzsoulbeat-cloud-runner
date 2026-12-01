@@ -61,6 +61,11 @@ class WorkflowYamlContractTests(unittest.TestCase):
         p0 = (root / "build-two-private-videos.yml").read_text(encoding="utf-8")
         self.assertLess(p0.index("Enforce music to image-effects to private-video chain"), p0.index("Persist video 01 as one private immutable artifact"))
 
+    def test_p0_has_hard_four_hour_execution_budget(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = yaml.safe_load((root / ".github/workflows/build-two-private-videos.yml").read_text(encoding="utf-8"))
+        self.assertEqual(workflow["jobs"]["preflight-and-render"]["timeout-minutes"], 240)
+
 
 if __name__ == "__main__":
     unittest.main()

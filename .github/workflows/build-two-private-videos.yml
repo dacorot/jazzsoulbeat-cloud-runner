@@ -41,7 +41,9 @@ concurrency:
 jobs:
   preflight-and-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    # Hard execution budget: four hours. A timeout is a blocked run, never a
+    # production success or a reason to bypass any gate.
+    timeout-minutes: 240
     env:
       JSB_AGENT_ROOT: ${{ github.workspace }}/agent
       PYTHONPATH: ${{ github.workspace }}/controller
