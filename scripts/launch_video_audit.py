@@ -45,12 +45,27 @@ def audit(root: Path, agent_root: Path | None = None) -> dict:
     scenes = sorted((agent / "assets/visual-agents/autumn_coffeehouse/motion-v2").glob("scene-*.mp4"))
     effects = [agent / "assets/visual-agents/jazz_soul_beat_motion/rain.mp4",
                agent / "assets/visual-agents/jazz_soul_beat_motion/steam.mp4"]
+    visual_reviews = []
+    review_dir = root / "music-production/visual-review"
+    for review_path in sorted(review_dir.glob("*.review.json")) if review_dir.is_dir() else []:
+        try:
+            visual_reviews.append(json.loads(review_path.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            continue
+    visual_approval = any(
+        review.get("status") == "CREATIVE_APPROVED_PRIVATE_ASSEMBLY"
+        and review.get("creative_approval") is True
+        and review.get("publication") == "DISABLED"
+        and review.get("youtube_upload") == "NOT_AUTHORIZED"
+        for review in visual_reviews
+    )
     required_seconds = float(launch["min_duration_seconds"])
     checks = {
         "approved_audio_capacity": approved_seconds >= required_seconds,
         "approved_audio_hashes": bool(approved),
         "distinct_scenes": len(scenes) >= int(launch["minimum_scenes_per_video"]),
         "validated_effect_assets_present": all(path.is_file() for path in effects),
+        "visual_approval_evidence": visual_approval,
         "private_only": contract.get("publication") == "DISABLED" and launch.get("publication") == "PRIVATE_ONLY",
     }
     return {
@@ -62,6 +77,7 @@ def audit(root: Path, agent_root: Path | None = None) -> dict:
         "required_seconds": required_seconds,
         "scene_count": len(scenes),
         "required_scene_count": int(launch["minimum_scenes_per_video"]),
+        "visual_review_count": len(visual_reviews),
         "final_two_video_milestone_unchanged": contract["urgent_private_milestone"]["video_count"] == 2,
         "publication": "DISABLED",
     }
