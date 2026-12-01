@@ -35,6 +35,13 @@ class TechnicalAudioQATests(unittest.TestCase):
             "genre_signature": "extended harmony, comping, melodic improvisation",
             "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
             "agent_audio_evaluation_required": True,
+            "exact_id": "ace-step:run-123:soft-jazz",
+            "object_id": "repo:ace-step:soft-jazz",
+            "object_version": "commit-123",
+            "origin": "owner_authorized_ai_generated",
+            "provider": "ACE-Step",
+            "owner_authorization_ref": "owner-ace-step-free-route-20261130",
+            "source_run_id": "run-123",
         }
         self.save()
 
@@ -77,6 +84,12 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.report.pop("agent_audio_evaluation_required")
         self.save()
         with self.assertRaisesRegex(qc.AudioQualityError, "audio-capable agent"):
+            qc.verify_audio(self.record)
+
+    def test_missing_provenance_blocks_technical_qc(self):
+        self.report.pop("source_run_id")
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "Producer provenance missing"):
             qc.verify_audio(self.record)
 
     def test_corrupted_file_checksum_blocks(self):
