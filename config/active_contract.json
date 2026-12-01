@@ -27,6 +27,20 @@
     "technical_human_approval_required": false,
     "owner_release_approval_required": true
   },
+  "launch_private_video": {
+    "video_count": 1,
+    "production_entrypoint": "cloud-only-single-private-video",
+    "min_duration_seconds": 7200,
+    "max_duration_seconds": 10800,
+    "minimum_scenes_per_video": 1,
+    "independent_video": true,
+    "publication": "PRIVATE_ONLY",
+    "no_track_repetition": true,
+    "technical_parameter_evaluation_required": true,
+    "technical_human_approval_required": false,
+    "owner_release_approval_required": true,
+    "note": "Launch one video at a time; the two-video milestone remains the final P0 objective."
+  },
   "delivery": {
     "video_count": 12,
     "min_duration_seconds": 7200,
