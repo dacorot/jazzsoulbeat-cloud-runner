@@ -88,6 +88,8 @@
   cualquier manifest.
 - Los workflows de revisión ya no imprimen ni persisten IDs, `webViewLink`,
   parents u owners privados de Drive; la regresión contractual lo verifica.
+- Los IDs de carpetas de referencia dejaron de estar hardcodeados: el workflow
+  exige secretos privados y se bloquea si no están configurados.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.

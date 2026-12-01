@@ -36,6 +36,8 @@ jobs:
       - name: Inventory and download candidate visual references read-only
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+          JAZZ_SOUL_BEAT_REFERENCE_FOLDER_ID: ${{ secrets.JAZZ_SOUL_BEAT_REFERENCE_FOLDER_ID }}
+          JAZZ_SOUL_BEAT_SECONDARY_FOLDER_ID: ${{ secrets.JAZZ_SOUL_BEAT_SECONDARY_FOLDER_ID }}
         run: |
           mkdir -p visual-reference-audit/assets
           python - <<'PY'
@@ -48,9 +50,13 @@ jobs:
 
           store = DriveStore.from_token_json(os.environ["DRIVE_TOKEN_JSON"], root=Path("agent"))
           service = store.service
+          reference_folder_id = os.environ.get("JAZZ_SOUL_BEAT_REFERENCE_FOLDER_ID", "").strip()
+          secondary_folder_id = os.environ.get("JAZZ_SOUL_BEAT_SECONDARY_FOLDER_ID", "").strip()
+          if not reference_folder_id or not secondary_folder_id:
+              raise SystemExit("Required private reference-folder secrets are missing")
           roots = [
-              ("user_shared_reference_folder", "19Ujsr_XC2ZDlDegrmDwKwfczM4wvIHcO"),
-              ("user_shared_secondary_folder", "17sZt8cCTGIDOnjuYp9soPqC_rA5apZcV"),
+              ("user_shared_reference_folder", reference_folder_id),
+              ("user_shared_secondary_folder", secondary_folder_id),
               ("private_agent_storage_root", store.ensure_folder()),
           ]
           q = "name = 'JAZZ SOUL BEAT – BIBLIOTECA DE REFERENCIAS' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
