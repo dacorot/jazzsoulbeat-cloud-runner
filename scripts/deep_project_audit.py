@@ -19,6 +19,11 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    from scripts.library_promotion_agent import _quality_gate
+except ModuleNotFoundError:  # direct execution: python scripts/deep_project_audit.py
+    from library_promotion_agent import _quality_gate
+
 
 EXCLUDED_DIRS = {".venv", ".git", "__pycache__", ".pytest_cache", "node_modules"}
 
@@ -103,7 +108,7 @@ def ledger_audit(runner: Path, agent: Path, contract: dict) -> dict:
     requests = list(ledger.get("requests", {}).values())
     approved = [row for row in requests if all(row.get(key) is True for key in (
         "quality_approval", "rights_verified", "eligible_for_video_assembly"))
-        and row.get("quality_evaluation_receipt")]
+        and not _quality_gate(row)]
     missing = []
     for row in approved:
         artifact = Path(row.get("artifact", ""))
