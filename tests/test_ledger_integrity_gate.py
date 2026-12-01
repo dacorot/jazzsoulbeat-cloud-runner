@@ -1,0 +1,30 @@
+import json
+import tempfile
+from pathlib import Path
+
+from scripts.ledger_integrity_gate import audit
+
+
+def test_assembly_eligibility_without_quality_or_rights_is_blocked():
+    with tempfile.TemporaryDirectory() as directory:
+        ledger = Path(directory) / "ledger.json"
+        ledger.write_text(json.dumps({"requests": {"r": {
+            "eligible_for_video_assembly": True,
+            "quality_approval": False,
+            "rights_verified": True,
+        }}}), encoding="utf-8")
+        result = audit(ledger)
+    assert result["status"] == "BLOCKED"
+    assert result["inconsistent_eligibility_count"] == 1
+
+
+def test_consistent_pending_rows_do_not_trigger_invariant_gate():
+    with tempfile.TemporaryDirectory() as directory:
+        ledger = Path(directory) / "ledger.json"
+        ledger.write_text(json.dumps({"requests": {"r": {
+            "eligible_for_video_assembly": False,
+            "quality_approval": False,
+            "rights_verified": False,
+        }}}), encoding="utf-8")
+        result = audit(ledger)
+    assert result["status"] == "PASS"

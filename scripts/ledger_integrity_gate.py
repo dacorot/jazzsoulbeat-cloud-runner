@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Fail-closed ledger invariant gate for production assembly.
+
+An entry cannot claim assembly eligibility unless automatic quality approval and
+rights verification are both true. This is a read-only check; it never repairs
+historical rows or changes approval state.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+
+def audit(ledger_path: Path) -> dict:
+    try:
+        ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError) as exc:
+        return {"status": "BLOCKED", "reason": f"ledger_unreadable:{type(exc).__name__}",
+                "inconsistent_eligibility_count": 0, "publication": "DISABLED"}
+    requests = ledger.get("requests", {})
+    if not isinstance(requests, dict):
+        return {"status": "BLOCKED", "reason": "ledger_requests_not_object",
+                "inconsistent_eligibility_count": 0, "publication": "DISABLED"}
+    count = sum(
+        row.get("eligible_for_video_assembly") is True
+        and (row.get("quality_approval") is not True or row.get("rights_verified") is not True)
+        for row in requests.values() if isinstance(row, dict)
+    )
+    return {
+        "status": "PASS" if count == 0 else "BLOCKED",
+        "inconsistent_eligibility_count": count,
+        "request_count": len(requests),
+        "publication": "DISABLED",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ledger", type=Path, required=True)
+    args = parser.parse_args()
+    result = audit(args.ledger)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["status"] == "PASS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,190 @@
+name: Jazz Soul Beat — P0 two private videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_ref:
+        description: Immutable 40-character Agent commit SHA containing the continuity contracts
+        required: true
+        # Latest isolated Agent correction branch HEAD; no Actions validation is
+        # implied by this pin, so the preflight remains mandatory and fail-closed.
+        default: 50fad712b4801860a42c639b1555de710f298da4
+        type: string
+      continuity_manifest_dir:
+        description: Cloud workspace directory containing video-01.json and video-02.json
+        required: true
+        default: music-production/evaluations/continuity
+        type: string
+      continuity_evaluation:
+        description: Hash-bound parameter evaluation JSON; must be PASS
+        required: true
+        default: music-production/evaluations/continuity-parameter-evaluation.json
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jazz-soul-beat-p0-two-private-videos
+  cancel-in-progress: false
+
+jobs:
+  preflight-and-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      JSB_AGENT_ROOT: ${{ github.workspace }}/agent
+      PYTHONPATH: ${{ github.workspace }}/controller
+      CONTINUITY_MANIFEST_DIR: ${{ inputs.continuity_manifest_dir }}
+      CONTINUITY_EVALUATION: ${{ inputs.continuity_evaluation }}
+      AGENT_REF: ${{ inputs.agent_ref }}
+      DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+      PRIVATE_DRIVE_ROOT_ID: ${{ secrets.PRIVATE_DRIVE_ROOT_ID }}
+    steps:
+      - name: Check out cloud controller
+        uses: actions/checkout@v4
+        with:
+          path: controller
+          persist-credentials: false
+
+      - name: Check out private Agent at requested ref
+        uses: actions/checkout@v4
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: ${{ inputs.agent_ref }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: agent
+          persist-credentials: false
+
+      - name: Set up cloud tools
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Agent dependencies
+        working-directory: controller
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          if [ -f ../agent/requirements.txt ]; then python -m pip install -r ../agent/requirements.txt; fi
+
+      - name: Fail closed before any render
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          if [[ ! "$AGENT_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "BLOCKED: agent_ref must be an immutable 40-character commit SHA" >&2
+            exit 2
+          fi
+          if ! jq -e --arg sha "$AGENT_REF" '.allowed_commits | index($sha)' config/agent_ref_allowlist.json >/dev/null; then
+            echo "BLOCKED: agent_ref is not in the independently validated allowlist" >&2
+            exit 2
+          fi
+          if ! jq -e --arg sha "$AGENT_REF" '.cloud_validated_commits | index($sha)' config/agent_ref_allowlist.json >/dev/null; then
+            echo "BLOCKED: agent_ref has no recorded cloud validation run" >&2
+            exit 2
+          fi
+          python scripts/repository_identity_audit.py \
+            --controller . \
+            --agent ../agent \
+            --identity config/repository_identity.json
+          test -f config/active_contract.json
+          test -f config/pillar_contract.json
+          test -f config/music_quality_baseline.json
+          for required_agent_file in \
+            review_artifact_gate.py \
+            policy_gateway.py \
+            skill_registry.py \
+            drive_storage.py \
+            audio_agent_evaluator.py; do
+            test -f "../agent/$required_agent_file"
+          done
+          test -f "$CONTINUITY_EVALUATION"
+          test -f "$CONTINUITY_MANIFEST_DIR/video-01.json"
+          test -f "$CONTINUITY_MANIFEST_DIR/video-02.json"
+          echo "P0 prerequisites exist; the Python gates will validate their contents and hashes."
+
+      - name: Enforce ledger eligibility invariants
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/ledger_integrity_gate.py \
+            --ledger music-production/approval_ledger.json
+
+      - name: Validate four-pillar evidence and independent evaluation
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          cycle_id="urgent-private-2-${GITHUB_RUN_ID}"
+          python scripts/prepare_pillar_evidence.py \
+            --root . \
+            --output music-production/evidence/urgent-private-2/current \
+            --cycle-id "$cycle_id"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from scripts.pillar_governance import validate_bundle
+          from scripts.independent_audio_eval_gate import validate
+          from scripts.skill_enforcement import verify as verify_skills
+          bundle = Path("music-production/evidence/urgent-private-2/current")
+          bundle_result = validate_bundle(bundle)
+          skill = verify_skills(Path("."))
+          if skill.get("status") != "PASS":
+              raise SystemExit("skill_enforcement_blocked:" + ",".join(skill.get("failures", [])))
+          recorded = json.loads((bundle / "skill_enforcement.json").read_text(encoding="utf-8"))
+          if recorded.get("instruction_hashes") != skill.get("instruction_hashes"):
+              raise SystemExit("skill_evidence_stale_for_current_checkout")
+          result = validate(Path(os.environ["CONTINUITY_EVALUATION"]), Path("config/music_quality_baseline.json"))
+          if result.get("status") != "PASS":
+              raise SystemExit("independent_audio_evaluation_blocked:" + ",".join(result.get("failures", [])))
+          print(json.dumps(result, indent=2))
+          PY
+
+      - name: Require integrated private persistence before rendering
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/private_persistence_preflight.py --agent-root ../agent --controller-root .
+          test -n "$DRIVE_TOKEN_JSON"
+          test -n "$PRIVATE_DRIVE_ROOT_ID"
+
+      - name: Render two private candidates with disjoint audio
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/build_two_videos.py \
+            --continuity-manifest-dir "$CONTINUITY_MANIFEST_DIR" \
+            --pillar-evidence-dir music-production/evidence/urgent-private-2/current \
+            --continuity-evaluation "$CONTINUITY_EVALUATION"
+
+      - name: Persist video 01 as one private immutable artifact
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/private_release_preflight.py \
+            --manifest "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json" \
+            --contract config/active_contract.json
+          mkdir -p music-production/evidence/urgent-private-2/private-persistence
+          python scripts/private_artifact_publisher.py \
+            --source "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/video-01/jazz-soul-beat-01-2h.mp4" \
+            --agent-root ../agent \
+            --artifact-name "jazz-soul-beat-01-2h.mp4" \
+            --receipt music-production/evidence/urgent-private-2/private-persistence/private-video-01.json
+
+      - name: Persist video 02 as one private immutable artifact
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/private_artifact_publisher.py \
+            --source "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/video-02/jazz-soul-beat-02-2h.mp4" \
+            --agent-root ../agent \
+            --artifact-name "jazz-soul-beat-02-2h.mp4" \
+            --receipt music-production/evidence/urgent-private-2/private-persistence/private-video-02.json
+
+      - name: Confirm private-only boundary
+        if: always()
+        working-directory: controller
+        run: |
+          echo "P0 workflow boundary: no public artifact upload, YouTube action or publication was attempted."
