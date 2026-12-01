@@ -251,6 +251,7 @@ def main():
             {"error": str(exc)[:800]},
         )
 
+    generated_at = datetime.now(timezone.utc).isoformat()
     report = {
         "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
@@ -263,6 +264,18 @@ def main():
         "sha256": audio_sha256,
         "duration_actual_seconds": round(actual_duration, 3),
         "duration_requested_seconds": duration,
+        "duration_seconds": round(actual_duration, 3),
+        "creator": "ACE-Step under owner-authorized free route",
+        "contributors": [],
+        "source_session": os.getenv("GITHUB_RUN_ID", ""),
+        "created_at": generated_at,
+        "rights": {
+            "ownership_verified": False,
+            "contributors_verified": False,
+            "samples_declared": False,
+            "source_session_verified": False,
+            "human_approval": False,
+        },
         "prompt": prompt,
         "negative_prompt": NEGATIVE,
         "engine": SPACE,
@@ -272,7 +285,7 @@ def main():
         "eligible_for_video_assembly": False,
         "endpoint": "/generation_wrapper",
         "parameters": mapped,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": generated_at,
         "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Step/Ace-Step1.5 model weights are MIT. The official model card permits commercial use of generated music; distribution-specific terms and originality are not guaranteed and require separate provenance/legal review. Musical approval requires independent audio-capable agents consuming the exact immutable audio.",
         "model_card_url": "https://huggingface.co/ACE-Step/Ace-Step1.5",
         "code_license_url": "https://github.com/ace-step/ACE-Step/blob/main/LICENSE",
