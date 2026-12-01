@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import pytest
 
 from scripts.assemble_creation_pipeline_receipts import build_receipt
 
@@ -32,3 +33,21 @@ def test_receipt_bridge_does_not_upgrade_pending_visual_qa():
 def test_pillar_summary_is_the_authoritative_status():
     result = build_receipt(_delivery(), {"status": "PASS", "evidence_ref": "gs://private/audio.json"}, {p: {"status": "PASS", "evidence_ref": f"actions://run-1/pillars/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}, 0, "actions://run-1")
     assert all(item["status"] == "PASS" for item in result["pillar_evidence"].values())
+
+
+def test_cli_boundary_requires_exactly_two_video_records(tmp_path):
+    delivery = _delivery()
+    delivery["videos"] = []
+    path = tmp_path / "delivery.json"
+    path.write_text(json.dumps(delivery), encoding="utf-8")
+    with pytest.raises(SystemExit, match="exactly two video delivery records"):
+        # Exercise the same boundary through the public CLI entrypoint without
+        # creating media or invoking any cloud service.
+        from scripts.assemble_creation_pipeline_receipts import main
+        import sys
+        old = sys.argv
+        try:
+            sys.argv = ["assemble", "--delivery-manifest", str(path), "--continuity-evaluation", str(path), "--pillar-evidence", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--artifact-prefix", "actions://run"]
+            main()
+        finally:
+            sys.argv = old

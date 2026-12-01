@@ -77,6 +77,8 @@ def main() -> int:
     parser.add_argument("--artifact-prefix", required=True)
     args = parser.parse_args()
     delivery = json.loads(args.delivery_manifest.read_text(encoding="utf-8"))
+    if not isinstance(delivery.get("videos"), list) or len(delivery["videos"]) != 2:
+        raise SystemExit("blocked: exactly two video delivery records are required")
     evaluation = json.loads(args.continuity_evaluation.read_text(encoding="utf-8"))
     summary_path = args.pillar_evidence / "bundle-summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
