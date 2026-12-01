@@ -47,6 +47,9 @@
 - La reconciliación actual detecta 170 filas históricas con elegibilidad de
   ensamblaje sin calidad automática y/o derechos completos; permanecen fuera
   de la capacidad aprobada y no se modificaron retroactivamente.
+- La última corrida de cinco auditorías expone esa misma discrepancia y
+  termina con `BLOCKED_SAFELY`; los 12 hashes de delivery histórica están
+  invalidados y no se cuentan.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
