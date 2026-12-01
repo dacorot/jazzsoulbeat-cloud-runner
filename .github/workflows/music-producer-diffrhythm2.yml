@@ -74,7 +74,9 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          request = json.loads(Path("music-production/review_request.json").read_text())
+          output = json.loads(Path("music-production/review_request.json").read_text())
+          ledger = json.loads(Path("music-production/approval_ledger.json").read_text())
+          request = ledger["requests"][output["request_id"]]
           assert request["status"] == "PENDING_AUTOMATIC_QUALITY_EVALUATION", request
           assert request["human_approval"] is False
           print("PASS: audio request is automatic-only and not human-routed")

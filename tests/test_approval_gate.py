@@ -68,6 +68,7 @@ class ApprovalGateTests(unittest.TestCase):
             self.assertNotEqual(reused.returncode, 0)
             state = json.loads(ledger.read_text())
             request = state["requests"][request_id]
+            self.assertFalse(request["human_approval"])
             self.assertTrue(request["creative_approval"])
             self.assertFalse(request["rights_verified"])
             self.assertEqual(request["youtube_upload"], "NOT_AUTHORIZED")

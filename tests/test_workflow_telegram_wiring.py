@@ -19,6 +19,7 @@ class TelegramWorkflowWiringTests(unittest.TestCase):
             self.assertIn("PENDING_AUTOMATIC_QUALITY_EVALUATION", text, path.name)
             self.assertNotIn("telegram_approval.py notify", text, path.name)
             self.assertNotIn("TELEGRAM_CONFIGURED", text, path.name)
+            self.assertIn('ledger["requests"][output["request_id"]]', text, path.name)
 
 
 if __name__ == "__main__":
