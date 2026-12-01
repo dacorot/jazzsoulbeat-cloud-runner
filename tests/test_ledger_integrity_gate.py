@@ -28,3 +28,16 @@ def test_consistent_pending_rows_do_not_trigger_invariant_gate():
         }}}), encoding="utf-8")
         result = audit(ledger)
     assert result["status"] == "PASS"
+
+
+def test_audio_quality_flag_with_invalid_receipt_is_blocked():
+    with tempfile.TemporaryDirectory() as directory:
+        ledger = Path(directory) / "ledger.json"
+        ledger.write_text(json.dumps({"requests": {"r": {
+            "artifact_kind": "audio", "quality_approval": True,
+            "quality_evaluation_receipt": str(Path(directory) / "empty.json"),
+        }}}), encoding="utf-8")
+        Path(directory, "empty.json").write_text("{}", encoding="utf-8")
+        result = audit(ledger)
+    assert result["status"] == "BLOCKED"
+    assert result["invalid_quality_approval_count"] == 1

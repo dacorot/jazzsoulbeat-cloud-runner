@@ -11,25 +11,39 @@ import argparse
 import json
 from pathlib import Path
 
+try:
+    from scripts.library_promotion_agent import _quality_gate
+except ModuleNotFoundError:  # direct execution
+    from library_promotion_agent import _quality_gate
+
 
 def audit(ledger_path: Path) -> dict:
     try:
         ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError) as exc:
         return {"status": "BLOCKED", "reason": f"ledger_unreadable:{type(exc).__name__}",
-                "inconsistent_eligibility_count": 0, "publication": "DISABLED"}
+                "inconsistent_eligibility_count": 0, "invalid_quality_approval_count": 0,
+                "publication": "DISABLED"}
     requests = ledger.get("requests", {})
     if not isinstance(requests, dict):
         return {"status": "BLOCKED", "reason": "ledger_requests_not_object",
-                "inconsistent_eligibility_count": 0, "publication": "DISABLED"}
+                "inconsistent_eligibility_count": 0, "invalid_quality_approval_count": 0,
+                "publication": "DISABLED"}
     count = sum(
         row.get("eligible_for_video_assembly") is True
         and (row.get("quality_approval") is not True or row.get("rights_verified") is not True)
         for row in requests.values() if isinstance(row, dict)
     )
+    invalid_quality = sum(
+        row.get("artifact_kind") == "audio"
+        and row.get("quality_approval") is True
+        and bool(_quality_gate(row))
+        for row in requests.values() if isinstance(row, dict)
+    )
     return {
-        "status": "PASS" if count == 0 else "BLOCKED",
+        "status": "PASS" if count == 0 and invalid_quality == 0 else "BLOCKED",
         "inconsistent_eligibility_count": count,
+        "invalid_quality_approval_count": invalid_quality,
         "request_count": len(requests),
         "publication": "DISABLED",
     }
