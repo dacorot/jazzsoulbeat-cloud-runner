@@ -19,3 +19,14 @@ def test_repository_artifact_reference_is_portable():
 def test_relative_reference_cannot_escape_repository():
     with pytest.raises(ValueError, match="repository_reference_escape"):
         resolve_repo_ref("../../outside/candidate.mp3")
+
+
+def test_symlink_reference_cannot_escape_repository(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    link = root / ".path-ref-test-link"
+    try:
+        link.symlink_to(tmp_path, target_is_directory=True)
+        with pytest.raises(ValueError, match="repository_reference_escape"):
+            resolve_repo_ref(link.name + "/candidate.mp3")
+    finally:
+        link.unlink(missing_ok=True)
