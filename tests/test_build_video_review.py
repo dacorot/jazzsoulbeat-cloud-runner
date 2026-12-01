@@ -30,6 +30,13 @@ class BuildVideoReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source_audio_quality_approval_missing"):
                 prepare(ledger, "audio-1", image, Path(directory) / "review.mp4")
 
+    def test_rejects_quality_flags_without_automatic_receipt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger, audio, image = self.make_state(root, approved=True)
+            with self.assertRaisesRegex(ValueError, "source_audio_automatic_quality_gate_missing"):
+                prepare(ledger, "audio-1", image, root / "review.mp4")
+
     def test_creates_pending_video_request_without_upload_authorization(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
