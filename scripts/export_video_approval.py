@@ -39,6 +39,10 @@ def export(ledger_path: Path, request_id: str, output: Path) -> dict:
     private = request.get("youtube_upload") == "PRIVATE_ONLY_AUTHORIZED"
     if not (public or private):
         raise RuntimeError("youtube_upload_authorization_missing")
+    if public and request.get("public_upload_approval") is not True:
+        raise RuntimeError("public_upload_approval_missing")
+    if private and request.get("private_upload_approval") is not True:
+        raise RuntimeError("private_upload_approval_missing")
     if public and not request.get("publication_at_utc"):
         raise RuntimeError("public_schedule_time_missing")
     record = {

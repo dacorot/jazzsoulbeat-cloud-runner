@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `190 passed, 88 subtests passed`.
+  `191 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -81,6 +81,9 @@
 - El publicador valida la ruta y la inexistencia del recibo antes de iniciar
   cualquier escritura privada; los fallos de evidencia no pueden dejar una
   subida parcial.
+- `export_video_approval` exige ahora el flag de autorización correspondiente
+  (`private_upload_approval` o `public_upload_approval`) antes de emitir un
+  manifest de YouTube.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
