@@ -149,6 +149,26 @@ class ApprovalGateTests(unittest.TestCase):
             self.assertNotEqual(blocked.returncode, 0)
             self.assertIn("automatic_quality_approval_missing", blocked.stdout)
 
+    def test_audio_creative_human_decision_is_rejected_even_if_state_is_tampered(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            artifact = folder / "candidate.mp3"
+            ledger = folder / "approval.json"
+            artifact.write_bytes(b"audio")
+            digest = __import__("hashlib").sha256(b"audio").hexdigest()
+            ledger.write_text(json.dumps({"schema_version": 1, "requests": {
+                "r_audio": {"artifact": str(artifact), "artifact_sha256": digest,
+                             "artifact_kind": "audio", "status": "PENDING_HUMAN_REVIEW",
+                             "human_approval": False, "creative_approval": False,
+                             "rights_verified": False, "events": []}
+            }}), encoding="utf-8")
+            env = {**os.environ, "JAZZ_SOUL_BEAT_REVIEWER_ID": "owner-1"}
+            blocked = self.run_cli("decide", "--request-id", "r_audio", "--artifact", artifact,
+                                   "--reviewer-id", "owner-1", "--decision", "approve",
+                                   "--ledger", ledger, env=env)
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("routine_audio_human_approval_disabled", blocked.stdout)
+
     def test_automatic_quality_rechecks_artifact_hash(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
