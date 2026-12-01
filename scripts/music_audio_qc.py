@@ -51,6 +51,8 @@ def verify_audio(report_path: Path) -> dict:
         raise AudioQualityError("Report is missing the explicit genre signature used for human comparison.")
     if report.get("genre_authenticity_status") != "PENDING_AGENT_MUSICAL_EVALUATION":
         raise AudioQualityError("Genre authenticity must remain pending independent agent musical evaluation.")
+    if report.get("agent_audio_evaluation_required") is not True:
+        raise AudioQualityError("Technical QC requires an independent audio-capable agent evaluation.")
 
     # Input JSON is not trusted; ensure the audio is under the project staging directory.
     path = Path(report.get("file", ""))
