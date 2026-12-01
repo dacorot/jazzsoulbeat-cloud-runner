@@ -216,7 +216,7 @@ def record_private_upload(ledger: dict, request_id: str, artifact_path: Path,
         return False, "video_assembly_eligibility_missing", {}
     if request.get("status") != "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD":
         return False, "invalid_private_upload_state", {}
-    artifact = Path(request["artifact"])
+    artifact = resolve_repo_ref(request["artifact"])
     if artifact_path.resolve() != artifact.resolve() or not artifact.is_file():
         return False, "artifact_path_or_file_invalid", {}
     current_hash = sha256(artifact)
@@ -250,7 +250,7 @@ def record_public_schedule(ledger: dict, request_id: str, artifact_path: Path,
         return False, "public_schedule_gates_incomplete", {}
     if not publication_at or "T" not in publication_at or not publication_at.endswith("Z"):
         return False, "publication_time_must_be_utc", {}
-    artifact = Path(request["artifact"])
+    artifact = resolve_repo_ref(request["artifact"])
     if artifact_path.resolve() != artifact.resolve() or not artifact.is_file():
         return False, "artifact_path_or_file_invalid", {}
     current_hash = sha256(artifact)
@@ -297,7 +297,7 @@ def record_rights_review(ledger: dict, request_id: str, reviewer_id: str,
             return False, "automatic_quality_evidence_invalid:" + ",".join(quality_reasons), {}
     if request.get("status") != "CREATIVE_APPROVED_PENDING_RIGHTS":
         return False, "invalid_rights_review_state", {}
-    artifact = Path(request["artifact"])
+    artifact = resolve_repo_ref(request["artifact"])
     if not artifact.is_file() or sha256(artifact) != request.get("artifact_sha256"):
         return False, "artifact_hash_changed", {}
     verified = decision == "verify"
@@ -365,7 +365,7 @@ def verify(args: argparse.Namespace) -> int:
     request = ledger["requests"].get(args.request_id)
     if not request:
         return fail("request_not_found")
-    artifact = Path(request["artifact"])
+    artifact = resolve_repo_ref(request["artifact"])
     valid = artifact.is_file() and sha256(artifact) == request["artifact_sha256"]
     result = {
         "status": "VALID" if valid else "BLOCKED",
