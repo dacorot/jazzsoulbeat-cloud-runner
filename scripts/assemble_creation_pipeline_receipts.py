@@ -37,7 +37,7 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
     }
     visual = visual_evidence if visual_evidence is not None else delivery.get("visual_qa_evidence", {})
     music_pass = evaluation.get("status") == "PASS" and quality.get("decision") == "APPROVED_IMPROVED" and rights.get("status") == "VERIFIED"
-    visual_pass = delivery.get("scene_effects_validated") is True and visual.get("status") == "PASS"
+    visual_pass = delivery.get("scene_effects_validated") is True and visual.get("status") == "PASS" and visual.get("candidate_sha256") == visual_selection_hash
     stages = [
         _stage("music", f"{artifact_prefix}/video-{index + 1:02d}/music-selection.json", music_selection_hash,
                quality_decision=quality.get("decision"), human_approval=False,
@@ -48,7 +48,7 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
                effect_profile=visual.get("effect_profile", video.get("effect", "")),
                base_image_sha256=visual.get("base_image_sha256", ""), effect_sha256=visual.get("effect_sha256", ""),
                visual_qa={"status": visual.get("status"), "independent_status": visual.get("independent_status", ""), "evaluator_id": visual.get("evaluator_id", ""),
-                          "worker_id": visual.get("worker_id", ""), "evidence_ref": visual.get("evidence_ref", "")}),
+                          "worker_id": visual.get("worker_id", ""), "candidate_sha256": visual.get("candidate_sha256", ""), "stage_artifact_sha256": visual_selection_hash, "evidence_ref": visual.get("evidence_ref", "")}),
         _stage("video", f"{artifact_prefix}/video-{index + 1:02d}/video.mp4", str(video.get("sha256", "")).lower(),
                input_artifact_sha256=visual_selection_hash, duration_seconds=video.get("duration_seconds"),
                publication="PRIVATE_ONLY", unique_track_hashes=track_hashes,
