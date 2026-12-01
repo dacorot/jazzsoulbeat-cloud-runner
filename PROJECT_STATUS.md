@@ -96,6 +96,9 @@
 - El puente conserva el bundle exacto de evaluación musical como evidencia
   metadata-only `actions://.../audio-evaluation.json`; ya no depende de un
   campo top-level opcional que el contrato de Agent Evals no exige.
+- El builder P0 valida ahora, antes de crear la carpeta de salida o ejecutar
+  FFmpeg, que cada recibo visual corresponde exactamente a las escenas y el
+  efecto seleccionados para ese video.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

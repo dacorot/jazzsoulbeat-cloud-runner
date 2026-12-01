@@ -27,3 +27,5 @@ def test_longform_builder_loops_visual_inputs_only():
     assert "urgent milestone audio capacity is not demonstrated" in text
     assert "GITHUB_RUN_ID" in text
     assert "cloud GITHUB_RUN_ID is required for production" in text
+    assert "validate_visual_selection" in text
+    assert "visual-evaluation-dir" in text

@@ -180,7 +180,8 @@ jobs:
           python scripts/build_two_videos.py \
             --continuity-manifest-dir "$CONTINUITY_MANIFEST_DIR" \
             --pillar-evidence-dir music-production/evidence/urgent-private-2/current \
-            --continuity-evaluation "$CONTINUITY_EVALUATION"
+            --continuity-evaluation "$CONTINUITY_EVALUATION" \
+            --visual-evaluation-dir "$VISUAL_EVALUATION_DIR"
 
       - name: Assemble hash-bound three-stage creation receipts
         working-directory: controller

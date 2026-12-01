@@ -111,6 +111,26 @@ def has_separate_rights_evidence(row: dict) -> bool:
     return False
 
 
+def visual_selection_hash(scenes: list[Path], effect: Path) -> str:
+    payload = {
+        "scenes": [str(scene.relative_to(AGENT)) for scene in scenes],
+        "effect": str(effect.relative_to(AGENT)),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def validate_visual_selection(evaluation_dir: Path, selections: list[tuple[list[Path], Path]]) -> None:
+    for index, (scenes, effect) in enumerate(selections, start=1):
+        path = Path(evaluation_dir) / f"video-{index:02d}.json"
+        try:
+            evidence = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"blocked: visual evaluation unreadable for video {index}:{type(exc).__name__}")
+        expected = visual_selection_hash(scenes, effect)
+        if evidence.get("candidate_sha256") != expected:
+            raise SystemExit(f"blocked: visual evaluation hash does not match selected scene/effect for video {index}")
+
+
 def render(index: int, tracks: list[dict], scenes: list[Path], effect: Path,
            continuity_manifest: Path) -> dict:
     manifest = json.loads(Path(continuity_manifest).read_text(encoding="utf-8"))
@@ -172,7 +192,7 @@ def render(index: int, tracks: list[dict], scenes: list[Path], effect: Path,
 
 
 def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
-         continuity_evaluation: Path) -> None:
+         continuity_evaluation: Path, visual_evaluation_dir: Path) -> None:
     if not RUN_ID:
         raise SystemExit("blocked: cloud GITHUB_RUN_ID is required for production")
     pillar_evidence = validate_bundle(pillar_evidence_dir)
@@ -233,6 +253,7 @@ def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
         raise RuntimeError("cross_video_track_repetition")
     scenes_first = SCENES[:milestone["minimum_scenes_per_video"]]
     scenes_second = SCENES[milestone["minimum_scenes_per_video"]:required_scene_count]
+    validate_visual_selection(visual_evaluation_dir, [(scenes_first, EFFECTS[0]), (scenes_second, EFFECTS[1])])
     if OUT.exists() and any(OUT.iterdir()):
         raise SystemExit("blocked: render output already exists; overwrite is forbidden")
     OUT.mkdir(parents=True, exist_ok=False)
@@ -302,5 +323,6 @@ if __name__ == "__main__":
     parser.add_argument("--continuity-manifest-dir", type=Path, required=True)
     parser.add_argument("--pillar-evidence-dir", type=Path, required=True)
     parser.add_argument("--continuity-evaluation", type=Path, required=True)
+    parser.add_argument("--visual-evaluation-dir", type=Path, required=True)
     args = parser.parse_args()
-    main(args.continuity_manifest_dir, args.pillar_evidence_dir, args.continuity_evaluation)
+    main(args.continuity_manifest_dir, args.pillar_evidence_dir, args.continuity_evaluation, args.visual_evaluation_dir)
