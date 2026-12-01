@@ -101,6 +101,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
     visual_qa = visual.get("visual_qa", {})
     if visual_qa.get("status") != visual_contract.get("qa_status"):
         failures.append("image_effects_qa_not_pass")
+    if visual_qa.get("independent_status") != visual_contract.get("independent_evaluation_status"):
+        failures.append("image_effects_independent_evaluation_not_pass")
     evaluator_id = str(visual_qa.get("evaluator_id", "")).strip()
     worker_id = str(visual_qa.get("worker_id", "")).strip()
     if visual_contract.get("qa_evaluator_required") and not evaluator_id:

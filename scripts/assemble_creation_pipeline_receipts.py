@@ -24,14 +24,14 @@ def _stage(name: str, artifact_ref: str, artifact_sha256: str, **fields) -> dict
     return stage
 
 
-def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, artifact_prefix: str) -> dict:
+def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, artifact_prefix: str, visual_evidence: dict | None = None) -> dict:
     video = delivery.get("videos", [])[index]
     track_hashes = video.get("track_hashes", [])
     music_selection_hash = _sha_payload({"track_hashes": track_hashes})
     visual_selection_hash = _sha_payload({"scenes": video.get("scenes", []), "effect": video.get("effect", "")})
     quality = delivery.get("music_quality", {})
     rights = delivery.get("music_rights", {})
-    visual = delivery.get("visual_qa_evidence", {})
+    visual = visual_evidence if visual_evidence is not None else delivery.get("visual_qa_evidence", {})
     music_pass = evaluation.get("status") == "PASS" and quality.get("decision") == "APPROVED_IMPROVED" and rights.get("status") == "VERIFIED"
     visual_pass = delivery.get("scene_effects_validated") is True and visual.get("status") == "PASS"
     stages = [
@@ -43,7 +43,7 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
                input_artifact_sha256=music_selection_hash, camera=visual.get("camera", ""),
                effect_profile=visual.get("effect_profile", video.get("effect", "")),
                base_image_sha256=visual.get("base_image_sha256", ""), effect_sha256=visual.get("effect_sha256", ""),
-               visual_qa={"status": visual.get("status"), "evaluator_id": visual.get("evaluator_id", ""),
+               visual_qa={"status": visual.get("status"), "independent_status": visual.get("independent_status", ""), "evaluator_id": visual.get("evaluator_id", ""),
                           "worker_id": visual.get("worker_id", ""), "evidence_ref": visual.get("evidence_ref", "")}),
         _stage("video", f"{artifact_prefix}/video-{index + 1:02d}/video.mp4", str(video.get("sha256", "")).lower(),
                input_artifact_sha256=visual_selection_hash, duration_seconds=video.get("duration_seconds"),
@@ -73,6 +73,7 @@ def main() -> int:
     parser.add_argument("--delivery-manifest", type=Path, required=True)
     parser.add_argument("--continuity-evaluation", type=Path, required=True)
     parser.add_argument("--pillar-evidence", type=Path, required=True)
+    parser.add_argument("--visual-evaluation-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--artifact-prefix", required=True)
     args = parser.parse_args()
@@ -93,7 +94,9 @@ def main() -> int:
     results = []
     for index in range(len(delivery.get("videos", []))):
         path = args.output_dir / f"video-{index + 1:02d}.json"
-        receipt = build_receipt(delivery, evaluation, pillars, index, args.artifact_prefix)
+        visual_path = args.visual_evaluation_dir / f"video-{index + 1:02d}.json"
+        visual = json.loads(visual_path.read_text(encoding="utf-8")) if visual_path.is_file() else {}
+        receipt = build_receipt(delivery, evaluation, pillars, index, args.artifact_prefix, visual)
         path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         results.append({"path": str(path), "pipeline_id": receipt["pipeline_id"]})
     print(json.dumps({"status": "RECEIPTS_ASSEMBLED", "receipts": results}, ensure_ascii=False, indent=2))

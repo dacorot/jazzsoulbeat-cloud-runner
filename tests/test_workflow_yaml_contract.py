@@ -38,6 +38,8 @@ class WorkflowYamlContractTests(unittest.TestCase):
         self.assertIn("scripts/assemble_creation_pipeline_receipts.py", text)
         self.assertIn("scripts/creation_pipeline_gate.py", text)
         self.assertIn("scripts/record_creation_gate_feedback.py", text)
+        self.assertIn("Validate independent visual and effect evaluations", text)
+        self.assertLess(text.index("Validate independent visual and effect evaluations"), text.index("Render two private candidates with disjoint audio"))
         self.assertIn("Preserve three-stage gate evidence", text)
         self.assertIn("actions/upload-artifact@v4", text)
 

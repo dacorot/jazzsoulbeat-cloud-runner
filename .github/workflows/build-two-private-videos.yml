@@ -20,6 +20,11 @@ on:
         required: true
         default: music-production/evaluations/continuity-parameter-evaluation.json
         type: string
+      visual_evaluation_dir:
+        description: Cloud workspace directory containing independently evaluated video-01.json and video-02.json effect receipts
+        required: true
+        default: music-production/evaluations/visual-effects
+        type: string
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}/controller
       CONTINUITY_MANIFEST_DIR: ${{ inputs.continuity_manifest_dir }}
       CONTINUITY_EVALUATION: ${{ inputs.continuity_evaluation }}
+      VISUAL_EVALUATION_DIR: ${{ inputs.visual_evaluation_dir }}
       AGENT_REF: ${{ inputs.agent_ref }}
       DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
       PRIVATE_DRIVE_ROOT_ID: ${{ secrets.PRIVATE_DRIVE_ROOT_ID }}
@@ -103,7 +109,17 @@ jobs:
           test -f "$CONTINUITY_EVALUATION"
           test -f "$CONTINUITY_MANIFEST_DIR/video-01.json"
           test -f "$CONTINUITY_MANIFEST_DIR/video-02.json"
+          test -f "$VISUAL_EVALUATION_DIR/video-01.json"
+          test -f "$VISUAL_EVALUATION_DIR/video-02.json"
           echo "P0 prerequisites exist; the Python gates will validate their contents and hashes."
+
+      - name: Validate independent visual and effect evaluations
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          for visual_receipt in "$VISUAL_EVALUATION_DIR"/video-01.json "$VISUAL_EVALUATION_DIR"/video-02.json; do
+            python scripts/independent_visual_eval_gate.py --bundle "$visual_receipt"
+          done
 
       - name: Enforce ledger eligibility invariants
         working-directory: controller
@@ -166,6 +182,7 @@ jobs:
           python scripts/assemble_creation_pipeline_receipts.py \
             --delivery-manifest "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json" \
             --continuity-evaluation "$CONTINUITY_EVALUATION" \
+            --visual-evaluation-dir "$VISUAL_EVALUATION_DIR" \
             --pillar-evidence music-production/evidence/urgent-private-2/current \
             --output-dir "music-production/evidence/urgent-private-2/creation-pipeline" \
             --artifact-prefix "actions://${GITHUB_RUN_ID}"

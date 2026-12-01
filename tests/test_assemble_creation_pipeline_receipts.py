@@ -12,7 +12,7 @@ def _delivery():
         "music_rights": {"status": "VERIFIED", "evidence_ref": "gs://private/rights.json"},
         "release_evidence_ref": "gs://private/release.json",
         "videos": [{"sha256": "3" * 64, "duration_seconds": 7200, "track_hashes": ["6" * 64], "scenes": ["scene-1"], "effect": "rain"}],
-        "visual_qa_evidence": {"status": "PASS", "camera": "locked", "effect_profile": "rain", "base_image_sha256": "4" * 64, "effect_sha256": "5" * 64, "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "evidence_ref": "gs://private/visual.json"},
+        "visual_qa_evidence": {"status": "PASS", "independent_status": "PASS", "camera": "locked", "effect_profile": "rain", "base_image_sha256": "4" * 64, "effect_sha256": "5" * 64, "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "evidence_ref": "gs://private/visual.json"},
     }
 
 
@@ -47,7 +47,7 @@ def test_cli_boundary_requires_exactly_two_video_records(tmp_path):
         import sys
         old = sys.argv
         try:
-            sys.argv = ["assemble", "--delivery-manifest", str(path), "--continuity-evaluation", str(path), "--pillar-evidence", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--artifact-prefix", "actions://run"]
+            sys.argv = ["assemble", "--delivery-manifest", str(path), "--continuity-evaluation", str(path), "--pillar-evidence", str(tmp_path), "--visual-evaluation-dir", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--artifact-prefix", "actions://run"]
             main()
         finally:
             sys.argv = old
