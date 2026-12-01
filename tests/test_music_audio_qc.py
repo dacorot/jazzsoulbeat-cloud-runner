@@ -34,6 +34,7 @@ class TechnicalAudioQATests(unittest.TestCase):
             "genre": "jazz",
             "genre_signature": "extended harmony, comping, melodic improvisation",
             "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
+            "agent_audio_evaluation_required": True,
         }
         self.save()
 
@@ -70,6 +71,12 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.report["genre_signature"] = "   "
         self.save()
         with self.assertRaisesRegex(qc.AudioQualityError, "genre signature"):
+            qc.verify_audio(self.record)
+
+    def test_missing_audio_capable_evaluation_requirement_blocks(self):
+        self.report.pop("agent_audio_evaluation_required")
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "audio-capable agent"):
             qc.verify_audio(self.record)
 
     def test_corrupted_file_checksum_blocks(self):
