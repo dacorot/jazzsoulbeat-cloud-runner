@@ -25,6 +25,14 @@
   `e89d9e8`, `b387cf6`.
 - No se procesaron medios localmente, no se ejecutaron renders ni subidas, y no
   se declara ningún video entregado.
+- Bloqueo visual cloud observado en Issue #97: run `46602629942` dejó 0/8
+  imágenes por HTTP 403 de verificación de facturación Cloudflare; el guardrail
+  de no gasto actuó correctamente. El productor aún devuelve éxito técnico al
+  capturar todos los errores, por lo que debe salir `BLOCKED`/no-cero cuando
+  haya 0 generadas o una tanda parcial.
+- El watchdog `46643596160` exige 48 escenas globales, mientras el hito P0 solo
+  necesita 8 escenas independientes por video. Ambos mínimos deben conservarse
+  como contratos distintos: biblioteca por categoría versus readiness de video.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
