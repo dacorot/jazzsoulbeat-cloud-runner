@@ -50,7 +50,7 @@
   separadas dentro de Agent Evals; el bundle actual devuelve `BLOCKED` por
   defectos sin corrección/regresión y falta de evaluación cloud PASS.
 - Issue #97 es el registro central de coordinación. Commits locales recientes
-  no publicados: `891edaa`, `3e040f0`, `6e1ef2a`, `a7e251a`, `0556fad`, `f9cc5ad`, `cf53ea2`, `2b70c1a`, `d5abed8`, `a71d700`, `0a12646`, `b61007d`, `b72b8b9`, `ef13012`, `e1d1ed5`, `a8544ee`,
+  no publicados: `fae2fd1`, `458aa14`, `4b20b33`, `87d2028`, `33320ea`, `a2712d7`, `b9f7bd3`, `891edaa`, `3e040f0`, `6e1ef2a`, `a7e251a`, `0556fad`, `f9cc5ad`, `cf53ea2`, `2b70c1a`, `d5abed8`, `a71d700`, `0a12646`, `b61007d`, `b72b8b9`, `ef13012`, `e1d1ed5`, `a8544ee`,
   `992c063`, `3298769`, `be0cd0c`, `828586b`, `800dc20`, `6e25800`,
   `b52b9c3`, `844db4f`, `4849d89`.
 - No se procesaron medios localmente, no se ejecutaron renders ni subidas, y no
