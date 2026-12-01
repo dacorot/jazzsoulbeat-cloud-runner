@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TELEGRAM_CONFIGURED: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID != '' }}
     steps:
       - name: Checkout cloud controller
         uses: actions/checkout@v4
@@ -55,7 +54,7 @@ jobs:
         if: ${{ steps.generate.outcome == 'success' }}
         run: python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
 
-      - name: Create hash-bound human review request
+      - name: Create hash-bound automatic quality-evaluation request
         id: create_request
         if: ${{ steps.generate.outcome == 'success' }}
         run: |
@@ -69,16 +68,17 @@ jobs:
           print("request_id=" + json.loads(Path("music-production/review_request.json").read_text())["request_id"])
           PY
 
-      - name: Notify authorized reviewer in Telegram
-        if: ${{ steps.generate.outcome == 'success' && env.TELEGRAM_CONFIGURED == 'true' }}
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID }}
-          JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID }}
+      - name: Assert automatic music-quality state
+        if: ${{ steps.generate.outcome == 'success' }}
         run: |
-          python scripts/telegram_approval.py notify \
-            --ledger music-production/approval_ledger.json \
-            --request-id "${{ steps.create_request.outputs.request_id }}"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          request = json.loads(Path("music-production/review_request.json").read_text())
+          assert request["status"] == "PENDING_AUTOMATIC_QUALITY_EVALUATION", request
+          assert request["human_approval"] is False
+          print("PASS: audio request is automatic-only and not human-routed")
+          PY
 
       - name: Confirm pending candidate cannot enter video assembly
         if: ${{ steps.generate.outcome == 'success' }}
@@ -132,7 +132,7 @@ jobs:
           python main.py drive-push-original-music
           python main.py drive-status
 
-      - name: Confirm human gate
+      - name: Confirm autonomous approval boundary
         if: always()
         run: |
-          echo "No automatic creative approval, rights approval, video assembly or YouTube upload occurred."
+          echo "Candidate persisted only; automatic evaluator and separate rights gate must emit evidence before assembly. No human listening gate, YouTube upload or public publication occurred."
