@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `221 passed, 89 subtests passed`.
+  `222 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -90,6 +90,9 @@
   `jsb.private-persistence`; run `46568370096` falla por
   `test_pinned_persistence_skill_allows_only_new_private_artifact_action`.
   No se repitieron los runs y el Runner mantiene el cierre fail-closed.
+- La suite de workflows cubre ahora todas las rutas de video conocidas:
+  P0 debe ejecutar el gate antes de persistir y las rutas legacy del Agent y
+  del review builder deben bloquearse antes del render.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

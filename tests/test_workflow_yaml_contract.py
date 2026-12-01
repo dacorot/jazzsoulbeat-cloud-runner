@@ -52,6 +52,14 @@ class WorkflowYamlContractTests(unittest.TestCase):
         self.assertIn("Block legacy builder outside the canonical creation pipeline", text)
         self.assertLess(text.index("Block legacy builder outside the canonical creation pipeline"), text.index("Generate 2–3 hour review video from approved real tracks"))
 
+    def test_every_video_production_route_is_gated_or_explicitly_blocked(self):
+        root = Path(__file__).resolve().parents[1] / ".github/workflows"
+        private_agent = (root / "private-cloud-agent.yml").read_text(encoding="utf-8")
+        self.assertIn("Block legacy single-video production path", private_agent)
+        self.assertLess(private_agent.index("Block legacy single-video production path"), private_agent.index("Build an evergreen or seasonal video (never uploads)"))
+        p0 = (root / "build-two-private-videos.yml").read_text(encoding="utf-8")
+        self.assertLess(p0.index("Enforce music to image-effects to private-video chain"), p0.index("Persist video 01 as one private immutable artifact"))
+
 
 if __name__ == "__main__":
     unittest.main()
