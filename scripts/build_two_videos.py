@@ -19,10 +19,12 @@ try:
     from scripts.audio_mix import build_crossfaded_audio
     from scripts.pillar_governance import validate_bundle
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # Direct CLI execution from the repository root.
     from audio_mix import build_crossfaded_audio
     from pillar_governance import validate_bundle
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 def _agent_root() -> Path:
     candidates = []
@@ -88,7 +90,7 @@ def choose(rows: list[dict], start: int) -> tuple[list[dict], int]:
         if cursor >= len(rows):
             raise RuntimeError("not_enough_non_repeating_approved_audio")
         row = rows[cursor]
-        path = Path(row["artifact"])
+        path = resolve_repo_ref(row["artifact"])
         if not path.is_file():
             cursor += 1
             continue
@@ -117,7 +119,7 @@ def render(index: int, tracks: list[dict], scenes: list[Path], effect: Path,
     if len(manifest.get("tracks", [])) != len(tracks):
         raise RuntimeError("continuity_manifest_track_count_mismatch")
     for selected, declared in zip(tracks, manifest["tracks"]):
-        if (Path(str(selected["artifact"])).resolve() != Path(declared["file"]).resolve()
+        if (resolve_repo_ref(selected["artifact"]).resolve() != resolve_repo_ref(declared["file"]).resolve()
                 or selected.get("artifact_sha256") != declared.get("sha256")):
             raise RuntimeError("continuity_manifest_track_hash_or_order_mismatch")
     plans = [item["plan"] for item in manifest["transitions"]]
@@ -196,7 +198,7 @@ def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
                 and row.get("eligible_for_video_assembly") is True
                 and has_separate_rights_evidence(row)
                 and not _quality_gate(row)
-                and Path(str(row.get("artifact", ""))).suffix.lower() == ".mp3"):
+                and resolve_repo_ref(row.get("artifact", "")).suffix.lower() == ".mp3"):
             continue
         digest = str(row.get("artifact_sha256") or "")
         if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):

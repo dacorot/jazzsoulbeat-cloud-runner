@@ -5,6 +5,11 @@ import json
 import hashlib
 from pathlib import Path
 
+try:
+    from scripts.path_refs import resolve_repo_ref
+except ModuleNotFoundError:  # direct execution
+    from path_refs import resolve_repo_ref
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "config/music_quality_baseline.json"
 
@@ -24,8 +29,8 @@ def _quality_gate(candidate: dict) -> list[str]:
     except (OSError, ValueError):
         return ["music_quality_baseline_unavailable"]
     receipt_path = candidate.get("quality_evaluation_receipt")
-    if receipt_path and not Path(str(receipt_path)).is_absolute():
-        receipt_path = ROOT / str(receipt_path)
+    if receipt_path:
+        receipt_path = resolve_repo_ref(receipt_path)
     receipt = None
     if not receipt_path or not Path(str(receipt_path)).is_file():
         return ["independent_quality_evaluation_receipt_required"]

@@ -8,8 +8,10 @@ from pathlib import Path
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # direct execution
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 
 def audit(root: Path) -> dict:
@@ -28,7 +30,7 @@ def audit(root: Path) -> dict:
         if _quality_gate(request):
             continue
         digest = request.get("artifact_sha256")
-        artifact = Path(str(request.get("artifact", "")))
+        artifact = resolve_repo_ref(request.get("artifact", ""))
         if (not re.fullmatch(r"[0-9a-f]{64}", str(digest or ""))
                 or digest in hashes or not artifact.is_file()):
             continue

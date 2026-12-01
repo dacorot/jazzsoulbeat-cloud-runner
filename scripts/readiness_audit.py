@@ -12,8 +12,10 @@ from pathlib import Path
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # direct execution: python scripts/readiness_audit.py
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,12 +56,12 @@ def audit(root: Path) -> dict:
     if index_path.is_file():
         index = json.loads(index_path.read_text(encoding="utf-8"))
         for item in index.get("candidates", []):
-            path = root / item["file"]
+            path = resolve_repo_ref(item["file"])
             intact = path.is_file() and sha256(path) == item.get("sha256")
             request = ledger_requests.get(item.get("approval_request_id"), {})
             request_matches = (
                 request.get("status") != "SUPERSEDED"
-                and Path(request.get("artifact", "")).resolve() == path.resolve()
+                and resolve_repo_ref(request.get("artifact", "")).resolve() == path.resolve()
                 and request.get("artifact_sha256") == item.get("sha256")
                 and request.get("artifact_sha256") == (sha256(path) if intact else None)
             )

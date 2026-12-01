@@ -9,8 +9,10 @@ from pathlib import Path
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # direct execution
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 
 TARGET_SECONDS = 7200.0
@@ -26,7 +28,7 @@ def _select(rows: list[dict], start: int) -> tuple[list[dict], int]:
         if cursor >= len(rows):
             raise ValueError("approved_audio_capacity_insufficient")
         row = rows[cursor]
-        path = Path(str(row.get("artifact", "")))
+        path = resolve_repo_ref(row.get("artifact", ""))
         if not path.is_file():
             cursor += 1
             continue
@@ -53,7 +55,7 @@ def prepare(ledger_path: Path, output: Path) -> dict:
             continue
         if _quality_gate(row):
             continue
-        artifact = Path(str(row.get("artifact", "")))
+        artifact = resolve_repo_ref(row.get("artifact", ""))
         digest = row.get("artifact_sha256")
         if artifact.is_file() and digest and _hash(artifact) == digest:
             rows.append({"request_id": request_id, **row})

@@ -23,20 +23,11 @@ from urllib.parse import urlparse
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import portable_repo_ref, resolve_repo_ref
 except ModuleNotFoundError:  # Direct CLI execution from the scripts directory.
     from library_promotion_agent import _quality_gate
+    from path_refs import portable_repo_ref, resolve_repo_ref
 
-
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-
-
-def _portable_receipt_ref(path: Path) -> str:
-    """Store repo-relative evidence refs when the artifact is in the repo."""
-    resolved = path.resolve()
-    try:
-        return resolved.relative_to(REPOSITORY_ROOT).as_posix()
-    except ValueError:
-        return str(resolved)
 
 try:
     import fcntl
@@ -106,7 +97,7 @@ def create(args: argparse.Namespace) -> int:
         ledger["requests"][request_id] = {
             "request_id": request_id,
             "created_at_utc": utc_now(),
-            "artifact": str(artifact),
+            "artifact": portable_repo_ref(artifact),
             "artifact_sha256": artifact_hash,
             "artifact_kind": args.kind,
             "status": "PENDING_AUTOMATIC_QUALITY_EVALUATION" if args.kind == "audio" else "PENDING_HUMAN_REVIEW",
@@ -136,7 +127,7 @@ def record_decision(ledger: dict, request_id: str, artifact_path: Path,
         return False, "request_already_decided", {}
     if request.get("artifact_kind") == "audio":
         return False, "routine_audio_human_approval_disabled_use_quality_evaluator", {}
-    artifact = Path(request["artifact"])
+    artifact = resolve_repo_ref(request["artifact"])
     if artifact_path.resolve() != artifact.resolve():
         return False, "artifact_path_mismatch", {}
     if not artifact.is_file():
@@ -169,7 +160,7 @@ def record_quality_decision(ledger: dict, request_id: str,
         return False, "automatic_music_quality_requires_audio", {}
     if request.get("status") != "PENDING_AUTOMATIC_QUALITY_EVALUATION":
         return False, "request_already_decided", {}
-    artifact = Path(request.get("artifact", ""))
+    artifact = resolve_repo_ref(request.get("artifact", ""))
     if not artifact.is_file():
         return False, "artifact_missing", {}
     if sha256(artifact) != request.get("artifact_sha256"):
@@ -198,7 +189,7 @@ def record_quality_decision(ledger: dict, request_id: str,
                     "creative_approval": True,
                     "baseline_sha256": quality["baseline_sha256"],
                     "improvement_evidence": quality["improvement_evidence"],
-                    "quality_evaluation_receipt": _portable_receipt_ref(quality_evidence_path),
+                    "quality_evaluation_receipt": portable_repo_ref(quality_evidence_path),
                     "status": "CREATIVE_APPROVED_PENDING_RIGHTS"})
     request["events"].append({"type": "automatic_quality_decision",
                                "decision": "approve_improved",

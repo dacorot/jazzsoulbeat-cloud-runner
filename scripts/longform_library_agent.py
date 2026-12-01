@@ -10,8 +10,10 @@ from pathlib import Path
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # direct execution
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +57,7 @@ def plan(ledger: dict, target_seconds: int = TARGET_SECONDS) -> dict:
             continue
         if _quality_gate(request):
             continue
-        artifact = str(request.get("artifact", ""))
+        artifact = str(resolve_repo_ref(request.get("artifact", "")))
         digest = str(request.get("artifact_sha256") or "")
         if not re.fullmatch(r"[0-9a-f]{64}", digest):
             continue
@@ -65,7 +67,7 @@ def plan(ledger: dict, target_seconds: int = TARGET_SECONDS) -> dict:
         duration = request.get("duration_seconds")
         if duration is None:
             duration = request.get("technical_duration_seconds", 0)
-        if not duration and Path(artifact).is_file():
+        if not duration and resolve_repo_ref(artifact).is_file():
             duration = media_duration(artifact)
         approved.append({"request_id": request_id, "artifact": artifact,
                          "artifact_sha256": digest, "duration_seconds": float(duration or 0)})
