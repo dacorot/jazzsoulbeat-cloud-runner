@@ -34,6 +34,24 @@ class TechnicalAudioQATests(unittest.TestCase):
             "genre": "jazz",
             "genre_signature": "extended harmony, comping, melodic improvisation",
             "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
+            "agent_audio_evaluation_required": True,
+            "exact_id": "ace-step:run-123:soft-jazz",
+            "object_id": "repo:ace-step:soft-jazz",
+            "object_version": "commit-123",
+            "origin": "owner_authorized_ai_generated",
+            "provider": "ACE-Step",
+            "owner_authorization_ref": "owner-ace-step-free-route-20261130",
+            "source_run_id": "run-123",
+            "feedback_loop_status": "REQUIRED_BEFORE_ADMISSION",
+            "feedback_ledger_required": True,
+            "max_feedback_retries": 2,
+            "rights": {
+                "ownership_verified": False,
+                "contributors_verified": False,
+                "samples_declared": False,
+                "source_session_verified": False,
+                "human_approval": False,
+            },
         }
         self.save()
 
@@ -65,11 +83,27 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["eligible_for_video_assembly"])
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
+        self.assertFalse(report["rights"]["ownership_verified"])
+        self.assertEqual(report["feedback_loop_status"], "REQUIRED_BEFORE_ADMISSION")
+        self.assertTrue(report["feedback_ledger_required"])
+        self.assertEqual(report["max_feedback_retries"], 2)
 
     def test_blank_genre_signature_blocks(self):
         self.report["genre_signature"] = "   "
         self.save()
         with self.assertRaisesRegex(qc.AudioQualityError, "genre signature"):
+            qc.verify_audio(self.record)
+
+    def test_missing_audio_capable_evaluation_requirement_blocks(self):
+        self.report.pop("agent_audio_evaluation_required")
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "audio-capable agent"):
+            qc.verify_audio(self.record)
+
+    def test_missing_provenance_blocks_technical_qc(self):
+        self.report.pop("source_run_id")
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "Producer provenance missing"):
             qc.verify_audio(self.record)
 
     def test_corrupted_file_checksum_blocks(self):

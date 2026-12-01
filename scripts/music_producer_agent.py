@@ -30,6 +30,24 @@ def fail(status, message, details=None):
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
+def build_provenance(brief_slug: str, audio_sha256: str) -> dict:
+    """Bind a generated candidate to the exact cloud run and source revision."""
+    run_id = os.getenv("GITHUB_RUN_ID", "")
+    repository = os.getenv("GITHUB_REPOSITORY", "")
+    revision = os.getenv("GITHUB_SHA", "")
+    return {
+        "exact_id": f"ace-step:{run_id or 'unbound'}:{brief_slug}",
+        "object_id": f"{repository or 'unbound'}:ace-step:{brief_slug}",
+        "object_version": revision or "unbound",
+        "origin": "owner_authorized_ai_generated",
+        "provider": "ACE-Step",
+        "owner_authorization_ref": "owner-ace-step-free-route-20261130",
+        "source_run_id": run_id,
+        "free_only": True,
+        "file_sha256": audio_sha256,
+    }
+
+
 def predict_with_free_capacity_retry(client, values, sleep=time.sleep):
     """Retry only transient no-GPU responses; never retry quotas or rate limits."""
     last_failure = ""
@@ -233,6 +251,7 @@ def main():
             {"error": str(exc)[:800]},
         )
 
+    generated_at = datetime.now(timezone.utc).isoformat()
     report = {
         "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
@@ -245,6 +264,18 @@ def main():
         "sha256": audio_sha256,
         "duration_actual_seconds": round(actual_duration, 3),
         "duration_requested_seconds": duration,
+        "duration_seconds": round(actual_duration, 3),
+        "creator": "ACE-Step under owner-authorized free route",
+        "contributors": [],
+        "source_session": os.getenv("GITHUB_RUN_ID", ""),
+        "created_at": generated_at,
+        "rights": {
+            "ownership_verified": False,
+            "contributors_verified": False,
+            "samples_declared": False,
+            "source_session_verified": False,
+            "human_approval": False,
+        },
         "prompt": prompt,
         "negative_prompt": NEGATIVE,
         "engine": SPACE,
@@ -254,14 +285,18 @@ def main():
         "eligible_for_video_assembly": False,
         "endpoint": "/generation_wrapper",
         "parameters": mapped,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": generated_at,
         "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Step/Ace-Step1.5 model weights are MIT. The official model card permits commercial use of generated music; distribution-specific terms and originality are not guaranteed and require separate provenance/legal review. Musical approval requires independent audio-capable agents consuming the exact immutable audio.",
         "model_card_url": "https://huggingface.co/ACE-Step/Ace-Step1.5",
         "code_license_url": "https://github.com/ace-step/ACE-Step/blob/main/LICENSE",
         "commercial_use_statement": "explicitly_allowed_by_model_card",
         "streaming_distribution_status": "not_explicitly_addressed",
+        **build_provenance(brief.slug, audio_sha256),
         "rights_verified": False,
         "agent_audio_evaluation_required": True,
+        "feedback_loop_status": "REQUIRED_BEFORE_ADMISSION",
+        "feedback_ledger_required": True,
+        "max_feedback_retries": 2,
         "publication_status": "NOT_PUBLISHED",
         "quality_gate": "MUST_IMPROVE_APPROVED_BASELINE",
         "baseline_reference": "Moonlit Coffeehouse / run 45646476397"

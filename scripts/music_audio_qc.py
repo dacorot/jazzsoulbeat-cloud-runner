@@ -17,6 +17,10 @@ from pathlib import Path
 
 MIN_SONG_DURATION = 175.0
 MAX_SONG_DURATION = 370.0
+PROVENANCE_FIELDS = (
+    "exact_id", "object_id", "object_version", "origin",
+    "provider", "owner_authorization_ref", "source_run_id",
+)
 
 class AudioQualityError(ValueError):
     pass
@@ -51,6 +55,14 @@ def verify_audio(report_path: Path) -> dict:
         raise AudioQualityError("Report is missing the explicit genre signature used for human comparison.")
     if report.get("genre_authenticity_status") != "PENDING_AGENT_MUSICAL_EVALUATION":
         raise AudioQualityError("Genre authenticity must remain pending independent agent musical evaluation.")
+    if report.get("agent_audio_evaluation_required") is not True:
+        raise AudioQualityError("Technical QC requires an independent audio-capable agent evaluation.")
+    missing_provenance = [field for field in PROVENANCE_FIELDS
+                          if not str(report.get(field, "")).strip()]
+    if missing_provenance:
+        raise AudioQualityError(
+            "Producer provenance missing: " + ",".join(missing_provenance)
+        )
 
     # Input JSON is not trusted; ensure the audio is under the project staging directory.
     path = Path(report.get("file", ""))
@@ -127,6 +139,11 @@ def verify_audio(report_path: Path) -> dict:
         "rights_verified": False,
         "eligible_for_video_assembly": False,
         "youtube_upload": "NOT_ATTEMPTED",
+        "provenance": {field: report[field] for field in PROVENANCE_FIELDS},
+        "rights": report.get("rights", {}),
+        "feedback_loop_status": report.get("feedback_loop_status"),
+        "feedback_ledger_required": report.get("feedback_ledger_required"),
+        "max_feedback_retries": report.get("max_feedback_retries"),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
     }
 
