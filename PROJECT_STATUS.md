@@ -68,6 +68,9 @@
   del render y los usa como fuente de `image_effects`.
 - El gate visual exige también una referencia `gs://`, `s3://` o `actions://`
   para su recibo; un PASS sin ubicación auditable queda bloqueado.
+- El Feedback Loop asigna ahora un plan de corrección determinista por defecto
+  (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
+  que una ejecución posterior pruebe la corrección y la no-regresión.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
