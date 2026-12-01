@@ -102,6 +102,10 @@
 - El P0 tiene ahora un preflight único metadata-only que reporta en JSON los
   faltantes de Agent cloud validation, audio/visual evals y manifests de
   continuidad antes de cualquier render.
+- Ejecución local del preflight con el contrato P0 actual: `BLOCKED` por
+  `agent_ref_not_cloud_validated`, bundle de audio ausente, evaluación de
+  continuidad ausente, dos manifests de continuidad ausentes y dos recibos
+  visuales ausentes. Exit code observado: `2`; no se procesaron medios.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.
