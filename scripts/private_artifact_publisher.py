@@ -177,6 +177,9 @@ def main() -> None:
     parser.add_argument("--expected-sha256", required=True,
                         help="Hash recorded by the preflight manifest")
     args = parser.parse_args()
+    receipt = validate_receipt_path(args.receipt)
+    if receipt.exists() or receipt.is_symlink():
+        raise SystemExit("blocked: persistence receipt already exists")
     result = publish(
         args.source,
         args.agent_root,
@@ -186,9 +189,6 @@ def main() -> None:
         os.environ.get("PRIVATE_DRIVE_ROOT_ID", ""),
         args.expected_sha256,
     )
-    receipt = validate_receipt_path(args.receipt)
-    if receipt.exists() or receipt.is_symlink():
-        raise SystemExit("blocked: persistence receipt already exists")
     receipt.parent.mkdir(parents=True, exist_ok=True)
     receipt.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True) + "\n",
                        encoding="utf-8")

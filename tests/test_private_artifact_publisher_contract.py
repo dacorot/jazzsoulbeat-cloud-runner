@@ -66,6 +66,10 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
         self.assertIn("broad Drive permissions", text)
         self.assertIn("private_root_permissions_checked", text)
         self.assertIn("validate_receipt_path", text)
+        self.assertLess(text.index("receipt = validate_receipt_path(args.receipt)"),
+                        text.index("result = publish("))
+        self.assertLess(text.index("persistence receipt already exists"),
+                        text.index("result = publish("))
         self.assertIn("expected_sha256", text)
         self.assertIn("source artifact does not match manifest digest", text)
 

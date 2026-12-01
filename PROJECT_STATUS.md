@@ -78,6 +78,9 @@
   compara con el MP4 justo antes de copiarlo a la raíz privada.
 - El recibo de persistencia queda restringido al checkout del controller y se
   bloquean symlinks o rutas fuera de esa raíz.
+- El publicador valida la ruta y la inexistencia del recibo antes de iniciar
+  cualquier escritura privada; los fallos de evidencia no pueden dejar una
+  subida parcial.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
