@@ -84,6 +84,12 @@
   correspondiente a otra selección; queda bloqueada por desalineación de SHA.
 - La ruta manual legacy `build-first-review-video.yml` quedó bloqueada antes
   del render para impedir que evite el pipeline canónico de tres etapas.
+- Relectura externa de Issue #97: Agent PR #106 HEAD
+  `8b9ec1ca831243593e2b2257862844da9292db19` sigue sin validación cloud PASS.
+  Run `46568370056` falla por `skill_digest_mismatch` en
+  `jsb.private-persistence`; run `46568370096` falla por
+  `test_pinned_persistence_skill_allows_only_new_private_artifact_action`.
+  No se repitieron los runs y el Runner mantiene el cierre fail-closed.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.
