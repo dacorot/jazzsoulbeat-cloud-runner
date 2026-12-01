@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `181 passed, 88 subtests passed`.
+  `182 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -60,6 +60,8 @@
 - `path_refs.py` bloquea referencias relativas que escapen del repositorio,
   incluyendo escapes mediante symlink resuelto; las rutas absolutas siguen
   requiriendo el contexto externo explícito que ya usaban los contratos.
+- El review builder tiene regresión sintética para impedir renderizar si el
+  audio cambia después de registrar su SHA-256.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.

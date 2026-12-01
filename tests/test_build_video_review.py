@@ -37,6 +37,17 @@ class BuildVideoReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source_audio_automatic_quality_gate_missing"):
                 prepare(ledger, "audio-1", image, root / "review.mp4")
 
+    def test_rejects_replaced_audio_before_render(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger, audio, image = self.make_state(root, approved=True)
+            audio.write_bytes(b"substituted audio")
+            with patch("scripts.build_video_review._quality_gate", return_value=[]), \
+                 patch("scripts.build_video_review.render") as render:
+                with self.assertRaisesRegex(ValueError, "source_audio_hash_changed"):
+                    prepare(ledger, "audio-1", image, root / "review.mp4")
+            render.assert_not_called()
+
     def test_source_contains_portable_artifact_resolution(self):
         source = (Path(__file__).resolve().parents[1] / "scripts/build_video_review.py").read_text(encoding="utf-8")
         assert "resolve_repo_ref(audio_request[\"artifact\"])" in source
