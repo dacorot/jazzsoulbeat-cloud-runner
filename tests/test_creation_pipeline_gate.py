@@ -129,3 +129,15 @@ def test_video_track_identifiers_must_be_sha256(tmp_path):
     result = validate(path, ROOT / "config/creation_pipeline_contract.json")
     assert result["status"] == "BLOCKED"
     assert "video_track_hash_invalid" in result["failures"]
+
+
+def test_visual_evaluation_for_another_selection_is_blocked(tmp_path):
+    data = _manifest()
+    data["stages"][1]["visual_qa"]["candidate_sha256"] = "9" * 64
+    data["stages"][1].pop("receipt_sha256")
+    data["stages"][1]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][1], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "image_effects_candidate_hash_not_bound" in result["failures"]
