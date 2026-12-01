@@ -61,7 +61,7 @@ def verify_private_root(store) -> None:
 
 
 def publish(source: Path, agent_root: Path, run_id: str, artifact_name: str,
-            token_json: str, folder_id: str) -> dict:
+            token_json: str, folder_id: str, expected_sha256: str) -> dict:
     require_cloud()
     source = Path(source)
     if not source.is_file() or source.is_symlink():
@@ -74,6 +74,9 @@ def publish(source: Path, agent_root: Path, run_id: str, artifact_name: str,
         raise SystemExit("blocked: DRIVE_TOKEN_JSON is required")
     if not folder_id.strip():
         raise SystemExit("blocked: PRIVATE_DRIVE_ROOT_ID is required")
+    expected_sha256 = str(expected_sha256 or "").lower()
+    if not SHA256.fullmatch(expected_sha256):
+        raise SystemExit("blocked: expected artifact digest is required")
     controller_root = Path.cwd().resolve()
     generated_root = controller_root / "music-production" / "generated"
     if not source.is_relative_to(generated_root):
@@ -84,6 +87,8 @@ def publish(source: Path, agent_root: Path, run_id: str, artifact_name: str,
     digest = sha256(source)
     if not SHA256.fullmatch(digest):
         raise SystemExit("blocked: source artifact digest unavailable")
+    if digest != expected_sha256:
+        raise SystemExit("blocked: source artifact does not match manifest digest")
     destination = agent_root / "output" / "releases" / run_id / artifact_name
     if destination.exists() or destination.is_symlink():
         raise SystemExit("blocked: private release destination already exists")
@@ -159,6 +164,8 @@ def main() -> None:
     parser.add_argument("--artifact-name", required=True)
     parser.add_argument("--receipt", type=Path, required=True,
                         help="Private local/cloud evidence path; never stdout")
+    parser.add_argument("--expected-sha256", required=True,
+                        help="Hash recorded by the preflight manifest")
     args = parser.parse_args()
     result = publish(
         args.source,
@@ -167,6 +174,7 @@ def main() -> None:
         args.artifact_name,
         os.environ.get("DRIVE_TOKEN_JSON", ""),
         os.environ.get("PRIVATE_DRIVE_ROOT_ID", ""),
+        args.expected_sha256,
     )
     receipt = args.receipt
     if receipt.exists() or receipt.is_symlink():

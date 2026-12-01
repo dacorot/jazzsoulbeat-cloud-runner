@@ -73,6 +73,8 @@
   resolverlo; los enlaces no pueden convertirse en artefactos de release.
 - `path_refs` conserva la identidad de symlinks internos después de validar
   el destino; ledger y ensamblaje los bloquean explícitamente.
+- La persistencia privada exige ahora el SHA-256 esperado del manifest y lo
+  compara con el MP4 justo antes de copiarlo a la raíz privada.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.

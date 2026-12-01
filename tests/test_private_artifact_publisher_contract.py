@@ -65,6 +65,8 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
         self.assertIn("permissions().list", text)
         self.assertIn("broad Drive permissions", text)
         self.assertIn("private_root_permissions_checked", text)
+        self.assertIn("expected_sha256", text)
+        self.assertIn("source artifact does not match manifest digest", text)
 
     def test_workflow_requires_private_destination_and_records_each_upload(self):
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -72,6 +74,7 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
                          "private_artifact_publisher.py", "private-video-01.json",
                          "private-video-02.json", "private_release_preflight.py"):
             self.assertIn(required, text)
+        self.assertEqual(text.count("--expected-sha256"), 2)
 
     def test_private_root_readback_accepts_user_permissions_only(self):
         verify_private_root(_Store([{"type": "user", "role": "owner"}]))
@@ -92,4 +95,4 @@ class PrivateArtifactPublisherContractTests(unittest.TestCase):
             with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "CI": "true"}, clear=True), \
                  patch("pathlib.Path.cwd", return_value=root):
                 with self.assertRaisesRegex(SystemExit, "source artifact must be a regular file"):
-                    publish(link, root / "agent", "run-1", "video.mp4", "token", "folder")
+                    publish(link, root / "agent", "run-1", "video.mp4", "token", "folder", "0" * 64)

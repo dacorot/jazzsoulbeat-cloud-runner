@@ -171,6 +171,7 @@ jobs:
             --source "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/video-01/jazz-soul-beat-01-2h.mp4" \
             --agent-root ../agent \
             --artifact-name "jazz-soul-beat-01-2h.mp4" \
+            --expected-sha256 "$(python -c 'import json; print(json.load(open("music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json"))["videos"][0]["sha256"])')" \
             --receipt music-production/evidence/urgent-private-2/private-persistence/private-video-01.json
 
       - name: Persist video 02 as one private immutable artifact
@@ -181,6 +182,7 @@ jobs:
             --source "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/video-02/jazz-soul-beat-02-2h.mp4" \
             --agent-root ../agent \
             --artifact-name "jazz-soul-beat-02-2h.mp4" \
+            --expected-sha256 "$(python -c 'import json; print(json.load(open("music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json"))["videos"][1]["sha256"])')" \
             --receipt music-production/evidence/urgent-private-2/private-persistence/private-video-02.json
 
       - name: Confirm private-only boundary
