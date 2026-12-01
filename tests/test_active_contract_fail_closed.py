@@ -11,3 +11,4 @@ def test_contract_audits_fail_closed_instead_of_using_historical_defaults():
     assert "DEFAULT_CONTRACT" not in reconcile
     assert 'return 0 if result["overall_status"] == "PASS" else 2' in deep
     assert 'return 0 if result["status"] == "RECONCILED_READY" else 2' in reconcile
+    assert "inconsistent_eligibility_count" in reconcile

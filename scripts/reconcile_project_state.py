@@ -37,6 +37,10 @@ def load_contract(runner_root: Path) -> dict:
 def ledger_summary(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     requests = list(data.get("requests", {}).values())
+    inconsistent_eligibility = [row for row in requests
+                                 if row.get("eligible_for_video_assembly") is True
+                                 and (row.get("quality_approval") is not True
+                                      or row.get("rights_verified") is not True)]
     approved = [row for row in requests if all(row.get(key) is True for key in (
         "quality_approval", "rights_verified", "eligible_for_video_assembly"))
         and not _quality_gate(row)]
@@ -56,6 +60,7 @@ def ledger_summary(path: Path) -> dict:
         "approved_request_count": len(approved),
         "approved_unique_track_count": len(hashes),
         "approved_seconds": round(sum(float(row.get("duration_seconds") or row.get("technical_duration_seconds") or 0) for row in unique_approved), 2),
+        "inconsistent_eligibility_count": len(inconsistent_eligibility),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
 
@@ -141,7 +146,8 @@ def reconcile(runner_root: Path, agent_root: Path) -> dict:
             "The Cloud Runner ledger and local agent stores are separate approval contracts and must be reconciled before release.",
             "The CSV library and SQLite database are separate stores with different row counts.",
             "The delivery repeats a 1911.620586-second pool and therefore is not unique audio capacity.",
-        ],
+        ] + (["Ledger contains eligible_for_video_assembly=true rows without both automatic quality and rights approval."]
+             if ledger.get("inconsistent_eligibility_count", 0) else []),
         "next_safe_action": next_action,
     }
 
