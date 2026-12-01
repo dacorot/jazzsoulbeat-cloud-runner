@@ -84,4 +84,6 @@ def audit(root: Path, agent_root: Path | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(Path.cwd()), ensure_ascii=False, indent=2))
+    result = audit(Path.cwd())
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if result["status"] == "PASS" else 2)

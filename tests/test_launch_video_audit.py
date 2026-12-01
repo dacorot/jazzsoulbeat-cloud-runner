@@ -25,6 +25,10 @@ class LaunchVideoAuditTests(unittest.TestCase):
         self.assertEqual(result["required_seconds"], 7200)
         self.assertTrue(result["final_two_video_milestone_unchanged"])
 
+    def test_cli_source_is_fail_closed_for_blocked_result(self):
+        source = (Path(__file__).resolve().parents[1] / "scripts/launch_video_audit.py").read_text(encoding="utf-8")
+        assert 'raise SystemExit(0 if result["status"] == "PASS" else 2)' in source
+
 
 if __name__ == "__main__":
     unittest.main()
