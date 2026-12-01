@@ -1,6 +1,11 @@
 from pathlib import Path
 
 
+def test_audit_modules_are_importable_as_scripts_package():
+    import scripts.reconcile_project_state  # noqa: F401
+    import scripts.run_five_audits  # noqa: F401
+
+
 def test_five_audits_does_not_hardcode_capacity_threshold():
     text = (Path(__file__).resolve().parents[1] / "scripts/run_five_audits.py").read_text(encoding="utf-8")
     assert "minimum_approved_seconds" in text

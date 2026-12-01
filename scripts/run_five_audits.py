@@ -12,8 +12,12 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from library_promotion_agent import _quality_gate
-from reconcile_project_state import reconcile
+try:
+    from scripts.library_promotion_agent import _quality_gate
+    from scripts.reconcile_project_state import reconcile
+except ModuleNotFoundError:  # direct execution
+    from library_promotion_agent import _quality_gate
+    from reconcile_project_state import reconcile
 
 
 def read_json(path: Path) -> dict:

@@ -15,7 +15,10 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-from library_promotion_agent import _quality_gate
+try:
+    from scripts.library_promotion_agent import _quality_gate
+except ModuleNotFoundError:  # direct execution
+    from library_promotion_agent import _quality_gate
 
 
 def load_contract(runner_root: Path) -> dict:
