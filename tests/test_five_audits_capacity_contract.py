@@ -1,0 +1,17 @@
+from pathlib import Path
+
+
+def test_five_audits_does_not_hardcode_capacity_threshold():
+    text = (Path(__file__).resolve().parents[1] / "scripts/run_five_audits.py").read_text(encoding="utf-8")
+    assert "minimum_approved_seconds" in text
+    assert "required_seconds" in text
+    assert "approved_hashes" in text
+    assert "ledger_approved_unique_hashes" in text
+
+
+def test_five_audits_reconciles_current_state_instead_of_stale_artifact():
+    text = (Path(__file__).resolve().parents[1] / "scripts/run_five_audits.py").read_text(encoding="utf-8")
+    assert "from reconcile_project_state import reconcile" in text
+    assert "reconciliation = reconcile(runner_root, agent_root)" in text
+    assert "reconciliation_ready = reconciliation.get(\"status\") == \"RECONCILED_READY\"" in text
+    assert "state-reconciliation-2026-11-22.json" not in text
