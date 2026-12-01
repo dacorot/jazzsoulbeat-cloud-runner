@@ -1,11 +1,30 @@
 # Jazz Soul Beat — estado único del proyecto
 
-> **Fuente de verdad reconciliada: 2026-11-24 · contrato v2026-11-23**
+> **Fuente de verdad reconciliada: 2026-12-01 · contrato v2026-11-23**
 >
 > Estado: `BLOCKED_ACTIVE_CONTRACT` · Publicación: `DISABLED` · Entrega
-> candidata activa: ninguna. Requisitos simultáneos: 500 pistas únicas
+> candidata activa: ninguna. Requisitos permanentes: 500 pistas únicas
 > aprobadas/hash-bound, 36.000 s aprobados, 12 videos independientes de 2–3
-> horas y efectos visuales validados por escena.
+> horas y efectos visuales validados por escena. Hito urgente P0: 2 videos
+> privados de 2–3 horas; actualmente bloqueado con 0 pistas/segundos
+> aprobados en el ledger Cloud Runner, sin commit del Agent cloud-validado y
+> sin bundle de evaluación independiente en estado PASS.
+
+## Auditoría Codex — 2026-12-01
+
+- Se verificaron 41 workflows YAML, `compileall`, `git diff --check` y la suite
+  del Runner: `160 passed, 88 subtests passed`.
+- La evaluación musical rutinaria es automática: las rutas de audio no usan
+  Telegram ni revisión humana; el gate exige `human_approval=false` y
+  atestación independiente de evaluador/worker.
+- La gobernanza de los cuatro pilares exige ahora la atestación de identidades
+  separadas dentro de Agent Evals; el bundle actual devuelve `BLOCKED` por
+  defectos sin corrección/regresión y falta de evaluación cloud PASS.
+- Issue #97 es el registro central de coordinación. Commits locales recientes
+  no publicados: `a67b051`, `6e01db4`, `bc9d124`, `5b9c2de`, `40c3437`,
+  `e89d9e8`, `b387cf6`.
+- No se procesaron medios localmente, no se ejecutaron renders ni subidas, y no
+  se declara ningún video entregado.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
