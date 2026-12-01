@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `204 passed, 89 subtests passed`.
+  `205 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -37,6 +37,10 @@
   (`gs://`, `s3://`, `https://` o `actions://`); rutas locales como `/tmp` se
   bloquean para preservar el requisito cloud-only. La regresión cubre ese
   intento de entrada local.
+- El contrato enlaza explícitamente cada etapa con sus implementaciones
+  existentes: productores y evaluación/rights gate de música, agente y
+  validador visual, y builder/preflight privado de video. Una prueba verifica
+  que esas referencias no desaparezcan.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.

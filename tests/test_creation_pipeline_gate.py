@@ -79,3 +79,9 @@ def test_local_media_paths_cannot_enter_the_cloud_pipeline(tmp_path):
     result = validate(path, ROOT / "config/creation_pipeline_contract.json")
     assert result["status"] == "BLOCKED"
     assert "video_artifact_ref_must_be_cloud" in result["failures"]
+
+
+def test_contract_points_to_existing_stage_implementations():
+    contract = json.loads((ROOT / "config/creation_pipeline_contract.json").read_text(encoding="utf-8"))
+    references = contract["music"]["producer_scripts"] + [contract["music"]["evaluation_gate"], contract["music"]["rights_gate"], contract["image_effects"]["producer_script"], contract["image_effects"]["render_validator"], contract["image_effects"]["visual_contract"], contract["video"]["builder_script"], contract["video"]["private_release_gate"]]
+    assert all((ROOT / reference).is_file() for reference in references), references

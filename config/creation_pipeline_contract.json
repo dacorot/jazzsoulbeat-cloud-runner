@@ -5,12 +5,18 @@
   "publication": "PRIVATE_ONLY",
   "stage_order": ["music", "image_effects", "video"],
   "music": {
+    "producer_scripts": ["scripts/music_producer_agent.py", "scripts/stable_audio3_producer.py", "scripts/diffrhythm2_producer.py"],
+    "evaluation_gate": "scripts/independent_audio_eval_gate.py",
+    "rights_gate": "scripts/production_gate.py",
     "quality_decision": "APPROVED_IMPROVED",
     "human_approval": false,
     "rights_status": "VERIFIED",
     "independent_evaluation_status": "PASS"
   },
   "image_effects": {
+    "producer_script": "scripts/visual_motion_agent.py",
+    "render_validator": "scripts/render_review_video.py",
+    "visual_contract": "config/visual_motion_agent.json",
     "qa_status": "PASS",
     "qa_evaluator_required": true,
     "qa_worker_required": true,
@@ -21,6 +27,8 @@
     "effect_hash_required": true
   },
   "video": {
+    "builder_script": "scripts/build_two_videos.py",
+    "private_release_gate": "scripts/private_release_preflight.py",
     "min_duration_seconds": 7200,
     "max_duration_seconds": 10800,
     "publication": "PRIVATE_ONLY",
