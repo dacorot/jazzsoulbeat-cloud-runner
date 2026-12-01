@@ -85,3 +85,23 @@ def test_contract_points_to_existing_stage_implementations():
     contract = json.loads((ROOT / "config/creation_pipeline_contract.json").read_text(encoding="utf-8"))
     references = contract["music"]["producer_scripts"] + [contract["music"]["evaluation_gate"], contract["music"]["rights_gate"], contract["image_effects"]["producer_script"], contract["image_effects"]["render_validator"], contract["image_effects"]["visual_contract"], contract["video"]["builder_script"], contract["video"]["private_release_gate"]]
     assert all((ROOT / reference).is_file() for reference in references), references
+
+
+def test_stage_order_is_not_advisory(tmp_path):
+    data = _manifest()
+    data["stages"] = [data["stages"][1], data["stages"][0], data["stages"][2]]
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "stage_order_must_be_music_image_effects_video" in result["failures"]
+
+
+def test_receipt_mutation_is_blocked(tmp_path):
+    data = _manifest()
+    data["stages"][0]["rights_status"] = "PENDING_HUMAN_REVIEW"
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "music_receipt_hash_mismatch" in result["failures"]
