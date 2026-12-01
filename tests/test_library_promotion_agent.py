@@ -100,6 +100,17 @@ class LibraryPromotionTests(unittest.TestCase):
         self.assertIn("candidate_artifact_hash_mismatch",
                       result["rejected"][0]["reasons"])
 
+    def test_rejects_symlink_artifact_before_promotion(self):
+        candidate = self.candidate()
+        target = Path(self.temp.name) / "target.mp3"
+        target.write_bytes(b"synthetic approved audio")
+        Path(candidate["artifact"]).unlink()
+        Path(candidate["artifact"]).symlink_to(target)
+        result = promote([candidate])
+        self.assertEqual(result["approved"], [])
+        self.assertIn("candidate_artifact_hash_mismatch",
+                      result["rejected"][0]["reasons"])
+
 
 if __name__ == "__main__":
     unittest.main()
