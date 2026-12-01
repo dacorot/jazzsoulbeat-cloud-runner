@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import pytest
 
-from scripts.assemble_creation_pipeline_receipts import build_receipt
+from scripts.assemble_creation_pipeline_receipts import build_receipt, _sha_payload
 
 
 def _delivery():
@@ -17,7 +17,9 @@ def _delivery():
 
 
 def test_receipt_bridge_preserves_passable_stage_contract():
-    result = build_receipt(_delivery(), {"status": "PASS", "evidence_ref": "gs://private/audio.json"}, {p: {"status": "PASS", "evidence_ref": f"gs://private/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}, 0, "actions://run-1")
+    delivery = _delivery()
+    delivery["visual_qa_evidence"]["candidate_sha256"] = _sha_payload({"scenes": delivery["videos"][0]["scenes"], "effect": delivery["videos"][0]["effect"]})
+    result = build_receipt(delivery, {"status": "PASS", "evidence_ref": "gs://private/audio.json"}, {p: {"status": "PASS", "evidence_ref": f"gs://private/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}, 0, "actions://run-1")
     assert [stage["name"] for stage in result["stages"]] == ["music", "image_effects", "video"]
     assert all(stage["status"] == "PASS" for stage in result["stages"])
     assert all(len(stage["receipt_sha256"]) == 64 for stage in result["stages"])
@@ -31,12 +33,15 @@ def test_receipt_bridge_does_not_upgrade_pending_visual_qa():
 
 
 def test_pillar_summary_is_the_authoritative_status():
-    result = build_receipt(_delivery(), {"status": "PASS", "evidence_ref": "gs://private/audio.json"}, {p: {"status": "PASS", "evidence_ref": f"actions://run-1/pillars/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}, 0, "actions://run-1")
+    delivery = _delivery()
+    delivery["visual_qa_evidence"]["candidate_sha256"] = _sha_payload({"scenes": delivery["videos"][0]["scenes"], "effect": delivery["videos"][0]["effect"]})
+    result = build_receipt(delivery, {"status": "PASS", "evidence_ref": "gs://private/audio.json"}, {p: {"status": "PASS", "evidence_ref": f"actions://run-1/pillars/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}, 0, "actions://run-1")
     assert all(item["status"] == "PASS" for item in result["pillar_evidence"].values())
 
 
 def test_music_fields_are_derived_from_audio_adjudication_and_guardrails():
     delivery = _delivery()
+    delivery["visual_qa_evidence"]["candidate_sha256"] = _sha_payload({"scenes": delivery["videos"][0]["scenes"], "effect": delivery["videos"][0]["effect"]})
     delivery.pop("music_quality")
     delivery.pop("music_rights")
     pillars = {p: {"status": "PASS", "evidence_ref": f"actions://run-1/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}

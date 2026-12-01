@@ -21,7 +21,7 @@ def _manifest():
     image_hash = "2" * 64
     video_hash = "3" * 64
     music = _stage("music", music_hash, quality_decision="APPROVED_IMPROVED", human_approval=False, rights_status="VERIFIED", independent_evaluation_status="PASS", independent_evaluation_ref="gs://private/evidence/audio-eval.json", rights_evidence_ref="gs://private/evidence/rights.json")
-    image = _stage("image_effects", image_hash, input_artifact_sha256=music_hash, camera="locked", effect_profile="rain", base_image_sha256="4" * 64, effect_sha256="5" * 64, visual_qa={"status": "PASS", "independent_status": "PASS", "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "evidence_ref": "gs://private/evidence/visual-qa.json"})
+    image = _stage("image_effects", image_hash, input_artifact_sha256=music_hash, camera="locked", effect_profile="rain", base_image_sha256="4" * 64, effect_sha256="5" * 64, visual_qa={"status": "PASS", "independent_status": "PASS", "candidate_sha256": image_hash, "stage_artifact_sha256": image_hash, "evaluator_id": "visual-evaluator", "worker_id": "visual-worker", "evidence_ref": "gs://private/evidence/visual-qa.json"})
     video = _stage("video", video_hash, input_artifact_sha256=image_hash, duration_seconds=7200, publication="PRIVATE_ONLY", unique_track_hashes=["6" * 64, "7" * 64], release_evidence_ref="gs://private/evidence/release.json")
     return {"pipeline_id": "p-1", "cloud_run_id": "run-1", "execution": "CLOUD_ONLY", "publication": "PRIVATE_ONLY", "stages": [music, image, video], "pillar_evidence": {p: {"status": "PASS", "evidence_ref": f"gs://private/evidence/{p}.json"} for p in ("feedback_loop", "agent_evals", "guardrails", "skill_enforcement")}}
 

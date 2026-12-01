@@ -77,6 +77,9 @@
   repite; los campos ausentes siguen bloqueando el flujo.
 - El gate de video valida ahora que cada identificador de pista sea un
   SHA-256 real además de ser único; identificadores arbitrarios quedan fuera.
+- La evidencia visual queda atada al hash canónico de la selección
+  escena/efecto que entra al video; una evaluación válida para otra selección
+  ya no puede pasar el encadenamiento.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

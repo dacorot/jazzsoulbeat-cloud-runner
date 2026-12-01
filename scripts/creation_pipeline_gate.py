@@ -113,6 +113,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
         failures.append("image_effects_qa_evaluator_worker_overlap")
     if visual.get("camera") != visual_contract.get("camera"):
         failures.append("image_effects_camera_not_locked")
+    if visual_qa.get("candidate_sha256") != _hash(visual_qa.get("stage_artifact_sha256")):
+        failures.append("image_effects_candidate_hash_not_bound")
     if visual_contract.get("effect_profile_required") and not str(visual.get("effect_profile", "")).strip():
         failures.append("image_effect_profile_missing")
     if visual_contract.get("base_image_hash_required") and not SHA256.fullmatch(_hash(visual.get("base_image_sha256"))):
