@@ -44,6 +44,9 @@
 - El bundle `music-production/evaluations/independent_audio_evaluation.json`
   tampoco está presente en el Runner; no se acepta un bundle genérico sin
   vínculo por SHA con los tracks seleccionados.
+- La reconciliación actual detecta 170 filas históricas con elegibilidad de
+  ensamblaje sin calidad automática y/o derechos completos; permanecen fuera
+  de la capacidad aprobada y no se modificaron retroactivamente.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
