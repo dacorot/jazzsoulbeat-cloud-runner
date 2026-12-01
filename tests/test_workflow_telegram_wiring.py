@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class TelegramWorkflowWiringTests(unittest.TestCase):
     WORKFLOWS = (
         ROOT / ".github/workflows/music-producer-diffrhythm2.yml",
+        ROOT / ".github/workflows/music-producer-stable-audio3.yml",
         ROOT / ".github/workflows/music-review-package.yml",
     )
 
