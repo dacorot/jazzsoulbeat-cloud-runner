@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `177 passed, 88 subtests passed`.
+  `178 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -52,6 +52,9 @@
   invalidados y no se cuentan.
 - El workflow final incorpora `ledger_integrity_gate.py` antes de cualquier
   render; la ejecución actual devuelve exit 2 por las 170 inconsistencias.
+- El commit local `4849d89` añadió verificación hash-bound de los artefactos
+  antes de la selección/ensamblaje; sus pruebas sintéticas pasan. No se ejecutó
+  esa verificación sobre medios reales locales.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
