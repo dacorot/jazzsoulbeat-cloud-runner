@@ -26,6 +26,18 @@ try:
 except ModuleNotFoundError:  # Direct CLI execution from the scripts directory.
     from library_promotion_agent import _quality_gate
 
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _portable_receipt_ref(path: Path) -> str:
+    """Store repo-relative evidence refs when the artifact is in the repo."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(REPOSITORY_ROOT).as_posix()
+    except ValueError:
+        return str(resolved)
+
 try:
     import fcntl
 except ImportError:  # pragma: no cover - Windows uses the workflow's serialized runner.
@@ -186,7 +198,7 @@ def record_quality_decision(ledger: dict, request_id: str,
                     "creative_approval": True,
                     "baseline_sha256": quality["baseline_sha256"],
                     "improvement_evidence": quality["improvement_evidence"],
-                    "quality_evaluation_receipt": str(quality_evidence_path.resolve()),
+                    "quality_evaluation_receipt": _portable_receipt_ref(quality_evidence_path),
                     "status": "CREATIVE_APPROVED_PENDING_RIGHTS"})
     request["events"].append({"type": "automatic_quality_decision",
                                "decision": "approve_improved",

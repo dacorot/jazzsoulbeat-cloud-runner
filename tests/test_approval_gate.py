@@ -73,6 +73,11 @@ class ApprovalGateTests(unittest.TestCase):
             self.assertFalse(request["rights_verified"])
             self.assertEqual(request["youtube_upload"], "NOT_AUTHORIZED")
 
+    def test_repo_quality_receipt_reference_is_portable(self):
+        from scripts.approval_gate import _portable_receipt_ref
+        self.assertEqual(_portable_receipt_ref(ROOT / "music-production/evidence/quality.json"),
+                         "music-production/evidence/quality.json")
+
     def test_changed_artifact_and_unknown_reviewer_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
