@@ -37,6 +37,10 @@ class BuildVideoReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source_audio_automatic_quality_gate_missing"):
                 prepare(ledger, "audio-1", image, root / "review.mp4")
 
+    def test_source_contains_portable_artifact_resolution(self):
+        source = (Path(__file__).resolve().parents[1] / "scripts/build_video_review.py").read_text(encoding="utf-8")
+        assert "resolve_repo_ref(audio_request[\"artifact\"])" in source
+
     def test_creates_pending_video_request_without_upload_authorization(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

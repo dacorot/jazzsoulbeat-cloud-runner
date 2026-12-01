@@ -11,6 +11,7 @@ try:
     from scripts.approval_gate import ledger_lock, load, save, sha256, utc_now
     from scripts.render_review_video import render
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError as exc:  # direct execution from scripts/
     # Only fall back for the two package modules.  A missing third-party
     # dependency (for example Pillow) must remain visible instead of being
@@ -20,6 +21,7 @@ except ModuleNotFoundError as exc:  # direct execution from scripts/
     from approval_gate import ledger_lock, load, save, sha256, utc_now
     from render_review_video import render
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 
 def prepare(ledger_path: Path, audio_request_id: str, image: Path,
@@ -37,7 +39,7 @@ def prepare(ledger_path: Path, audio_request_id: str, image: Path,
                 raise ValueError(f"source_audio_{field}_missing")
         if _quality_gate(audio_request):
             raise ValueError("source_audio_automatic_quality_gate_missing")
-        audio = Path(audio_request["artifact"])
+        audio = resolve_repo_ref(audio_request["artifact"])
         if not audio.is_absolute():
             audio = Path.cwd() / audio
         if not audio.is_file() or sha256(audio) != audio_request.get("artifact_sha256"):
