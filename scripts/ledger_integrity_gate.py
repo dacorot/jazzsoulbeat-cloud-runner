@@ -8,13 +8,16 @@ historical rows or changes approval state.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 try:
     from scripts.library_promotion_agent import _quality_gate
+    from scripts.path_refs import resolve_repo_ref
 except ModuleNotFoundError:  # direct execution
     from library_promotion_agent import _quality_gate
+    from path_refs import resolve_repo_ref
 
 
 def audit(ledger_path: Path) -> dict:
@@ -40,10 +43,20 @@ def audit(ledger_path: Path) -> dict:
         and bool(_quality_gate(row))
         for row in requests.values() if isinstance(row, dict)
     )
+    artifact_hash_mismatches = 0
+    for row in requests.values():
+        if not isinstance(row, dict) or row.get("eligible_for_video_assembly") is not True:
+            continue
+        artifact = resolve_repo_ref(row.get("artifact", ""))
+        expected = str(row.get("artifact_sha256") or "")
+        if (not artifact.is_file()
+                or hashlib.sha256(artifact.read_bytes()).hexdigest() != expected):
+            artifact_hash_mismatches += 1
     return {
-        "status": "PASS" if count == 0 and invalid_quality == 0 else "BLOCKED",
+        "status": "PASS" if count == 0 and invalid_quality == 0 and artifact_hash_mismatches == 0 else "BLOCKED",
         "inconsistent_eligibility_count": count,
         "invalid_quality_approval_count": invalid_quality,
+        "artifact_hash_mismatch_count": artifact_hash_mismatches,
         "request_count": len(requests),
         "publication": "DISABLED",
     }

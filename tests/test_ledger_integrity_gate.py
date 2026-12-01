@@ -41,3 +41,20 @@ def test_audio_quality_flag_with_invalid_receipt_is_blocked():
         result = audit(ledger)
     assert result["status"] == "BLOCKED"
     assert result["invalid_quality_approval_count"] == 1
+
+
+def test_eligible_artifact_hash_mismatch_is_blocked():
+    with tempfile.TemporaryDirectory() as directory:
+        artifact = Path(directory) / "candidate.mp3"
+        artifact.write_bytes(b"current")
+        ledger = Path(directory) / "ledger.json"
+        ledger.write_text(json.dumps({"requests": {"r": {
+            "eligible_for_video_assembly": True,
+            "quality_approval": True,
+            "rights_verified": True,
+            "artifact": str(artifact),
+            "artifact_sha256": "0" * 64,
+        }}}), encoding="utf-8")
+        result = audit(ledger)
+    assert result["status"] == "BLOCKED"
+    assert result["artifact_hash_mismatch_count"] == 1

@@ -21,6 +21,7 @@ def test_longform_builder_loops_visual_inputs_only():
     assert "library_wave_minimum_approved_seconds" in text
     assert "seen_track_hashes" in text
     assert "artifact_sha256" in text
+    assert "hashlib.sha256(path.read_bytes()).hexdigest()" in text
     assert "minimum_scenes_per_video" in text
     assert "len(digest) != 64" in text
     assert "urgent milestone audio capacity is not demonstrated" in text

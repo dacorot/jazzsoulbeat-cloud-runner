@@ -91,7 +91,8 @@ def choose(rows: list[dict], start: int) -> tuple[list[dict], int]:
             raise RuntimeError("not_enough_non_repeating_approved_audio")
         row = rows[cursor]
         path = resolve_repo_ref(row["artifact"])
-        if not path.is_file():
+        if (not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != row.get("artifact_sha256")):
             cursor += 1
             continue
         picked.append(row)
