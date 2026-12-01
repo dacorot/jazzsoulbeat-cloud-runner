@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `192 passed, 88 subtests passed`.
+  `193 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -86,6 +86,8 @@
   manifest de YouTube.
 - La exportación también bloquea symlinks de video antes de calcular o emitir
   cualquier manifest.
+- Los workflows de revisión ya no imprimen ni persisten IDs, `webViewLink`,
+  parents u owners privados de Drive; la regresión contractual lo verifica.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
