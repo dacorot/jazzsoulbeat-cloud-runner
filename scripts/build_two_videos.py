@@ -15,7 +15,12 @@ import os
 import sys
 from pathlib import Path
 
-from scripts.audio_mix import build_crossfaded_audio
+try:
+    from scripts.audio_mix import build_crossfaded_audio
+    from scripts.pillar_governance import validate_bundle
+except ModuleNotFoundError:  # Direct CLI execution from the repository root.
+    from audio_mix import build_crossfaded_audio
+    from pillar_governance import validate_bundle
 
 def _agent_root() -> Path:
     candidates = []
@@ -36,10 +41,29 @@ from continuity_manifest import attach_artifact, validate_manifest, write_manife
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "music-production/approval_ledger.json"
-OUT = ROOT / "music-production/generated/two-video-delivery-2026-11-23"
+ACTIVE_CONTRACT = ROOT / "config/active_contract.json"
+RUN_ID = os.getenv("GITHUB_RUN_ID", "").strip()
+OUT = ROOT / "music-production/generated" / f"two-video-delivery-{RUN_ID or 'unbound'}"
 LEARNING_LOG = ROOT / "music-production/learning/production_cycles.jsonl"
 AGENT = AGENT_ROOT
-TARGET = 7200.0
+
+
+def urgent_contract() -> dict:
+    contract = json.loads(ACTIVE_CONTRACT.read_text(encoding="utf-8"))
+    milestone = contract["urgent_private_milestone"]
+    return {
+        "video_count": int(milestone["video_count"]),
+        "min_duration_seconds": float(milestone["min_duration_seconds"]),
+        "max_duration_seconds": float(milestone["max_duration_seconds"]),
+        "minimum_scenes_per_video": int(contract["visuals"]["minimum_scenes_per_video"]),
+    }
+
+
+try:
+    _URGENT_CONTRACT = urgent_contract()
+    TARGET = _URGENT_CONTRACT["min_duration_seconds"]
+except (OSError, ValueError, TypeError, KeyError):
+    TARGET = 0.0
 SCENES = sorted((AGENT / "assets/visual-agents/autumn_coffeehouse/motion-v2").glob("scene-*.mp4"))
 EFFECTS = [
     AGENT / "assets/visual-agents/jazz_soul_beat_motion/rain.mp4",
@@ -72,7 +96,17 @@ def choose(rows: list[dict], start: int) -> tuple[list[dict], int]:
     return picked, cursor
 
 
-def render(index: int, tracks: list[dict], scene: Path, effect: Path,
+def has_separate_rights_evidence(row: dict) -> bool:
+    for event in row.get("events", []):
+        if (isinstance(event, dict) and event.get("type") == "rights_review"
+                and event.get("decision") == "verify"
+                and str(event.get("evidence_url", "")).startswith("https://")
+                and str(event.get("notes", "")).strip()):
+            return True
+    return False
+
+
+def render(index: int, tracks: list[dict], scenes: list[Path], effect: Path,
            continuity_manifest: Path) -> dict:
     manifest = json.loads(Path(continuity_manifest).read_text(encoding="utf-8"))
     valid, reasons = validate_manifest(manifest, require_artifact=False)
@@ -86,17 +120,20 @@ def render(index: int, tracks: list[dict], scene: Path, effect: Path,
             raise RuntimeError("continuity_manifest_track_hash_or_order_mismatch")
     plans = [item["plan"] for item in manifest["transitions"]]
     folder = OUT / f"video-{index:02d}"
-    folder.mkdir(parents=True, exist_ok=True)
+    if folder.exists():
+        raise RuntimeError("render_output_exists_no_overwrite")
+    folder.mkdir(parents=True, exist_ok=False)
     audio = folder / f"jazz-soul-beat-{index:02d}-2h.mp3"
     video = folder / f"jazz-soul-beat-{index:02d}-2h.mp4"
     build_crossfaded_audio([Path(row["artifact"]) for row in tracks], audio, TARGET,
                            transition_plans=plans, continuity_manifest=continuity_manifest)
     chunks = []
-    for start in range(0, int(TARGET), 900):
+    for chunk_index, start in enumerate(range(0, int(TARGET), 900)):
         length = min(900, int(TARGET) - start)
         chunk = folder / f"chunk-{start:04d}.mp4"
+        scene = scenes[chunk_index % len(scenes)]
         subprocess.run([
-            "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+            "ffmpeg", "-nostdin", "-n", "-loglevel", "error",
             "-stream_loop", "-1", "-i", str(scene),
             "-stream_loop", "-1", "-i", str(effect), "-ss", str(start),
             "-i", str(audio), "-t", str(length),
@@ -112,7 +149,7 @@ def render(index: int, tracks: list[dict], scene: Path, effect: Path,
     list_file = folder / "chunks.txt"
     list_file.write_text("".join(f"file '{chunk.resolve().as_posix()}'\n" for chunk in chunks), encoding="utf-8")
     subprocess.run([
-        "ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "concat",
+        "ffmpeg", "-nostdin", "-n", "-loglevel", "error", "-f", "concat",
         "-safe", "0", "-i", str(list_file), "-c", "copy", "-movflags", "+faststart", str(video),
     ], check=True)
     actual = duration(video)
@@ -124,42 +161,101 @@ def render(index: int, tracks: list[dict], scene: Path, effect: Path,
         "video": str(video.relative_to(ROOT)), "audio": str(audio.relative_to(ROOT)),
         "duration_seconds": actual, "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
         "track_count": len(tracks), "track_hashes": [row["artifact_sha256"] for row in tracks],
-        "scene": str(scene.relative_to(AGENT)), "effect": str(effect.relative_to(AGENT)),
+        "scenes": [str(scene.relative_to(AGENT)) for scene in scenes],
+        "effect": str(effect.relative_to(AGENT)),
     }
 
 
-def main(continuity_manifest_dir: Path) -> None:
+def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
+         continuity_evaluation: Path) -> None:
+    if not RUN_ID:
+        raise SystemExit("blocked: cloud GITHUB_RUN_ID is required for production")
+    pillar_evidence = validate_bundle(pillar_evidence_dir)
+    evaluation = json.loads(Path(continuity_evaluation).read_text(encoding="utf-8"))
+    if evaluation.get("status") != "PASS":
+        raise SystemExit("blocked: continuity parameter evaluation is not PASS")
+    try:
+        active_contract = json.loads(ACTIVE_CONTRACT.read_text(encoding="utf-8"))
+        audio_contract = active_contract["audio"]
+        minimum_unique_tracks = int(audio_contract["minimum_unique_tracks"])
+        minimum_approved_seconds = float(audio_contract["minimum_approved_seconds"])
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise SystemExit("blocked: active audio contract unavailable:" + str(exc))
+    if minimum_unique_tracks <= 0 or minimum_approved_seconds <= 0:
+        raise SystemExit("blocked: active audio contract has invalid capacity thresholds")
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    rows = [row for row in ledger["requests"].values()
-            if row.get("artifact_kind") == "audio"
-            and row.get("status") == "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
-            and row.get("eligible_for_video_assembly") is True
-            and Path(str(row.get("artifact", ""))).suffix.lower() == ".mp3"]
+    rows = []
+    seen_track_hashes = set()
+    for row in ledger["requests"].values():
+        if not (row.get("artifact_kind") == "audio"
+                and row.get("status") == "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
+                and row.get("quality_approval") is True
+                and row.get("rights_verified") is True
+                and row.get("eligible_for_video_assembly") is True
+                and has_separate_rights_evidence(row)
+                and Path(str(row.get("quality_evaluation_receipt", ""))).is_file()
+                and Path(str(row.get("artifact", ""))).suffix.lower() == ".mp3"):
+            continue
+        digest = str(row.get("artifact_sha256") or "")
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            continue
+        if digest in seen_track_hashes:
+            continue
+        seen_track_hashes.add(digest)
+        rows.append(row)
     rows.sort(key=lambda row: row["request_id"])
-    if len(rows) < 60 or len(SCENES) < 2 or not all(path.is_file() for path in EFFECTS):
-        raise SystemExit("blocked: two videos require approved audio plus two scenes and two effects")
+    try:
+        milestone = urgent_contract()
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise SystemExit("blocked: urgent private milestone contract unavailable:" + str(exc))
+    required_milestone_seconds = milestone["video_count"] * milestone["min_duration_seconds"]
+    if (len(rows) < milestone["video_count"]
+            or sum(float(row.get("duration_seconds") or 0) for row in rows) < required_milestone_seconds):
+        raise SystemExit("blocked: urgent milestone audio capacity is not demonstrated")
+    required_scene_count = milestone["video_count"] * milestone["minimum_scenes_per_video"]
+    if len(SCENES) < required_scene_count or not all(path.is_file() for path in EFFECTS):
+        raise SystemExit(
+            "blocked: two videos require approved audio plus "
+            f"{required_scene_count} independent scenes and two effects"
+        )
     first, cursor = choose(rows, 0)
     second, _ = choose(rows, cursor)
-    manifest_paths = [Path(continuity_manifest_dir) / "video-01.json",
-                      Path(continuity_manifest_dir) / "video-02.json"]
+    manifest_paths = [Path(continuity_manifest_dir) / f"video-{index:02d}.json"
+                      for index in range(1, milestone["video_count"] + 1)]
     if not all(path.is_file() for path in manifest_paths):
         raise SystemExit("blocked: continuity manifests video-01.json and video-02.json are required")
     if set(row["artifact_sha256"] for row in first) & set(row["artifact_sha256"] for row in second):
         raise RuntimeError("cross_video_track_repetition")
-    OUT.mkdir(parents=True, exist_ok=True)
+    scenes_first = SCENES[:milestone["minimum_scenes_per_video"]]
+    scenes_second = SCENES[milestone["minimum_scenes_per_video"]:required_scene_count]
+    if OUT.exists() and any(OUT.iterdir()):
+        raise SystemExit("blocked: render output already exists; overwrite is forbidden")
+    OUT.mkdir(parents=True, exist_ok=False)
     manifest = {
         "status": "PRIVATE_REVIEW_CANDIDATE", "publication": "NOT_PUBLISHED",
         "contract": {
+            "milestone": "urgent_private_milestone",
+            "video_count": milestone["video_count"],
             "target_duration_seconds": TARGET,
-            "minimum_unique_approved_tracks": 500,
+            "urgent_milestone_minimum_unique_audio_seconds": required_milestone_seconds,
+            "minimum_scenes_per_video": milestone["minimum_scenes_per_video"],
+            "scene_count": required_scene_count,
+            "library_wave_minimum_unique_approved_tracks": minimum_unique_tracks,
+            "library_wave_minimum_approved_seconds": minimum_approved_seconds,
             "scene_effect_validation": "PENDING_VISUAL_QA",
+            "required_pillars": ["feedback_loop", "agent_evals", "guardrails", "skill_enforcement"],
+            "continuity_evaluation": {
+                "file": str(Path(continuity_evaluation).resolve()),
+                "sha256": hashlib.sha256(Path(continuity_evaluation).read_bytes()).hexdigest(),
+            },
         },
         # Technical compositing is complete, but the visual gate remains open
         # until a human or visual-QA agent checks masks, seams and occlusions.
         "scene_effects_validated": False,
+        "pillar_evidence": pillar_evidence,
         "target_seconds_each": TARGET, "no_track_repetition_between_videos": True,
-        "videos": [render(1, first, SCENES[0], EFFECTS[0], manifest_paths[0]),
-                   render(2, second, SCENES[1], EFFECTS[1], manifest_paths[1])],
+        "videos": [render(1, first, scenes_first, EFFECTS[0], manifest_paths[0]),
+                   render(2, second, scenes_second, EFFECTS[1], manifest_paths[1])],
     }
     (OUT / "delivery-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     learning = {
@@ -198,4 +294,7 @@ def main(continuity_manifest_dir: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--continuity-manifest-dir", type=Path, required=True)
-    main(parser.parse_args().continuity_manifest_dir)
+    parser.add_argument("--pillar-evidence-dir", type=Path, required=True)
+    parser.add_argument("--continuity-evaluation", type=Path, required=True)
+    args = parser.parse_args()
+    main(args.continuity_manifest_dir, args.pillar_evidence_dir, args.continuity_evaluation)

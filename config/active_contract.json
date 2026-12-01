@@ -4,6 +4,29 @@
   "project": "Jazz Soul Beat",
   "status": "BLOCKED",
   "publication": "DISABLED",
+  "governance": {
+    "required_pillars": ["feedback_loop", "agent_evals", "guardrails", "skill_enforcement"],
+    "evidence_contract": "config/pillar_contract.json"
+  },
+  "urgent_private_milestone": {
+    "video_count": 2,
+    "production_entrypoint": ".github/workflows/build-two-private-videos.yml",
+    "required_preflight": [
+      "four_pillar_evidence",
+      "independent_audio_evaluation",
+      "two_continuity_manifests",
+      "separate_rights_evidence",
+      "private_persistence"
+    ],
+    "min_duration_seconds": 7200,
+    "max_duration_seconds": 10800,
+    "independent_videos": true,
+    "publication": "PRIVATE_ONLY",
+    "no_track_repetition_between_videos": true,
+    "technical_parameter_evaluation_required": true,
+    "technical_human_approval_required": false,
+    "owner_release_approval_required": true
+  },
   "delivery": {
     "video_count": 12,
     "min_duration_seconds": 7200,
@@ -20,6 +43,7 @@
   },
   "visuals": {
     "base_aspect_ratio": "16:9",
+    "minimum_scenes_per_video": 8,
     "effect_required_per_scene": true,
     "scene_effects_validated": true,
     "human_animation_review_required": true
