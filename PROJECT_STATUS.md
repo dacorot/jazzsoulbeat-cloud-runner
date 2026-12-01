@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `178 passed, 88 subtests passed`.
+  `179 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -55,6 +55,8 @@
 - El commit local `4849d89` añadió verificación hash-bound de los artefactos
   antes de la selección/ensamblaje; sus pruebas sintéticas pasan. No se ejecutó
   esa verificación sobre medios reales locales.
+- La prueba contractual de workflows verifica ahora explícitamente que el
+  gate de integridad del ledger precede al render de los dos videos.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.

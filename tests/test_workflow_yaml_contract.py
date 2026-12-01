@@ -1,0 +1,34 @@
+"""Static contract: every checked-in GitHub Actions workflow must parse as YAML."""
+
+from pathlib import Path
+import unittest
+
+import yaml
+
+
+class WorkflowYamlContractTests(unittest.TestCase):
+    def test_all_workflows_parse(self):
+        root = Path(__file__).resolve().parents[1]
+        workflows = sorted((root / ".github" / "workflows").glob("*.yml"))
+        self.assertGreater(len(workflows), 0)
+        for workflow in workflows:
+            with self.subTest(workflow=workflow.name):
+                yaml.safe_load(workflow.read_text(encoding="utf-8"))
+
+    def test_two_video_integrity_gate_precedes_render(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = yaml.safe_load(
+            (root / ".github" / "workflows" / "build-two-private-videos.yml")
+            .read_text(encoding="utf-8")
+        )
+        jobs = workflow.get("jobs", {})
+        steps = [step for job in jobs.values() for step in job.get("steps", [])]
+        names = [step.get("name", "") for step in steps]
+        self.assertLess(
+            names.index("Enforce ledger eligibility invariants"),
+            names.index("Render two private candidates with disjoint audio"),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
