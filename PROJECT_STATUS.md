@@ -93,6 +93,9 @@
 - La suite de workflows cubre ahora todas las rutas de video conocidas:
   P0 debe ejecutar el gate antes de persistir y las rutas legacy del Agent y
   del review builder deben bloquearse antes del render.
+- El puente conserva el bundle exacto de evaluación musical como evidencia
+  metadata-only `actions://.../audio-evaluation.json`; ya no depende de un
+  campo top-level opcional que el contrato de Agent Evals no exige.
 - El Feedback Loop asigna ahora un plan de corrección determinista por defecto
   (música, visuales, video o pilares); mantiene `corrections_applied=[]` hasta
   que una ejecución posterior pruebe la corrección y la no-regresión.

@@ -49,6 +49,7 @@ def test_music_fields_are_derived_from_audio_adjudication_and_guardrails():
     result = build_receipt(delivery, {"status": "PASS", "adjudication": {"decision": "APPROVED_IMPROVED"}, "evidence_ref": "gs://private/audio.json"}, pillars, 0, "actions://run-1")
     assert result["stages"][0]["quality_decision"] == "APPROVED_IMPROVED"
     assert result["stages"][0]["rights_status"] == "VERIFIED"
+    assert result["stages"][0]["independent_evaluation_ref"] == "actions://run-1/audio-evaluation.json"
 
 
 def test_cli_boundary_requires_exactly_two_video_records(tmp_path):

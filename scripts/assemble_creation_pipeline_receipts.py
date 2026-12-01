@@ -42,7 +42,7 @@ def build_receipt(delivery: dict, evaluation: dict, pillars: dict, index: int, a
         _stage("music", f"{artifact_prefix}/video-{index + 1:02d}/music-selection.json", music_selection_hash,
                quality_decision=quality.get("decision"), human_approval=False,
                rights_status=rights.get("status"), independent_evaluation_status=evaluation.get("status"),
-               independent_evaluation_ref=evaluation.get("evidence_ref", ""), rights_evidence_ref=rights.get("evidence_ref", "")),
+               independent_evaluation_ref=f"{artifact_prefix}/audio-evaluation.json", rights_evidence_ref=rights.get("evidence_ref", "")),
         _stage("image_effects", f"{artifact_prefix}/video-{index + 1:02d}/visual-selection.json", visual_selection_hash,
                input_artifact_sha256=music_selection_hash, camera=visual.get("camera", ""),
                effect_profile=visual.get("effect_profile", video.get("effect", "")),
@@ -100,6 +100,11 @@ def main() -> int:
             "rights_status": guardrails_record.get("rights_status"),
         }
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    # Preserve the exact metadata bundle consumed by the gate as private
+    # Actions evidence. No audio is copied or opened here.
+    (args.output_dir / "audio-evaluation.json").write_text(
+        json.dumps(evaluation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     results = []
     for index in range(len(delivery.get("videos", []))):
         path = args.output_dir / f"video-{index + 1:02d}.json"
