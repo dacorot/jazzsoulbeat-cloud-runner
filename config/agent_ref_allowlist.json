@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "repository": "dacorot/jazzsoulbeat-agent",
+  "allowed_commits": [
+    "50fad712b4801860a42c639b1555de710f298da4"
+  ],
+  "cloud_validated_commits": [],
+  "private_persistence_skill": {
+    "skill_id": "jsb.private-persistence",
+    "version": "1.0.0",
+    "sha256": "1547c44c6a6107a4117d5a3e4e4508894427b3bbd4d698057c3959ead1e85065"
+  },
+  "policy": "Only commits independently observed on the isolated Agent branch may enter the P0 workflow; a new SHA requires fresh cloud validation before allowlisting."
+}
