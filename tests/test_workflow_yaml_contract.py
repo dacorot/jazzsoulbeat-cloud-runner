@@ -29,6 +29,15 @@ class WorkflowYamlContractTests(unittest.TestCase):
             names.index("Render two private candidates with disjoint audio"),
         )
 
+    def test_two_video_persistence_requires_three_stage_gate(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / ".github/workflows/build-two-private-videos.yml").read_text(encoding="utf-8")
+        self.assertIn("Assemble hash-bound three-stage creation receipts", text)
+        self.assertIn("Enforce music to image-effects to private-video chain", text)
+        self.assertLess(text.index("Enforce music to image-effects to private-video chain"), text.index("Persist video 01 as one private immutable artifact"))
+        self.assertIn("scripts/assemble_creation_pipeline_receipts.py", text)
+        self.assertIn("scripts/creation_pipeline_gate.py", text)
+
 
 if __name__ == "__main__":
     unittest.main()

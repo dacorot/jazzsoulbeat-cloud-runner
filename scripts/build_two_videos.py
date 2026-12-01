@@ -237,6 +237,7 @@ def main(continuity_manifest_dir: Path, pillar_evidence_dir: Path,
         raise SystemExit("blocked: render output already exists; overwrite is forbidden")
     OUT.mkdir(parents=True, exist_ok=False)
     manifest = {
+        "run_id": RUN_ID,
         "status": "PRIVATE_REVIEW_CANDIDATE", "publication": "NOT_PUBLISHED",
         "contract": {
             "milestone": "urgent_private_milestone",

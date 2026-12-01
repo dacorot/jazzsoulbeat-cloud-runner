@@ -159,6 +159,27 @@ jobs:
             --pillar-evidence-dir music-production/evidence/urgent-private-2/current \
             --continuity-evaluation "$CONTINUITY_EVALUATION"
 
+      - name: Assemble hash-bound three-stage creation receipts
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          python scripts/assemble_creation_pipeline_receipts.py \
+            --delivery-manifest "music-production/generated/two-video-delivery-${GITHUB_RUN_ID}/delivery-manifest.json" \
+            --continuity-evaluation "$CONTINUITY_EVALUATION" \
+            --pillar-evidence music-production/evidence/urgent-private-2/current \
+            --output-dir "music-production/evidence/urgent-private-2/creation-pipeline" \
+            --artifact-prefix "actions://${GITHUB_RUN_ID}"
+
+      - name: Enforce music to image-effects to private-video chain
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          for receipt in music-production/evidence/urgent-private-2/creation-pipeline/video-*.json; do
+            python scripts/creation_pipeline_gate.py \
+              --manifest "$receipt" \
+              --contract config/creation_pipeline_contract.json
+          done
+
       - name: Persist video 01 as one private immutable artifact
         working-directory: controller
         run: |

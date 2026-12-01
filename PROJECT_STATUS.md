@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `207 passed, 89 subtests passed`.
+  `211 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -46,6 +46,10 @@
 - Cada etapa exige ahora evidencia cloud separada para su control crítico:
   evaluación y derechos de música, QA visual y release privado de video; no
   se puede reutilizar un único recibo como prueba de controles distintos.
+- El workflow P0 ahora ensambla recibos metadata-only por video y ejecuta el
+  gate común inmediatamente después del render y antes de cualquier
+  persistencia privada. La QA visual pendiente o la procedencia incompleta
+  bloquean ambos uploads. El puente no abre ni procesa medios.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
