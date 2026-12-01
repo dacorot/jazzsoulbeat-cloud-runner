@@ -91,6 +91,10 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
         failures.append("music_rights_not_verified")
     if music.get("independent_evaluation_status") != music_contract.get("independent_evaluation_status"):
         failures.append("music_independent_evaluation_not_pass")
+    if music_contract.get("independent_evaluation_ref_required") and not _is_cloud_ref(music.get("independent_evaluation_ref")):
+        failures.append("music_independent_evaluation_ref_missing")
+    if music_contract.get("rights_evidence_ref_required") and not _is_cloud_ref(music.get("rights_evidence_ref")):
+        failures.append("music_rights_evidence_ref_missing")
 
     visual = by_name.get("image_effects", {})
     visual_contract = contract.get("image_effects", {})
@@ -113,6 +117,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
         failures.append("base_image_hash_missing")
     if visual_contract.get("effect_hash_required") and not SHA256.fullmatch(_hash(visual.get("effect_sha256"))):
         failures.append("effect_hash_missing")
+    if visual_contract.get("qa_evidence_ref_required") and not _is_cloud_ref(visual_qa.get("evidence_ref")):
+        failures.append("image_effects_qa_evidence_ref_missing")
 
     video = by_name.get("video", {})
     video_contract = contract.get("video", {})
@@ -124,6 +130,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
     tracks = video.get("unique_track_hashes")
     if video_contract.get("unique_track_hashes_required") and (not isinstance(tracks, list) or not tracks or len(tracks) != len(set(tracks))):
         failures.append("video_track_repetition_or_missing_hashes")
+    if video_contract.get("release_evidence_ref_required") and not _is_cloud_ref(video.get("release_evidence_ref")):
+        failures.append("video_release_evidence_ref_missing")
     pillars = manifest.get("pillar_evidence", {})
     for pillar in contract.get("required_pillars", []):
         record = pillars.get(pillar)

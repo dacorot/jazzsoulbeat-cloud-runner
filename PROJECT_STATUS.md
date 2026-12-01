@@ -43,6 +43,9 @@
   que esas referencias no desaparezcan.
 - Se añadieron regresiones para orden de etapas y mutación de recibos; ambos
   casos quedan bloqueados antes de que el video pueda avanzar.
+- Cada etapa exige ahora evidencia cloud separada para su control crítico:
+  evaluación y derechos de música, QA visual y release privado de video; no
+  se puede reutilizar un único recibo como prueba de controles distintos.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.

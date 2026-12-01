@@ -8,6 +8,8 @@
     "producer_scripts": ["scripts/music_producer_agent.py", "scripts/stable_audio3_producer.py", "scripts/diffrhythm2_producer.py"],
     "evaluation_gate": "scripts/independent_audio_eval_gate.py",
     "rights_gate": "scripts/production_gate.py",
+    "independent_evaluation_ref_required": true,
+    "rights_evidence_ref_required": true,
     "quality_decision": "APPROVED_IMPROVED",
     "human_approval": false,
     "rights_status": "VERIFIED",
@@ -24,7 +26,8 @@
     "camera": "locked",
     "effect_profile_required": true,
     "base_image_hash_required": true,
-    "effect_hash_required": true
+    "effect_hash_required": true,
+    "qa_evidence_ref_required": true
   },
   "video": {
     "builder_script": "scripts/build_two_videos.py",
@@ -33,6 +36,7 @@
     "max_duration_seconds": 10800,
     "publication": "PRIVATE_ONLY",
     "unique_track_hashes_required": true,
+    "release_evidence_ref_required": true,
     "four_pillar_evidence_status": "PASS"
   },
   "required_pillars": ["feedback_loop", "agent_evals", "guardrails", "skill_enforcement"]
