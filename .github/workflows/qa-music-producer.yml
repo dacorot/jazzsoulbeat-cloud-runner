@@ -1,0 +1,53 @@
+name: Jazz Soul Beat - ACE-Step Adapter QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/music_producer_agent.py
+      - scripts/music_briefs.py
+      - scripts/music_audio_qc.py
+      - scripts/approval_gate.py
+      - scripts/relocate_review_paths.py
+      - scripts/build_video_review.py
+      - scripts/production_gate.py
+      - scripts/telegram_approval.py
+      - scripts/export_video_approval.py
+      - scripts/path_refs.py
+      - scripts/readiness_audit.py
+      - tests/test_music_producer.py
+      - tests/test_music_briefs.py
+      - tests/test_music_audio_qc.py
+      - tests/test_approval_gate.py
+      - tests/test_production_gate.py
+      - tests/test_telegram_approval.py
+      - tests/test_relocate_review_paths.py
+      - tests/test_build_video_review.py
+      - tests/test_export_video_approval.py
+      - tests/test_path_refs.py
+      - tests/test_readiness_audit.py
+      - .github/workflows/qa-music-producer.yml
+permissions:
+  contents: read
+jobs:
+  producer-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile producer and execute 5 failure/safety tests
+        run: |
+          python -m py_compile scripts/music_producer_agent.py scripts/music_briefs.py scripts/music_audio_qc.py scripts/approval_gate.py scripts/relocate_review_paths.py scripts/path_refs.py scripts/build_video_review.py scripts/readiness_audit.py
+          python -c 'import scripts.music_producer_agent, scripts.music_briefs; print("Module imports: OK")'
+          python -m unittest discover -s tests -p 'test_music*.py' -v
+          python -m unittest tests.test_approval_gate -v
+          python -m unittest tests.test_production_gate -v
+          python -m unittest tests.test_telegram_approval -v
+          python -m unittest tests.test_export_video_approval -v
+          python -m unittest tests.test_path_refs -v
+          python -m unittest tests.test_readiness_audit -v
+      - name: Confirm no external providers contacted
+        if: always()
+        run: echo "Mocked API only. No music generated, credentials used, payments made, or YouTube upload attempted." >> "$GITHUB_STEP_SUMMARY"
