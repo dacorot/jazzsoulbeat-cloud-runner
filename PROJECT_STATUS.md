@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `164 passed, 88 subtests passed`.
+  `168 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
