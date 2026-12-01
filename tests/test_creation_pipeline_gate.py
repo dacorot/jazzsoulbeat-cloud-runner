@@ -117,3 +117,15 @@ def test_receipt_mutation_is_blocked(tmp_path):
     result = validate(path, ROOT / "config/creation_pipeline_contract.json")
     assert result["status"] == "BLOCKED"
     assert "music_receipt_hash_mismatch" in result["failures"]
+
+
+def test_video_track_identifiers_must_be_sha256(tmp_path):
+    data = _manifest()
+    data["stages"][2]["unique_track_hashes"] = ["not-a-sha"]
+    data["stages"][2].pop("receipt_sha256")
+    data["stages"][2]["receipt_sha256"] = hashlib.sha256(json.dumps(data["stages"][2], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = validate(path, ROOT / "config/creation_pipeline_contract.json")
+    assert result["status"] == "BLOCKED"
+    assert "video_track_hash_invalid" in result["failures"]

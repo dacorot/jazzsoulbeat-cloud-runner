@@ -132,6 +132,8 @@ def validate(manifest_path: Path, contract_path: Path) -> dict:
     tracks = video.get("unique_track_hashes")
     if video_contract.get("unique_track_hashes_required") and (not isinstance(tracks, list) or not tracks or len(tracks) != len(set(tracks))):
         failures.append("video_track_repetition_or_missing_hashes")
+    if isinstance(tracks, list) and any(not SHA256.fullmatch(_hash(track)) for track in tracks):
+        failures.append("video_track_hash_invalid")
     if video_contract.get("release_evidence_ref_required") and not _is_cloud_ref(video.get("release_evidence_ref")):
         failures.append("video_release_evidence_ref_missing")
     pillars = manifest.get("pillar_evidence", {})
