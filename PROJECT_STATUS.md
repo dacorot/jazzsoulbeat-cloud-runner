@@ -1,6 +1,6 @@
 # Jazz Soul Beat — estado único del proyecto
 
-> **Fuente de verdad reconciliada: 2026-12-01 · contrato v2026-11-23**
+> **Fuente de verdad reconciliada: 2026-12-01 · contrato v2026-11-23 / launch scope v2026-12-01**
 >
 > Estado: `BLOCKED_ACTIVE_CONTRACT` · Publicación: `DISABLED` · Entrega
 > candidata activa: ninguna. Requisitos permanentes: 500 pistas únicas
@@ -10,10 +10,15 @@
 > aprobados en el ledger Cloud Runner, sin commit del Agent cloud-validado y
 > sin bundle de evaluación independiente en estado PASS.
 
+> **Alcance de arranque vigente:** `launch_private_video` permite preparar un
+> video por vez (7.200–10.800 s, una escena mínima y QA visual privado). El
+> `urgent_private_milestone` de dos videos permanece intacto como objetivo P0;
+> sus 14.400 s y mínimos de lote no bloquean el primer video.
+
 ## Auditoría Codex — 2026-12-01
 
-- Se verificaron 41 workflows YAML, `compileall`, `git diff --check` y la suite
-  del Runner: `160 passed, 88 subtests passed`.
+- Se verificaron `compileall`, `git diff --check` y la suite del Runner:
+  `164 passed, 88 subtests passed`.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.
@@ -21,8 +26,8 @@
   separadas dentro de Agent Evals; el bundle actual devuelve `BLOCKED` por
   defectos sin corrección/regresión y falta de evaluación cloud PASS.
 - Issue #97 es el registro central de coordinación. Commits locales recientes
-  no publicados: `a67b051`, `6e01db4`, `bc9d124`, `5b9c2de`, `40c3437`,
-  `e89d9e8`, `b387cf6`.
+  no publicados: `1650dec`, `4107bfa`, `a8488b2`, `5b9ae91`, `401ed94`,
+  `7b7e250`, `7914525`, `f362822`.
 - No se procesaron medios localmente, no se ejecutaron renders ni subidas, y no
   se declara ningún video entregado.
 - Bloqueo visual cloud observado en Issue #97: run `46602629942` dejó 0/8
@@ -30,9 +35,9 @@
   de no gasto actuó correctamente. El productor aún devuelve éxito técnico al
   capturar todos los errores, por lo que debe salir `BLOCKED`/no-cero cuando
   haya 0 generadas o una tanda parcial.
-- El watchdog `46643596160` exige 48 escenas globales, mientras el hito P0 solo
-  necesita 8 escenas independientes por video. Ambos mínimos deben conservarse
-  como contratos distintos: biblioteca por categoría versus readiness de video.
+- El contrato final de dos videos conserva su mínimo de lote; `launch_video_audit.py`
+  aplica el alcance canónico de un video por vez y no confunde capacidad final
+  con condición de arranque.
 
 El contrato ejecutable único está en `config/active_contract.json`; los
 informes históricos no pueden sustituirlo.
