@@ -15,3 +15,4 @@ def test_five_audits_reconciles_current_state_instead_of_stale_artifact():
     assert "reconciliation = reconcile(runner_root, agent_root)" in text
     assert "reconciliation_ready = reconciliation.get(\"status\") == \"RECONCILED_READY\"" in text
     assert "state-reconciliation-2026-11-22.json" not in text
+    assert "not _quality_gate(row)" in text

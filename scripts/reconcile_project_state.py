@@ -15,16 +15,16 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-
-DEFAULT_CONTRACT = {"minimum_unique_tracks": 500, "minimum_approved_seconds": 36000,
-                    "min_duration_seconds": 7200, "max_duration_seconds": 10800}
+from library_promotion_agent import _quality_gate
 
 
 def load_contract(runner_root: Path) -> dict:
     path = runner_root / "config/active_contract.json"
     if not path.is_file():
-        return DEFAULT_CONTRACT
+        raise FileNotFoundError("active_contract_missing")
     data = json.loads(path.read_text(encoding="utf-8"))
+    if "audio" not in data or "delivery" not in data:
+        raise ValueError("active_contract_incomplete")
     return {"minimum_unique_tracks": int(data["audio"]["minimum_unique_tracks"]),
             "minimum_approved_seconds": int(data["audio"]["minimum_approved_seconds"]),
             "min_duration_seconds": int(data["delivery"]["min_duration_seconds"]),
@@ -35,14 +35,24 @@ def ledger_summary(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     requests = list(data.get("requests", {}).values())
     approved = [row for row in requests if all(row.get(key) is True for key in (
-        "creative_approval", "rights_verified", "eligible_for_video_assembly"))]
-    hashes = {row.get("artifact_sha256") for row in approved if row.get("artifact_sha256")}
+        "quality_approval", "rights_verified", "eligible_for_video_assembly"))
+        and not _quality_gate(row)]
+    unique_approved = []
+    hashes = set()
+    for row in approved:
+        digest = str(row.get("artifact_sha256") or "")
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            continue
+        if digest in hashes:
+            continue
+        hashes.add(digest)
+        unique_approved.append(row)
     return {
         "request_count": len(requests),
         "statuses": dict(Counter(row.get("status", "MISSING") for row in requests)),
         "approved_request_count": len(approved),
         "approved_unique_track_count": len(hashes),
-        "approved_seconds": round(sum(float(row.get("duration_seconds") or row.get("technical_duration_seconds") or 0) for row in approved), 2),
+        "approved_seconds": round(sum(float(row.get("duration_seconds") or row.get("technical_duration_seconds") or 0) for row in unique_approved), 2),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
 

@@ -12,6 +12,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from library_promotion_agent import _quality_gate
 from reconcile_project_state import reconcile
 
 
@@ -68,7 +69,7 @@ def run(runner_root: Path, agent_root: Path) -> dict:
         if not (row.get("quality_approval") is True
                 and row.get("rights_verified") is True
                 and row.get("eligible_for_video_assembly") is True
-                and row.get("quality_evaluation_receipt")):
+                and not _quality_gate(row)):
             continue
         digest = str(row.get("artifact_sha256") or "")
         if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
