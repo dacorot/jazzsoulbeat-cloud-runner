@@ -174,11 +174,21 @@ jobs:
         working-directory: controller
         run: |
           set -euo pipefail
+          gate_status=0
           for receipt in music-production/evidence/urgent-private-2/creation-pipeline/video-*.json; do
-            python scripts/creation_pipeline_gate.py \
-              --manifest "$receipt" \
-              --contract config/creation_pipeline_contract.json
+            gate_result="${receipt%.json}-gate.json"
+            if ! python scripts/creation_pipeline_gate.py \
+                --manifest "$receipt" \
+                --contract config/creation_pipeline_contract.json > "$gate_result"; then
+              gate_status=1
+            fi
+            cat "$gate_result"
           done
+          python scripts/record_creation_gate_feedback.py \
+            --gate music-production/evidence/urgent-private-2/creation-pipeline/video-01-gate.json \
+            --gate music-production/evidence/urgent-private-2/creation-pipeline/video-02-gate.json \
+            --output music-production/evidence/urgent-private-2/creation-pipeline/feedback.json || gate_status=1
+          exit "$gate_status"
 
       - name: Preserve three-stage gate evidence
         if: always()

@@ -18,7 +18,7 @@
 ## Auditoría Codex — 2026-12-01
 
 - Se verificaron `compileall`, `git diff --check` y la suite del Runner:
-  `213 passed, 89 subtests passed`.
+  `215 passed, 89 subtests passed`.
 - Se implementó `config/creation_pipeline_contract.json` y
   `scripts/creation_pipeline_gate.py`: una frontera metadata-only obliga la
   cadena `music -> image_effects -> video`, ata cada etapa por SHA y bloquea
@@ -59,6 +59,9 @@
 - El puente rechaza explícitamente cualquier delivery que no contenga
   exactamente dos registros de video; el caso de lista vacía tiene regresión
   dedicada.
+- El gate P0 registra ahora un feedback hash-bound con defectos, correcciones
+  aplicadas y estado de no-regresión; un bloqueo conserva la evidencia y
+  devuelve código no-cero, sin intentar persistir videos.
 - La evaluación musical rutinaria es automática: las rutas de audio no usan
   Telegram ni revisión humana; el gate exige `human_approval=false` y
   atestación independiente de evaluador/worker.

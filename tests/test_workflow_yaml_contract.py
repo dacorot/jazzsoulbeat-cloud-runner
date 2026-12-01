@@ -37,6 +37,7 @@ class WorkflowYamlContractTests(unittest.TestCase):
         self.assertLess(text.index("Enforce music to image-effects to private-video chain"), text.index("Persist video 01 as one private immutable artifact"))
         self.assertIn("scripts/assemble_creation_pipeline_receipts.py", text)
         self.assertIn("scripts/creation_pipeline_gate.py", text)
+        self.assertIn("scripts/record_creation_gate_feedback.py", text)
         self.assertIn("Preserve three-stage gate evidence", text)
         self.assertIn("actions/upload-artifact@v4", text)
 
