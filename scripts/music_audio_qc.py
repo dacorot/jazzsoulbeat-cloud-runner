@@ -140,6 +140,7 @@ def verify_audio(report_path: Path) -> dict:
         "eligible_for_video_assembly": False,
         "youtube_upload": "NOT_ATTEMPTED",
         "provenance": {field: report[field] for field in PROVENANCE_FIELDS},
+        "rights": report.get("rights", {}),
         "verified_at_utc": datetime.now(timezone.utc).isoformat(),
     }
 
