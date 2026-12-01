@@ -180,6 +180,15 @@ jobs:
               --contract config/creation_pipeline_contract.json
           done
 
+      - name: Preserve three-stage gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creation-pipeline-evidence-${{ github.run_id }}
+          path: controller/music-production/evidence/urgent-private-2/creation-pipeline
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Persist video 01 as one private immutable artifact
         working-directory: controller
         run: |

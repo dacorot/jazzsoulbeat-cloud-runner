@@ -50,6 +50,9 @@
   gate común inmediatamente después del render y antes de cualquier
   persistencia privada. La QA visual pendiente o la procedencia incompleta
   bloquean ambos uploads. El puente no abre ni procesa medios.
+- Aunque el gate falle, el workflow conserva el paquete de recibos como
+  artefacto de Actions durante 14 días; el bloqueo queda auditable y puede
+  alimentar el Feedback Loop sin habilitar publicación ni persistencia.
 - El puente usa `bundle-summary.json` como estado canónico de los cuatro
   pilares; no infiere `PASS` desde los archivos individuales y produce refs
   `actions://` solo cuando el resumen global es PASS.
