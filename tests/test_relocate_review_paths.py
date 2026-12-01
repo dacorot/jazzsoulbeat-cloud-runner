@@ -67,6 +67,26 @@ class RelocateReviewPathsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 relocate(ledger, source, destination, root)
 
+    def test_relocation_blocks_missing_declared_quality_receipt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            destination = root / "destination"
+            source.mkdir()
+            destination.mkdir()
+            source_file = source / "candidate.mp3"
+            source_file.write_bytes(b"original")
+            target_file = destination / "candidate.mp3"
+            target_file.write_bytes(source_file.read_bytes())
+            ledger = destination / "ledger.json"
+            ledger.write_text(json.dumps({"requests": {"r": {
+                "artifact": str(source_file),
+                "artifact_sha256": hashlib.sha256(source_file.read_bytes()).hexdigest(),
+                "quality_evaluation_receipt": str(source / "missing.json"),
+            }}}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "relocated artifact is missing"):
+                relocate(ledger, source, destination, root)
+
 
 if __name__ == "__main__":
     unittest.main()
