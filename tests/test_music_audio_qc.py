@@ -42,6 +42,9 @@ class TechnicalAudioQATests(unittest.TestCase):
             "provider": "ACE-Step",
             "owner_authorization_ref": "owner-ace-step-free-route-20261130",
             "source_run_id": "run-123",
+            "feedback_loop_status": "REQUIRED_BEFORE_ADMISSION",
+            "feedback_ledger_required": True,
+            "max_feedback_retries": 2,
             "rights": {
                 "ownership_verified": False,
                 "contributors_verified": False,
@@ -81,6 +84,9 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
         self.assertFalse(report["rights"]["ownership_verified"])
+        self.assertEqual(report["feedback_loop_status"], "REQUIRED_BEFORE_ADMISSION")
+        self.assertTrue(report["feedback_ledger_required"])
+        self.assertEqual(report["max_feedback_retries"], 2)
 
     def test_blank_genre_signature_blocks(self):
         self.report["genre_signature"] = "   "
