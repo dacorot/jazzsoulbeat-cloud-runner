@@ -47,9 +47,15 @@ def validate(token: str, environ: dict[str, str] | None = None) -> dict[str, Any
         if not value or str(claims.get(key, "")) != value:
             raise PermissionError(f"oidc_claim_mismatch:{key}")
     workflow_ref = str(claims.get("workflow_ref", ""))
-    if not workflow_ref.endswith("/.github/workflows/private-cloud-agent.yml@"
-                                  + env.get("GITHUB_SHA", "")):
+    expected_workflow_prefix = (
+        "dacorot/jazzsoulbeat-cloud-runner/"
+        ".github/workflows/private-cloud-agent.yml@"
+    )
+    if not workflow_ref.startswith(expected_workflow_prefix):
         raise PermissionError("oidc_workflow_ref_mismatch")
+    workflow_sha = str(claims.get("workflow_sha", ""))
+    if workflow_sha and workflow_sha != env.get("GITHUB_SHA", ""):
+        raise PermissionError("oidc_workflow_sha_mismatch")
     if env.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise PermissionError("runner_environment_not_github_hosted")
     if env.get("RUNNER_OS") != "Linux" or env.get("RUNNER_ARCH") != "X64":
