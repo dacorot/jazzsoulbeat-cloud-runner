@@ -19,8 +19,8 @@ from jwt import PyJWKClient
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE = "https://github.com/dacorot/jazzsoulbeat-cloud-runner"
 EXPECTED_REPOSITORY = "dacorot/jazzsoulbeat-cloud-runner"
-EXPECTED_REPOSITORY_ID = "1449599257"
-EXPECTED_AGENT_SHA = "06e61c0715d5ff3ab4c656226c5a63c0c97438e3"
+EXPECTED_REPOSITORY_ID = "1450813984"
+EXPECTED_AGENT_SHA = "47fa8e218d001289b68a6dce7caa4c84660c390f"
 OIDC_JWKS_URL = OIDC_ISSUER + "/.well-known/jwks"
 ALLOWED_ALGORITHMS = ("RS256",)
 
