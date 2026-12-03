@@ -1,28 +1,28 @@
 name: Private agent preflight (no upload)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "PRIVATE_AGENT_PREFLIGHT_START.md"
-  schedule:
-    # Every six hours, staggered: 21:00, 03:00, 09:00 and 15:00 Colombia time. PDCA and KPI state are persisted after each pulse; safety-event tracking and three-layer memory are regression-tested.
-    - cron: "0 2,8,14,20 * * *"
+
 permissions:
   contents: read
+
 concurrency:
   group: jazz-soul-beat-shared-private-drive-state
   cancel-in-progress: false
+
 jobs:
   validate:
     name: Reusable private-agent QA
     uses: ./.github/workflows/reusable-private-agent.yml
     with:
       agent_repository: dacorot/jazzsoulbeat-agent
-      agent_ref: fix/real-music-and-cinematic-motion
+      # Pin the QA runner to the protected immutable revision. A branch ref is
+      # not acceptable for JSB-C02 because it can change between dispatches.
+      agent_ref: fe879eadcd787015220673ecde4cc1a6909b1c83
       python_version: "3.11"
     secrets:
       PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
       DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
 
-# 2026-11-14: regression validation for scoped original-music Drive persistence and review-only sync boundaries.
+# JSB-C02: manual, media-free QA only. Production/evaluation dispatches require
+# the separately governed checkpoint and executor identity; this workflow does
+# not authorize them.
