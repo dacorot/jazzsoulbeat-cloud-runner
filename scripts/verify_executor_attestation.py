@@ -20,7 +20,7 @@ OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 OIDC_AUDIENCE = "https://github.com/dacorot/jazzsoulbeat-cloud-runner"
 EXPECTED_REPOSITORY = "dacorot/jazzsoulbeat-cloud-runner"
 EXPECTED_REPOSITORY_ID = "1449599257"
-EXPECTED_AGENT_SHA = "e38d3c4e4744eb08714603eb460087c4d5ffb401"
+EXPECTED_AGENT_SHA = "06e61c0715d5ff3ab4c656226c5a63c0c97438e3"
 OIDC_JWKS_URL = OIDC_ISSUER + "/.well-known/jwks"
 ALLOWED_ALGORITHMS = ("RS256",)
 
