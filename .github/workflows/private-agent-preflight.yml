@@ -17,7 +17,7 @@ jobs:
       agent_repository: dacorot/jazzsoulbeat-agent
       # Pin the QA runner to the protected immutable revision. A branch ref is
       # not acceptable for JSB-C02 because it can change between dispatches.
-      agent_ref: fe879eadcd787015220673ecde4cc1a6909b1c83
+      agent_ref: e38d3c4e4744eb08714603eb460087c4d5ffb401
       python_version: "3.11"
     secrets:
       PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
