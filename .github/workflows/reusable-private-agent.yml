@@ -79,11 +79,23 @@ jobs:
             exit 1
           fi
           forbidden_qa_push="$(printf 'drive-push-%s' 'qa')"
-          if grep -nE "main\\.py[[:space:]]+self-test|$forbidden_qa_push" "$workflow_file"; then
-            echo "::error::Synthetic media generation or QA-media persistence is forbidden in preflight."
-            exit 1
-          fi
-          echo "PASS: no synthetic media generation or QA-media persistence commands."
+          set +e
+          grep -nE "main\\.py[[:space:]]+self-test|$forbidden_qa_push" "$workflow_file"
+          grep_status=$?
+          set -e
+          case "$grep_status" in
+            0)
+              echo "::error::Synthetic media generation or QA-media persistence is forbidden in preflight."
+              exit 1
+              ;;
+            1)
+              echo "PASS: no synthetic media generation or QA-media persistence commands."
+              ;;
+            *)
+              echo "::error::Unable to inspect the controller workflow (grep exit $grep_status)."
+              exit "$grep_status"
+              ;;
+          esac
       - name: Compile and run media-free unit tests
         id: tests
         working-directory: agent
