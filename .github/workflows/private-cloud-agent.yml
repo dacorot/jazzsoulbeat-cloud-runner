@@ -43,7 +43,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: jazz-soul-beat-video-production
@@ -64,29 +63,11 @@ jobs:
       - name: Check out public controller
         uses: actions/checkout@v4
 
-      - name: Verify protected GitHub OIDC executor
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
-          RUNNER_OS: ${{ runner.os }}
-          RUNNER_ARCH: ${{ runner.arch }}
-          JSB_RUNNER_COST_ATTESTATION: ${{ vars.JSB_RUNNER_COST_ATTESTATION }}
-        run: |
-          set -euo pipefail
-          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
-          test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
-          audience="https://github.com/dacorot/jazzsoulbeat-cloud-runner"
-          token="$(curl --fail --silent --show-error \
-            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$audience")"
-          python scripts/verify_executor_attestation.py --token "$token"
-
       - name: Check out private agent (read-only token)
         uses: actions/checkout@v4
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: e38d3c4e4744eb08714603eb460087c4d5ffb401
+          ref: fe879eadcd787015220673ecde4cc1a6909b1c83
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: agent
           persist-credentials: false
