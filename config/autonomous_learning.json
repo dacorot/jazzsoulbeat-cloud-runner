@@ -5,7 +5,7 @@
   "min_duration_seconds": 180,
   "allowed_license_prefixes": ["CC0", "CC BY"],
   "primary_domains": ["ketsa.uk", "incompetech.com"],
-  "target_genres": ["jazz", "smooth jazz", "soft jazz", "lofi", "lo-fi"],
+  "target_genres": ["jazz", "smooth jazz", "soft jazz", "soul", "soft soul", "instrumental soul", "lofi", "lo-fi"],
   "reject_terms": ["funk", "funky", "groove", "jazz-funk", "dance", "party", "disco", "shuffle", "swing", "vocal", "voice", "lyrics", "remix", "mashup", "sample pack", "live concert"],
   "feature_order": ["primary_source", "license_allowed", "hash_verified", "technical_ok", "instrumental", "editorial_match", "duration_ok", "forbidden_term"],
   "hard_requirements": ["primary_source", "license_allowed", "hash_verified", "technical_ok", "instrumental", "editorial_match", "duration_ok"],
