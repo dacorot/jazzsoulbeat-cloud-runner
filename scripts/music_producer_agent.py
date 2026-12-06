@@ -7,6 +7,7 @@ from scripts.music_briefs import GENRE_SIGNATURES, choose_brief, choose_genre_br
 from pathlib import Path
 from datetime import datetime, timezone
 
+CATEGORY_GENRE = {"work_study": "soft_jazz", "coffee_time": "soft_jazz", "sleep": "soft_soul", "chill": "soft_lofi", "christian_jazz_worship": "soft_jazz"}
 OUT = Path("music-production")
 AUDIO = OUT / "generated"
 OUT.mkdir(exist_ok=True)
@@ -214,7 +215,7 @@ def main():
         "title": brief.title,
         "category": brief.slug,
         "genre": genre or "jazz_soul",
-        "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
+        "genre_signature": GENRE_SIGNATURES.get(genre or CATEGORY_GENRE.get(brief.slug, ""), ""),
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,
