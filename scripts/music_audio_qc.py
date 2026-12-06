@@ -149,6 +149,7 @@ def main() -> int:
             "youtube_upload": "NOT_ATTEMPTED",
         }
         success = False
+        print("QA_BLOCK_REASON: " + str(exc)[:700], file=sys.stderr)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in outcome.items() if k != "error"}, ensure_ascii=False))
