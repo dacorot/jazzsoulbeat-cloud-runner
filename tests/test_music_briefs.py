@@ -56,6 +56,16 @@ class MusicBriefTests(unittest.TestCase):
             self.assertIn("no cover", b.prompt(360))
         self.assertEqual(len({b.prompt(360) for b in slots}), 3)
 
+    def test_section_plans_are_distinct_and_legacy_briefs_unchanged(self):
+        slots = [choose_composition_brief(i, "jazz") for i in ("J01", "J02", "J03")]
+        self.assertEqual(len({b.section_plan for b in slots}), 3)
+        for brief in slots:
+            self.assertEqual(len(brief.section_plan), 6)
+            self.assertIn("Section plan: " + "; ".join(brief.section_plan), brief.prompt(360))
+        for brief in BRIEFS.values():
+            self.assertEqual(brief.section_plan, ())
+            self.assertNotIn("Section plan:", brief.prompt(360))
+
     def test_unknown_or_wrong_genre_composition_is_not_replaced(self):
         for composition_id, genre in (("J99", "jazz"), ("J01", "soul"), ("J01", ""), ("../J01", "jazz")):
             with self.subTest(composition_id=composition_id, genre=genre), self.assertRaises(ValueError):
