@@ -245,6 +245,8 @@ def main():
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, GENRE_SIGNATURES.get(CATEGORY_GENRE.get(brief.slug, ""), "")),
         "composition_brief_id": composition_id or None,
+        "planned_sections": list(brief.section_plan),
+        "section_evaluation_status": "PENDING_AUDIO_EVALUATION" if brief.section_plan else "NOT_PLANNED",
         "prompt_sha256": prompt_sha256,
         "base_prompt_sha256": base_prompt_sha256,
         "correction_sha256": correction_sha256,
