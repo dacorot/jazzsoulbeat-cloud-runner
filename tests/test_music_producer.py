@@ -124,6 +124,41 @@ class ProducerTests(unittest.TestCase):
             report = json.loads((self.producer.OUT / "production_report.json").read_text())
             self.assertEqual(report["status"], "blocked_invalid_brief")
 
+    def test_complete_feedback_reaches_provider_and_receipt(self):
+        source = Path(self.temp.name) / "feedback-fixture.mp3"
+        source.write_bytes(b"mock fixture bytes" * 9000)
+        probe = {"format": {"duration": "360"}, "streams": [{"codec_type": "audio"}]}
+        captures, reports = [], []
+        for correction in ("Keep the bass warm; soften the sax attack.",
+                           "Reduce sax brightness; preserve the bass and soft opening."):
+            with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
+                                        "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": correction}), \
+                 self.fake_client(result=source, captured=captures), \
+                 patch.object(self.producer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                     args=["ffprobe"], returncode=0, stdout=json.dumps(probe))):
+                self.assertEqual(self.producer.main(), 0)
+            report = json.loads((self.producer.OUT / "production_report.json").read_text())
+            self.assertEqual(captures[-1][0][1], report["prompt"])
+            self.assertTrue(report["prompt"].endswith(correction))
+            self.assertEqual(report["correction_sha256"], hashlib.sha256(correction.encode("utf-8")).hexdigest())
+            self.assertEqual(report["correction_characters"], len(correction))
+            self.assertEqual(report["feedback_audio_effect_status"], "PENDING_AGENT_EVALUATION")
+            self.assertFalse(report["creative_approval"])
+            reports.append(report)
+        self.assertEqual(reports[0]["composition_brief_id"], reports[1]["composition_brief_id"])
+        self.assertEqual(reports[0]["base_prompt_sha256"], reports[1]["base_prompt_sha256"])
+        self.assertNotEqual(reports[0]["prompt_sha256"], reports[1]["prompt_sha256"])
+        self.assertNotEqual(reports[0]["correction_sha256"], reports[1]["correction_sha256"])
+
+    def test_overlong_feedback_fails_before_provider_without_truncation(self):
+        with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
+                                    "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": "x" * 401}), \
+             patch.dict(sys.modules, {"gradio_client": None}):
+            self.assertEqual(self.producer.main(), 1)
+        report = json.loads((self.producer.OUT / "production_report.json").read_text())
+        self.assertEqual(report["status"], "blocked_invalid_brief")
+        self.assertIn("refusing truncation", report["details"]["reason"])
+
     def test_corrupt_audio_fails_closed_and_removes_candidate(self):
         source = Path(self.temp.name) / "fake.mp3"
         source.write_bytes(b"not audio" * 20000)

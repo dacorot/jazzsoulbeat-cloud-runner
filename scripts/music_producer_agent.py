@@ -47,15 +47,20 @@ def main():
         model = os.getenv("ACE_STEP_MODEL", "acestep-v15-turbo")
         if model not in {"acestep-v15-turbo", "acestep-v15-xl-turbo"}:
             raise ValueError("Only vetted free ACE-Step turbo models are permitted.")
-        prompt = brief.prompt(duration)
-        # Feedback Loop: a versioned correction must reach the engine prompt; otherwise block before dispatch.
+        base_prompt = brief.prompt(duration)
+        prompt = base_prompt
+        # Preserve the complete normalized correction. Never silently truncate
+        # musical feedback; the private queue retains its cross-run hash check.
         correction = os.getenv("MUSIC_CORRECTION", "").strip()
         if correction:
-            if correction in prompt:
+            if len(correction) > 400:
+                raise ValueError("correction exceeds 400 characters; refusing truncation")
+            if correction in base_prompt:
                 raise ValueError("correction already present; refusing identical prompt")
-            prompt = prompt + " Correction (must be applied): " + correction[:400]
-            if correction[:400] not in prompt:
-                raise ValueError("correction did not reach the prompt")
+            prompt = base_prompt + " Correction (must be applied): " + correction
+        base_prompt_sha256 = hashlib.sha256(base_prompt.encode("utf-8")).hexdigest()
+        correction_sha256 = hashlib.sha256(correction.encode("utf-8")).hexdigest() if correction else None
+        prompt_sha256 = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
     except (TypeError, ValueError) as exc:
         return fail(
             "blocked_invalid_brief",
@@ -232,7 +237,12 @@ def main():
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, GENRE_SIGNATURES.get(CATEGORY_GENRE.get(brief.slug, ""), "")),
         "composition_brief_id": composition_id or None,
-        "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+        "prompt_sha256": prompt_sha256,
+        "base_prompt_sha256": base_prompt_sha256,
+        "correction_sha256": correction_sha256,
+        "correction_characters": len(correction),
+        # This attests to the submitted text, not an audible improvement.
+        "feedback_audio_effect_status": "PENDING_AGENT_EVALUATION" if correction else "NOT_REQUESTED",
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,
