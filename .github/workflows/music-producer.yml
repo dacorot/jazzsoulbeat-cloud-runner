@@ -95,6 +95,18 @@ jobs:
         run: |
           python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
 
+      - name: Produce admission copy at -1 dBTP after QA
+        if: ${{ steps.generate_music.outcome == 'success' }}
+        run: |
+          set -e
+          SRC=$(ls music-production/generated/candidate.* | head -1)
+          OUT=music-production/generated/candidate_adm.mp3
+          ffmpeg -nostdin -y -v error -i "$SRC" -af "alimiter=limit=0.85:level=disabled" -ar 48000 -ac 2 -c:a libmp3lame -b:a 320k "$OUT"
+          SHA=$(sha256sum "$OUT" | cut -d' ' -f1)
+          PEAK=$(ffmpeg -nostdin -i "$OUT" -af volumedetect -f null - 2>&1 | grep max_volume | awk '{print $5}')
+          printf '{"source":"%s","admission_copy":"%s","sha256":"%s","max_volume_db":%s,"limiter":"alimiter limit 0.85"}\n' "$(basename "$SRC")" "$(basename "$OUT")" "$SHA" "${PEAK:-0}" > music-production/admission_copy.json
+          cat music-production/admission_copy.json
+
       - name: Checkout private agent for private Drive persistence
         if: always()
         uses: actions/checkout@v4
