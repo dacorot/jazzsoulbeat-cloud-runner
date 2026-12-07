@@ -150,6 +150,35 @@ class ProducerTests(unittest.TestCase):
         self.assertNotEqual(reports[0]["prompt_sha256"], reports[1]["prompt_sha256"])
         self.assertNotEqual(reports[0]["correction_sha256"], reports[1]["correction_sha256"])
 
+    def test_feedback_parent_requires_valid_lineage_before_provider(self):
+        for parent, correction, slot in (("bad", "Soften sax", "J01"),
+                                         ("a" * 64, "", "J01"),
+                                         ("a" * 64, "Soften sax", "")):
+            with self.subTest(parent=parent, correction=correction, slot=slot), \
+                 patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": slot,
+                                         "MUSIC_CORRECTION": correction,
+                                         "MUSIC_FEEDBACK_PARENT_SHA256": parent}), \
+                 patch.dict(sys.modules, {"gradio_client": None}):
+                self.assertEqual(self.producer.main(), 1)
+            report = json.loads((self.producer.OUT / "production_report.json").read_text())
+            self.assertIn("feedback lineage requires", report["details"]["reason"])
+
+    def test_feedback_parent_is_recorded_without_claiming_improvement(self):
+        source = Path(self.temp.name) / "lineage-fixture.mp3"
+        source.write_bytes(b"mock fixture bytes" * 9000)
+        probe = {"format": {"duration": "360"}, "streams": [{"codec_type": "audio"}]}
+        with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
+                                    "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": "Soften sax",
+                                    "MUSIC_FEEDBACK_PARENT_SHA256": "a" * 64}), \
+             self.fake_client(result=source), \
+             patch.object(self.producer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                 args=["ffprobe"], returncode=0, stdout=json.dumps(probe))):
+            self.assertEqual(self.producer.main(), 0)
+        report = json.loads((self.producer.OUT / "production_report.json").read_text())
+        self.assertEqual(report["feedback_parent_sha256"], "a" * 64)
+        self.assertEqual(report["feedback_lineage_status"], "PENDING_INDEPENDENT_COMPARISON")
+        self.assertFalse(report["creative_approval"])
+
     def test_overlong_feedback_fails_before_provider_without_truncation(self):
         with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
                                     "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": "x" * 401}), \
