@@ -41,6 +41,14 @@ def main():
         if model not in {"acestep-v15-turbo", "acestep-v15-xl-turbo"}:
             raise ValueError("Only vetted free ACE-Step turbo models are permitted.")
         prompt = brief.prompt(duration)
+        # Feedback Loop: a versioned correction must reach the engine prompt; otherwise block before dispatch.
+        correction = os.getenv("MUSIC_CORRECTION", "").strip()
+        if correction:
+            if correction in prompt:
+                raise ValueError("correction already present; refusing identical prompt")
+            prompt = prompt + " Correction (must be applied): " + correction[:400]
+            if correction[:400] not in prompt:
+                raise ValueError("correction did not reach the prompt")
     except (TypeError, ValueError) as exc:
         return fail(
             "blocked_invalid_brief",
