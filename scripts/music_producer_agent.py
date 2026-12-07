@@ -251,11 +251,15 @@ def main():
         "correction_characters": len(correction),
         "feedback_parent_sha256": feedback_parent_sha256 or None,
         "feedback_lineage_status": (
-            "PENDING_INDEPENDENT_COMPARISON" if feedback_parent_sha256
+            "IDENTICAL_AUDIO_NO_IMPROVEMENT" if feedback_parent_sha256 == audio_sha256
+            else "PENDING_INDEPENDENT_COMPARISON" if feedback_parent_sha256
             else "UNLINKED_CORRECTION" if correction else "NOT_REQUESTED"
         ),
         # This attests to the submitted text, not an audible improvement.
-        "feedback_audio_effect_status": "PENDING_AGENT_EVALUATION" if correction else "NOT_REQUESTED",
+        "feedback_audio_effect_status": (
+            "IDENTICAL_AUDIO_NO_IMPROVEMENT" if feedback_parent_sha256 == audio_sha256
+            else "PENDING_AGENT_EVALUATION" if correction else "NOT_REQUESTED"
+        ),
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,
