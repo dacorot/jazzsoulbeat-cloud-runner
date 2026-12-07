@@ -128,19 +128,19 @@ JAZZ_COMPOSITION_BRIEFS = {
         "soft_jazz", "Luz de la última mesa", 64, "F major",
         "Intimate acoustic piano lead, upright bass with a warm sustained body, brushed drums and restrained alto saxophone responses.",
         "Expanded AABA form: an original spacious motif, varied A phrases, a contrasting relative-minor bridge, piano development, a transformed reprise and a resolved coda. Use extended ii-V-I harmony and changing inner voices.",
-        "Quiet late-night jazz ballad, human phrasing, breathing space and gentle dynamics. Avoid a repetitive four-bar accompaniment.",
+        "Quiet late-night jazz ballad, human phrasing, breathing space and gentle dynamics. Avoid a repetitive four-bar accompaniment. Let sax phrases breathe with short rests, restrained vibrato and rounded attacks; piano answers rather than doubling the lead.",
     ),
     "J02": Brief(
         "soft_jazz", "Calles de papel", 68, "D minor",
         "Warm hollowbody jazz guitar lead, soft piano comping, upright bass and brushed drums; no horn lead.",
         "Original minor-key theme, melodic variation, ii-half-diminished-V-i movement, contrasting major-key development, conversational guitar and piano responses, transformed reprise and a natural coda.",
-        "Relaxed straight-eighth pocket, expressive guitar articulation and full-bodied accompaniment, no bossa or driving groove.",
+        "Relaxed straight-eighth pocket, expressive guitar articulation and full-bodied accompaniment, no bossa or driving groove. Alternate single-note guitar phrases with sparse chordal answers; vary note lengths and leave space for the bass.",
     ),
     "J03": Brief(
         "soft_jazz", "Después de la lluvia", 72, "E flat major",
         "Acoustic piano and mellow vibraphone in dialogue, upright bass and delicate brushes; use piano alone for the lead if a convincing vibraphone timbre is unavailable.",
         "Developed ABAC form with a new melodic motif, secondary dominants, contrasting harmonic color, piano and vibraphone exchanges, varied return and a gentle resolved ending.",
-        "Soft chamber-like jazz, warm resonance, restrained accents and subtle dynamic development without an upbeat shuffle.",
+        "Soft chamber-like jazz, warm resonance, restrained accents and subtle dynamic development without an upbeat shuffle. Keep mallet attacks soft and decay natural; avoid overlapping sustained notes that obscure the piano.",
     ),
 }
 
