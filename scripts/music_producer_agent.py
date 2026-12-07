@@ -3,7 +3,8 @@
 import hashlib, json, math, os, shutil, subprocess, sys
 from urllib.parse import urlparse
 
-from scripts.music_briefs import GENRE_SIGNATURES, choose_brief, choose_genre_brief
+from scripts.music_briefs import (GENRE_SIGNATURES, choose_brief, choose_genre_brief,
+                                  choose_composition_brief)
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -36,7 +37,13 @@ def main():
         raw_duration = os.getenv("MUSIC_DURATION_SECONDS", str(DEFAULT_DURATION_SECONDS))
         duration = int(raw_duration)
         genre = os.getenv("MUSIC_GENRE", "").strip().lower()
-        brief = choose_genre_brief(genre) if genre else choose_brief(os.getenv("MUSIC_CATEGORY", "coffee_time"))
+        composition_id = os.getenv("MUSIC_BRIEF_ID", "").strip()
+        if composition_id:
+            # The private queue selects a stable composition ID. Never silently
+            # fall back to the generic genre template for an unknown ID.
+            brief = choose_composition_brief(composition_id, genre)
+        else:
+            brief = choose_genre_brief(genre) if genre else choose_brief(os.getenv("MUSIC_CATEGORY", "coffee_time"))
         model = os.getenv("ACE_STEP_MODEL", "acestep-v15-turbo")
         if model not in {"acestep-v15-turbo", "acestep-v15-xl-turbo"}:
             raise ValueError("Only vetted free ACE-Step turbo models are permitted.")
@@ -223,7 +230,9 @@ def main():
         "title": brief.title,
         "category": brief.slug,
         "genre": genre or "jazz_soul",
-        "genre_signature": GENRE_SIGNATURES.get(genre or CATEGORY_GENRE.get(brief.slug, ""), ""),
+        "genre_signature": GENRE_SIGNATURES.get(brief.slug, GENRE_SIGNATURES.get(CATEGORY_GENRE.get(brief.slug, ""), "")),
+        "composition_brief_id": composition_id or None,
+        "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
         "file": str(target),
         "bytes": target.stat().st_size,

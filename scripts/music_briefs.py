@@ -120,6 +120,39 @@ GENRE_BRIEFS = {
     ),
 }
 
+# Explicit composition slots for the first jazz batch. The caller selects the
+# slot from its existing private queue; retrying a slot is a revision, not a
+# new composition. These are creative directions, not proof of audible variety.
+JAZZ_COMPOSITION_BRIEFS = {
+    "J01": Brief(
+        "soft_jazz", "Luz de la última mesa", 64, "F major",
+        "Intimate acoustic piano lead, upright bass with a warm sustained body, brushed drums and restrained alto saxophone responses.",
+        "Expanded AABA form: an original spacious motif, varied A phrases, a contrasting relative-minor bridge, piano development, a transformed reprise and a resolved coda. Use extended ii-V-I harmony and changing inner voices.",
+        "Quiet late-night jazz ballad, human phrasing, breathing space and gentle dynamics. Avoid a repetitive four-bar accompaniment.",
+    ),
+    "J02": Brief(
+        "soft_jazz", "Calles de papel", 68, "D minor",
+        "Warm hollowbody jazz guitar lead, soft piano comping, upright bass and brushed drums; no horn lead.",
+        "Original minor-key theme, melodic variation, ii-half-diminished-V-i movement, contrasting major-key development, conversational guitar and piano responses, transformed reprise and a natural coda.",
+        "Relaxed straight-eighth pocket, expressive guitar articulation and full-bodied accompaniment, no bossa or driving groove.",
+    ),
+    "J03": Brief(
+        "soft_jazz", "Después de la lluvia", 72, "E flat major",
+        "Acoustic piano and mellow vibraphone in dialogue, upright bass and delicate brushes; use piano alone for the lead if a convincing vibraphone timbre is unavailable.",
+        "Developed ABAC form with a new melodic motif, secondary dominants, contrasting harmonic color, piano and vibraphone exchanges, varied return and a gentle resolved ending.",
+        "Soft chamber-like jazz, warm resonance, restrained accents and subtle dynamic development without an upbeat shuffle.",
+    ),
+}
+
+
+def choose_composition_brief(composition_id: str, genre: str) -> Brief:
+    if genre != "jazz":
+        raise ValueError("The initial composition slots are for jazz only.")
+    if not isinstance(composition_id, str) or composition_id not in JAZZ_COMPOSITION_BRIEFS:
+        raise ValueError("Unknown composition brief ID.")
+    return JAZZ_COMPOSITION_BRIEFS[composition_id]
+
+
 def choose_brief(slug: str) -> Brief:
     if not isinstance(slug, str) or slug not in BRIEFS:
         raise ValueError("Unsupported music category. Must be one of: " + ", ".join(BRIEFS))

@@ -1,7 +1,8 @@
 """Musical brief contracts: genre identity, real song form, safe original-only prompts."""
 import unittest
 
-from scripts.music_briefs import BRIEFS, choose_brief
+from scripts.music_briefs import (BRIEFS, JAZZ_COMPOSITION_BRIEFS, choose_brief,
+                                  choose_composition_brief)
 
 
 class MusicBriefTests(unittest.TestCase):
@@ -43,6 +44,22 @@ class MusicBriefTests(unittest.TestCase):
             self.assertTrue(all(t not in p for t in forbidden))
             self.assertNotIn("©", p)
             self.assertIn("not background music created by looping", p)
+
+    def test_composition_slots_have_distinct_musical_directions(self):
+        self.assertEqual(set(JAZZ_COMPOSITION_BRIEFS), {"J01", "J02", "J03"})
+        slots = [choose_composition_brief(i, "jazz") for i in ("J01", "J02", "J03")]
+        for field in ("title", "bpm", "key", "ensemble", "arrangement"):
+            self.assertEqual(len({getattr(b, field) for b in slots}), 3)
+        for b in slots:
+            self.assertIn("360-second original", b.prompt(360))
+            self.assertIn("Authentic soft jazz identity", b.prompt(360))
+            self.assertIn("no cover", b.prompt(360))
+        self.assertEqual(len({b.prompt(360) for b in slots}), 3)
+
+    def test_unknown_or_wrong_genre_composition_is_not_replaced(self):
+        for composition_id, genre in (("J99", "jazz"), ("J01", "soul"), ("J01", ""), ("../J01", "jazz")):
+            with self.subTest(composition_id=composition_id, genre=genre), self.assertRaises(ValueError):
+                choose_composition_brief(composition_id, genre)
 
 
 if __name__ == "__main__":

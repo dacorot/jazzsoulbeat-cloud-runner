@@ -29,7 +29,7 @@ class ProducerTests(unittest.TestCase):
         os.chdir(self.previous_cwd)
         self.temp.cleanup()
 
-    def fake_client(self, *, api=True, result=None, error=None):
+    def fake_client(self, *, api=True, result=None, error=None, captured=None):
         class Client:
             def __init__(self, *args, **kwargs):
                 pass
@@ -56,6 +56,8 @@ class ProducerTests(unittest.TestCase):
                 }
 
             def predict(self, *args, **kwargs):
+                if captured is not None:
+                    captured.append((args, kwargs))
                 if error is not None:
                     raise error
                 return str(result)
@@ -86,6 +88,41 @@ class ProducerTests(unittest.TestCase):
             report["sha256"],
             hashlib.sha256((self.producer.AUDIO / "candidate.mp3").read_bytes()).hexdigest(),
         )
+
+    def test_distinct_composition_slots_reach_actual_provider_arguments(self):
+        source = Path(self.temp.name) / "fixture.mp3"
+        source.write_bytes(b"mock fixture bytes" * 9000)
+        probe = {"format": {"duration": "360"}, "streams": [{"codec_type": "audio"}]}
+        captures, reports = [], []
+        for slot in ("J01", "J02", "J03"):
+            with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": slot,
+                                        "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": ""}), \
+                 self.fake_client(result=source, captured=captures), \
+                 patch.object(self.producer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                     args=["ffprobe"], returncode=0, stdout=json.dumps(probe))):
+                self.assertEqual(self.producer.main(), 0)
+            report = json.loads((self.producer.OUT / "production_report.json").read_text())
+            self.assertEqual(report["composition_brief_id"], slot)
+            self.assertTrue(report["genre_signature"])
+            self.assertFalse(report["eligible_for_video_assembly"])
+            self.assertEqual(report["prompt_sha256"], hashlib.sha256(report["prompt"].encode("utf-8")).hexdigest())
+            reports.append(report)
+        self.assertEqual(len(captures), 3)
+        # Fake endpoint order: selected_model, prompt, lyrics, BPM, key, duration...
+        self.assertEqual([c[0][3] for c in captures], [64, 68, 72])
+        self.assertEqual([c[0][4] for c in captures], ["F major", "D minor", "E flat major"])
+        self.assertEqual([c[0][5] for c in captures], [360, 360, 360])
+        self.assertEqual([c[0][1] for c in captures], [r["prompt"] for r in reports])
+        self.assertEqual(len({r["prompt_sha256"] for r in reports}), 3)
+
+    def test_invalid_composition_id_blocks_before_provider(self):
+        for slot, genre in (("J99", "jazz"), ("J01", "soul")):
+            with self.subTest(slot=slot, genre=genre), patch.dict(
+                    os.environ, {"MUSIC_GENRE": genre, "MUSIC_BRIEF_ID": slot}), \
+                 patch.dict(sys.modules, {"gradio_client": None}):
+                self.assertEqual(self.producer.main(), 1)
+            report = json.loads((self.producer.OUT / "production_report.json").read_text())
+            self.assertEqual(report["status"], "blocked_invalid_brief")
 
     def test_corrupt_audio_fails_closed_and_removes_candidate(self):
         source = Path(self.temp.name) / "fake.mp3"
