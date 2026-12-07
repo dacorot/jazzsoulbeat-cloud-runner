@@ -161,19 +161,6 @@ def main():
         except OSError:
             continue
 
-    if target:
-        # Peak control: keep true peak at or below -1 dBTP (linear 0.89) before hashing.
-        limited = AUDIO / "candidate_limited.mp3"
-        lim = subprocess.run(
-            ["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(target),
-             "-af", "alimiter=limit=0.85:level=disabled", "-ar", "48000", "-ac", "2",
-             "-c:a", "libmp3lame", "-b:a", "320k", str(limited)],
-            capture_output=True, text=True, timeout=300,
-        )
-        if lim.returncode == 0 and limited.exists() and limited.stat().st_size > 100_000:
-            target.unlink(missing_ok=True)
-            limited.rename(target)
-
     if not target:
         preview = str(result)[:2500]
         if "Expected all tensors to be on the same device" in preview:
