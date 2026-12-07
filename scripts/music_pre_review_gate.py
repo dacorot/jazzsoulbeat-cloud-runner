@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 REQUIRED_GENRES = {"jazz", "soul", "lofi"}
@@ -22,6 +23,14 @@ def main() -> int:
         errors.append(f"cannot_read_gate_inputs:{exc}")
         report, technical = {}, {}
 
+    if not isinstance(report, dict) or not isinstance(technical, dict):
+        errors.append("gate_inputs_must_be_objects")
+        report, technical = {}, {}
+    candidate_sha = report.get("sha256")
+    if (not isinstance(candidate_sha, str)
+            or re.fullmatch(r"[0-9a-f]{64}", candidate_sha) is None
+            or technical.get("sha256") != candidate_sha):
+        errors.append("technical_candidate_sha_mismatch")
     if technical.get("status") != "PASS_TECHNICAL_AUDIO_ONLY":
         errors.append("technical_gate_not_passed")
     if report.get("status") != "generated_audio_needs_human_review":
@@ -57,6 +66,7 @@ def main() -> int:
             "genre_authenticity_not_automatically_certified",
         ],
         "errors": errors,
+        "candidate_sha256": candidate_sha if not errors else None,
         "human_review_required": True,
         "creative_approval": False,
         "eligible_for_video_assembly": False,
