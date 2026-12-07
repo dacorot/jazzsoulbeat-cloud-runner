@@ -52,6 +52,14 @@ def main():
         # Preserve the complete normalized correction. Never silently truncate
         # musical feedback; the private queue retains its cross-run hash check.
         correction = os.getenv("MUSIC_CORRECTION", "").strip()
+        # Optional lineage from the existing private queue. A hash identifies
+        # the comparison target; it does not attest to its rights or quality.
+        feedback_parent_sha256 = os.getenv("MUSIC_FEEDBACK_PARENT_SHA256", "").strip().lower()
+        if feedback_parent_sha256:
+            if (not correction or not composition_id
+                    or len(feedback_parent_sha256) != 64
+                    or any(c not in "0123456789abcdef" for c in feedback_parent_sha256)):
+                raise ValueError("feedback lineage requires correction, composition ID and valid parent SHA")
         if correction:
             if len(correction) > 400:
                 raise ValueError("correction exceeds 400 characters; refusing truncation")
@@ -241,6 +249,11 @@ def main():
         "base_prompt_sha256": base_prompt_sha256,
         "correction_sha256": correction_sha256,
         "correction_characters": len(correction),
+        "feedback_parent_sha256": feedback_parent_sha256 or None,
+        "feedback_lineage_status": (
+            "PENDING_INDEPENDENT_COMPARISON" if feedback_parent_sha256
+            else "UNLINKED_CORRECTION" if correction else "NOT_REQUESTED"
+        ),
         # This attests to the submitted text, not an audible improvement.
         "feedback_audio_effect_status": "PENDING_AGENT_EVALUATION" if correction else "NOT_REQUESTED",
         "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
