@@ -80,7 +80,8 @@ def verify_audio(report_path: Path) -> dict:
         raise AudioQualityError(f"Invalid song duration: {duration!r}")
     if sample_rate < 22050 or channels not in (1, 2):
         raise AudioQualityError("Invalid sample rate or channel layout.")
-    if abs(duration - float(report.get("duration_actual_seconds", 0))) > 1.0:
+    reported_duration = float(report.get("duration_actual_seconds", 0))
+    if not math.isfinite(reported_duration) or abs(duration - reported_duration) > 1.0:
         raise AudioQualityError("Audio differs from probed duration in producer report.")
 
     analysis = run_media_command([
