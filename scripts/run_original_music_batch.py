@@ -100,7 +100,15 @@ def main():
                 "--output", str(pre_review_path),
             ], timeout=60).returncode
         run_dir = ROOT / "batch" / genre / f"candidate-{slot:03d}"
-        run_dir.mkdir(parents=True, exist_ok=True)
+        # Failed attempts must not overwrite earlier audio or evidence for a slot.
+        attempt = 1
+        while True:
+            try:
+                run_dir.mkdir(parents=True, exist_ok=False)
+                break
+            except FileExistsError:
+                attempt += 1
+                run_dir = ROOT / "batch" / genre / f"candidate-{slot:03d}-attempt-{attempt:03d}"
         for path in ROOT.glob("generated/*"):
             if path.is_file():
                 shutil.move(str(path), run_dir / path.name)
