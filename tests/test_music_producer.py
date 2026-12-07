@@ -179,6 +179,25 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(report["feedback_lineage_status"], "PENDING_INDEPENDENT_COMPARISON")
         self.assertFalse(report["creative_approval"])
 
+    def test_identical_feedback_audio_is_not_an_improvement(self):
+        source = Path(self.temp.name) / "same-audio.mp3"
+        source.write_bytes(b"mock fixture bytes" * 9000)
+        parent = hashlib.sha256(source.read_bytes()).hexdigest()
+        probe = {"format": {"duration": "360"}, "streams": [{"codec_type": "audio"}]}
+        with (
+            patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
+                                    "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": "Soften sax",
+                                    "MUSIC_FEEDBACK_PARENT_SHA256": parent}),
+            self.fake_client(result=source),
+            patch.object(self.producer.subprocess, "run", return_value=subprocess.CompletedProcess(
+                args=["ffprobe"], returncode=0, stdout=json.dumps(probe))),
+        ):
+            self.assertEqual(self.producer.main(), 0)
+        report = json.loads((self.producer.OUT / "production_report.json").read_text())
+        self.assertEqual(report["feedback_lineage_status"], "IDENTICAL_AUDIO_NO_IMPROVEMENT")
+        self.assertEqual(report["feedback_audio_effect_status"], "IDENTICAL_AUDIO_NO_IMPROVEMENT")
+        self.assertFalse(report["eligible_for_video_assembly"])
+
     def test_overlong_feedback_fails_before_provider_without_truncation(self):
         with patch.dict(os.environ, {"MUSIC_GENRE": "jazz", "MUSIC_BRIEF_ID": "J01",
                                     "MUSIC_DURATION_SECONDS": "360", "MUSIC_CORRECTION": "x" * 401}), \
