@@ -3,3 +3,6 @@
 # workflows before any render is attempted.
 Pillow==13.0.0
 pytest==8.4.2
+# Required by tests/test_workflow_contracts.py to parse and assert the
+# GitHub Actions workflow contracts inside the same environment that runs them.
+PyYAML==6.0.4
