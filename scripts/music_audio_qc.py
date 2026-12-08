@@ -86,20 +86,29 @@ def verify_audio(report_path: Path) -> dict:
     analysis = run_media_command([
         "ffmpeg", "-nostdin", "-v", "info", "-i", str(path),
         "-map", "0:a:0", "-vn",
-        "-af", "volumedetect,silencedetect=noise=-42dB:d=8",
+        "-af", "volumedetect,silencedetect=noise=-42dB:d=8,ebur128=peak=true",
         "-f", "null", "-",
     ], 180)
     text = analysis.stderr
-    means = re.findall(r"mean_volume:\s*(-?[\d.]+) dB", text)
-    maximum = re.findall(r"max_volume:\s*(-?[\d.]+) dB", text)
-    if not means or not maximum:
-        raise AudioQualityError("FFmpeg did not provide objective audio analysis.")
+    means = re.findall(r"mean_volume:\s*(-?[    maximum = re.findall(r"max_volume:\s*(-?[\d.]+) dB", text)
+    integrated = re.findall(r"^\s*I:\s*(-?[\d.]+) LUFS\s*$", text, re.MULTILINE)
+    true_peaks = re.findall(r"^\s*Peak:\s*(-?[\d.]+) dBFS\s*$", text, re.MULTILINE)
+    if not means or not maximum or not integrated or not true_peaks:
+        raise AudioQualityError("FFmpeg did not provide complete objective audio analysis.")
     mean_db = float(means[-1])
     peak_db = float(maximum[-1])
+    integrated_lufs = float(integrated[-1])
+    true_peak_dbtp = float(true_peaks[-1])
     if not -34.0 <= mean_db <= -8.0:
         raise AudioQualityError(f"Implausible average level {mean_db:.1f} dB.")
     if not -25.0 <= peak_db <= 1.0:
-        raise AudioQualityError(f"Implausible peak level {peak_db:.1f} dB.")
+        raise AudioQualityError(f"Implausible sample peak level {peak_db:.1f} dB.")
+    if not -22.0 <= integrated_lufs <= -14.0:
+        raise AudioQualityError(f"Integrated loudness outside contract: {integrated_lufs:.2f} LUFS.")
+    if true_peak_dbtp > -1.0:
+        raise AudioQualityError(f"True peak exceeds contract: {true_peak_dbtp:.2f} dBTP.")
+
+ak_db:.1f} dB.")
 
     silence_starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", text)]
     silence_ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", text)]
@@ -118,6 +127,8 @@ def verify_audio(report_path: Path) -> dict:
         "channels": channels,
         "mean_level_db": mean_db,
         "peak_level_db": peak_db,
+        "integrated_lufs": integrated_lufs,
+        "true_peak_dbtp": true_peak_dbtp,
         "max_long_silence_seconds": round(max_silence, 3),
         "editorial_verdict": "PENDING_AGENT_MUSICAL_EVALUATION",
         "genre": report.get("genre"),
