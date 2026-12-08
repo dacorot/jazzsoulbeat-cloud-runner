@@ -70,20 +70,19 @@ class TechnicalAudioQATests(unittest.TestCase):
 
     
     def test_missing_true_peak_blocks(self):
-        with self.fake_media() as media:
-            media.__enter__()
-            try:
-                with self.assertRaisesRegex(qc.AudioQualityError, "complete objective"):
-                    with patch.object(qc, "run_media_command", side_effect=[
-                        subprocess.CompletedProcess([], 0, stdout=json.dumps({
-                            "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
-                            "format": {"duration": "180.0"},
-                        }), stderr=""),
-                        subprocess.CompletedProcess([], 0, stdout="", stderr="mean_volume: -17.0 dB\nmax_volume: -1.5 dB"),
-                    ]):
-                        qc.verify_audio(self.record)
-            finally:
-                media.__exit__(None, None, None)
+        probe = {
+            "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
+            "format": {"duration": "180.0"},
+        }
+        with self.assertRaisesRegex(qc.AudioQualityError, "complete objective"):
+            with patch.object(qc, "run_media_command", side_effect=[
+                subprocess.CompletedProcess([], 0, stdout=json.dumps(probe), stderr=""),
+                subprocess.CompletedProcess(
+                    [], 0, stdout="",
+                    stderr="mean_volume: -17.0 dB\\nmax_volume: -1.5 dB",
+                ),
+            ]):
+                qc.verify_audio(self.record)
 
     def test_blank_genre_signature_blocks(self):
         self.report["genre_signature"] = "   "
