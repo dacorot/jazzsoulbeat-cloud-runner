@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free-only ACE-Step producer. Calls the verified Gradio generation endpoint."""
-import hashlib, json, math, os, shutil, subprocess, sys
+import hashlib, json, math, os, shutil, subprocess, sys, time
 from urllib.parse import urlparse
 
 from scripts.music_briefs import GENRE_SIGNATURES, choose_brief, choose_genre_brief
@@ -29,6 +29,34 @@ def fail(status, message, details=None):
     write_json(OUT / "production_report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
+
+
+def predict_with_free_capacity_retry(client, values, sleep=time.sleep):
+    """Retry only transient no-GPU responses; never retry quotas or rate limits."""
+    last_failure = ""
+    for attempt in range(3):
+        try:
+            return client.predict(*values, api_name="/generation_wrapper"), "", attempt + 1
+        except Exception as exc:
+            last_failure = str(exc)
+            lowered = last_failure.lower()
+            if "zerogpu quota" in lowered or "quota exceeded" in lowered:
+                return None, last_failure, attempt + 1
+            if "429" in lowered or "rate limit" in lowered:
+                return None, last_failure, attempt + 1
+            if "no gpu was available after 60s" in lowered and attempt < 2:
+                delay = 60 * (attempt + 1)
+                print(json.dumps({
+                    "status": "retrying_transient_free_gpu_capacity",
+                    "attempt": attempt + 1,
+                    "max_attempts": 3,
+                    "backoff_seconds": delay,
+                    "paid_fallback": False,
+                }))
+                sleep(delay)
+                continue
+            return None, last_failure, attempt + 1
+    return None, last_failure, 3
 
 def main():
     try:
@@ -106,29 +134,29 @@ def main():
         values.append(value)
         mapped[name or f"parameter_{len(values)}"] = value if isinstance(value, (str, int, float, bool, type(None))) else str(value)
 
-    try:
-        result = client.predict(*values, api_name="/generation_wrapper")
-    except Exception as e:
-        failure = str(e)
-        if "ZeroGPU quota" in failure or "quota exceeded" in failure.lower():
+    result, failure, attempts = predict_with_free_capacity_retry(client, values)
+    if result is None:
+        lowered = failure.lower()
+        if "zerogpu quota" in lowered or "quota exceeded" in lowered:
             return fail(
                 "blocked_free_quota",
                 "The free ZeroGPU allowance is exhausted; no paid fallback or immediate retry.",
                 {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
+                 "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
             )
-        if "429" in failure or "rate limit" in failure.lower():
+        if "429" in lowered or "rate limit" in lowered:
             return fail(
                 "blocked_rate_limit",
                 "Free model provider rate-limited this request; no immediate retry.",
                 {"endpoint": "/generation_wrapper",
-                "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
+                 "provider_retry_hint": failure[:500], "category": brief.slug, "genre": genre or None},
             )
         return fail(
             "blocked_generation",
             "The ACE-Step generation endpoint failed; no paid fallback was used.",
             {"endpoint": "/generation_wrapper", "error": failure[:1000],
-             "category": brief.slug, "genre": genre or None, "requested_duration": duration},
+             "category": brief.slug, "genre": genre or None, "requested_duration": duration,
+             "attempts": attempts},
         )
 
     found = []

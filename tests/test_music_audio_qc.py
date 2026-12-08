@@ -44,12 +44,17 @@ class TechnicalAudioQATests(unittest.TestCase):
     def save(self):
         self.record.write_text(json.dumps(self.report), encoding="utf-8")
 
-    def fake_media(self, valid=True, silence=False):
+    def fake_media(self, valid=True, silence=False, lufs="-18.0", true_peak="-2.0"):
         probe = {
             "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
             "format": {"duration": "180.0"},
         }
-        measurements = "mean_volume: -17.0 dB\nmax_volume: -1.5 dB"
+        measurements = (
+            "mean_volume: -17.0 dB\n"
+            "max_volume: -1.5 dB\n"
+            f"  I: {lufs} LUFS\n"
+            f"  Peak: {true_peak} dBFS"
+        )
         if silence:
             measurements += "\nsilence_start: 13.5\nsilence_end: 38.5"
         calls = [
@@ -62,9 +67,40 @@ class TechnicalAudioQATests(unittest.TestCase):
         with self.fake_media():
             report = qc.verify_audio(self.record)
         self.assertEqual(report["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertEqual(report["integrated_lufs"], -18.0)
+        self.assertEqual(report["true_peak_dbtp"], -2.0)
         self.assertFalse(report["eligible_for_video_assembly"])
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
+
+    def test_lufs_and_true_peak_out_of_contract_block(self):
+        with self.fake_media(lufs="-25.0"):
+            with self.assertRaisesRegex(qc.AudioQualityError, "Integrated loudness outside contract"):
+                qc.verify_audio(self.record)
+        with self.fake_media(true_peak="-0.5"):
+            with self.assertRaisesRegex(qc.AudioQualityError, "True peak exceeds contract"):
+                qc.verify_audio(self.record)
+
+    def test_missing_true_peak_blocks(self):
+        probe = {
+            "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
+            "format": {"duration": "180.0"},
+        }
+        with self.assertRaisesRegex(qc.AudioQualityError, "complete objective"):
+            with patch.object(qc, "run_media_command", side_effect=[
+                subprocess.CompletedProcess([], 0, stdout=json.dumps(probe), stderr=""),
+                subprocess.CompletedProcess(
+                    [], 0, stdout="",
+                    stderr="mean_volume: -17.0 dB\nmax_volume: -1.5 dB",
+                ),
+            ]):
+                qc.verify_audio(self.record)
+
+    def test_blank_genre_signature_blocks(self):
+        self.report["genre_signature"] = "   "
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "genre signature"):
+            qc.verify_audio(self.record)
 
     def test_corrupted_file_checksum_blocks(self):
         self.path.write_bytes(self.path.read_bytes()+b"corrupted")
