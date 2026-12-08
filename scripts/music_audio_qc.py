@@ -47,7 +47,7 @@ def verify_audio(report_path: Path) -> dict:
         raise AudioQualityError("Model output cannot be creatively approved automatically.")
     if report.get("publication_status") != "NOT_PUBLISHED":
         raise AudioQualityError("Report has invalid publication state.")
-    if not report.get("genre_signature"):
+    if not str(report.get("genre_signature") or "").strip():
         raise AudioQualityError("Report is missing the explicit genre signature used for human comparison.")
     if report.get("genre_authenticity_status") != "PENDING_HUMAN_LISTENING":
         raise AudioQualityError("Genre authenticity must remain pending human listening.")
@@ -86,20 +86,28 @@ def verify_audio(report_path: Path) -> dict:
     analysis = run_media_command([
         "ffmpeg", "-nostdin", "-v", "info", "-i", str(path),
         "-map", "0:a:0", "-vn",
-        "-af", "volumedetect,silencedetect=noise=-42dB:d=8",
+        "-af", "volumedetect,silencedetect=noise=-42dB:d=8,ebur128=peak=true",
         "-f", "null", "-",
     ], 180)
     text = analysis.stderr
     means = re.findall(r"mean_volume:\s*(-?[\d.]+) dB", text)
     maximum = re.findall(r"max_volume:\s*(-?[\d.]+) dB", text)
-    if not means or not maximum:
-        raise AudioQualityError("FFmpeg did not provide objective audio analysis.")
+    integrated = re.findall(r"^\s*I:\s*(-?[\d.]+) LUFS\s*$", text, re.MULTILINE)
+    true_peaks = re.findall(r"^\s*Peak:\s*(-?[\d.]+) dBFS\s*$", text, re.MULTILINE)
+    if not means or not maximum or not integrated or not true_peaks:
+        raise AudioQualityError("FFmpeg did not provide complete objective audio analysis.")
     mean_db = float(means[-1])
     peak_db = float(maximum[-1])
+    integrated_lufs = float(integrated[-1])
+    true_peak_dbtp = float(true_peaks[-1])
     if not -34.0 <= mean_db <= -8.0:
         raise AudioQualityError(f"Implausible average level {mean_db:.1f} dB.")
     if not -25.0 <= peak_db <= 1.0:
-        raise AudioQualityError(f"Implausible peak level {peak_db:.1f} dB.")
+        raise AudioQualityError(f"Implausible sample peak level {peak_db:.1f} dB.")
+    if not -22.0 <= integrated_lufs <= -14.0:
+        raise AudioQualityError(f"Integrated loudness outside contract: {integrated_lufs:.2f} LUFS.")
+    if true_peak_dbtp > -1.0:
+        raise AudioQualityError(f"True peak exceeds contract: {true_peak_dbtp:.2f} dBTP.")
 
     silence_starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", text)]
     silence_ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", text)]
@@ -118,6 +126,8 @@ def verify_audio(report_path: Path) -> dict:
         "channels": channels,
         "mean_level_db": mean_db,
         "peak_level_db": peak_db,
+        "integrated_lufs": integrated_lufs,
+        "true_peak_dbtp": true_peak_dbtp,
         "max_long_silence_seconds": round(max_silence, 3),
         "editorial_verdict": "PENDING_HUMAN_LISTENING",
         "genre": report.get("genre"),
@@ -151,7 +161,18 @@ def main() -> int:
         success = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in outcome.items() if k != "error"}, ensure_ascii=False))
+    # Keep failures diagnosable in hosted Actions logs without leaking file contents.
+    if not success:
+        print(json.dumps({
+            "status": outcome.get("status"),
+            "error": str(outcome.get("error", "unknown technical QC failure"))[:700],
+            "creative_approval": False,
+            "rights_verified": False,
+            "eligible_for_video_assembly": False,
+            "youtube_upload": "NOT_ATTEMPTED",
+        }, ensure_ascii=False))
+    else:
+        print(json.dumps(outcome, ensure_ascii=False))
     return 0 if success else 1
 
 

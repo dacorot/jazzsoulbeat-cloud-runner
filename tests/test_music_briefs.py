@@ -1,7 +1,7 @@
 """Musical brief contracts: genre identity, real song form, safe original-only prompts."""
 import unittest
 
-from scripts.music_briefs import BRIEFS, choose_brief
+from scripts.music_briefs import BRIEFS, GENRE_SIGNATURES, choose_brief
 
 
 class MusicBriefTests(unittest.TestCase):
@@ -12,6 +12,7 @@ class MusicBriefTests(unittest.TestCase):
         self.assertEqual(len({b.title for b in BRIEFS.values()}), len(BRIEFS))
         self.assertEqual(len({b.arrangement for b in BRIEFS.values()}), len(BRIEFS))
         for brief in BRIEFS.values():
+            self.assertTrue(GENRE_SIGNATURES.get(brief.slug))
             self.assertGreater(len(brief.arrangement), 80)
             self.assertTrue(65 <= brief.bpm <= 85)
             prompt = brief.prompt(240)

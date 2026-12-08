@@ -22,9 +22,8 @@ on:
         required: true
 permissions:
   contents: read
-concurrency:
-  group: jazz-soul-beat-shared-private-drive-state
-  cancel-in-progress: false
+# Concurrency is owned by the caller workflow (e.g. private-agent-preflight.yml);
+# defining the same static concurrency group inside workflow_call breaks job creation.
 jobs:
   validate:
     runs-on: ubuntu-latest
