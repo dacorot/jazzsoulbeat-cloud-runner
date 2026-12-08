@@ -49,7 +49,7 @@ class TechnicalAudioQATests(unittest.TestCase):
             "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
             "format": {"duration": "180.0"},
         }
-        measurements = "mean_volume: -17.0 dB\nmax_volume: -1.5 dB\nI: -18.0 LUFS\nPeak: -1.2 dBFS"
+        measurements = "mean_volume: -17.0 dB\nmax_volume: -1.5 dB\nSummary:\nI: -18.0 LUFS\nTrue peak: -1.2 dBFS\nPeak: -1.2 dBFS"
         if silence:
             measurements += "\nsilence_start: 13.5\nsilence_end: 38.5"
         calls = [
