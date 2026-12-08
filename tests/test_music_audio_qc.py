@@ -49,7 +49,7 @@ class TechnicalAudioQATests(unittest.TestCase):
             "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
             "format": {"duration": "180.0"},
         }
-        measurements = "mean_volume: -17.0 dB\nmax_volume: -1.5 dB"
+        measurements = "mean_volume: -17.0 dB\nmax_volume: -1.5 dB\nI: -18.0 LUFS\nPeak: -1.2 dBFS"
         if silence:
             measurements += "\nsilence_start: 13.5\nsilence_end: 38.5"
         calls = [
@@ -65,6 +65,25 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["eligible_for_video_assembly"])
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
+        self.assertEqual(report["integrated_lufs"], -18.0)
+        self.assertEqual(report["true_peak_dbtp"], -1.2)
+
+    
+    def test_missing_true_peak_blocks(self):
+        with self.fake_media() as media:
+            media.__enter__()
+            try:
+                with self.assertRaisesRegex(qc.AudioQualityError, "complete objective"):
+                    with patch.object(qc, "run_media_command", side_effect=[
+                        subprocess.CompletedProcess([], 0, stdout=json.dumps({
+                            "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
+                            "format": {"duration": "180.0"},
+                        }), stderr=""),
+                        subprocess.CompletedProcess([], 0, stdout="", stderr="mean_volume: -17.0 dB\nmax_volume: -1.5 dB"),
+                    ]):
+                        qc.verify_audio(self.record)
+            finally:
+                media.__exit__(None, None, None)
 
     def test_blank_genre_signature_blocks(self):
         self.report["genre_signature"] = "   "
