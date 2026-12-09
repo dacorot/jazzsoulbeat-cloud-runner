@@ -1,18 +1,24 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
-Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `b641928`), rama `codex/modo-continuo`.
+Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `b5b17db`). Este plan recoge el estado **verificado en la nube** de cada corrección.
 
-## Auditoría inicial
-- Compilación y tests base en `main`: 73/73 pruebas unitarias pasan; 56 archivos `.github/workflows/*.yml` válidos en YAML.
-- Fallos detectados en Actions:
-  - `Private agent preflight (no upload)` (`48146918286`): falla al inicio con `jobs: []` porque `reusable-private-agent.yml` declaraba `concurrency` de nivel raíz con el mismo grupo que el caller `private-agent-preflight.yml` desde `988b9a5`.
-  - PR `#74` (`fix/ace-step-genre-signature-qc-20261130`): `scripts/music_audio_qc.py` tenía `SyntaxError` (líneas 93 y 111) y desfase de estados con `tests/test_music_producer.py` y `tests/test_agent_readiness.py`.
-  - `Autonomous project watchdog` (`48155070530`): falla en `Audit visual contract` por insuficiencia de activos en Drive (`VisualContractError: Production requires 48 independent scenes; found 4.`).
+## Auditoría verificada (2026-12-09)
+- Compilación y tests en `main`: **117/117 pruebas unitarias pasan**; 56 archivos `.github/workflows/*.yml` válidos en YAML; `scripts/check_release_workflow_safety.py` responde `RELEASE_WORKFLOW_SAFETY_PASS`.
+- Fallos de Actions detectados y su causa real:
+  - `Private agent preflight (no upload)` (`48146918286`): fallaba al inicio con `jobs: []` porque `reusable-private-agent.yml` declaraba `concurrency` de nivel raíz con el mismo grupo que el caller `private-agent-preflight.yml` desde `988b9a5`. **Corregido** (PR #77).
+  - `Jazz Soul Beat - Autonomy agents regression` (`48171336293` y 12 ejecuciones diarias anteriores): fallaba con `ModuleNotFoundError: No module named 'tests.test_workflow_telegram_wiring'`. **El módulo de prueba nunca existió**, así que el job llevaba dos semanas verificando nada. **Corregido** (PR #78).
+  - `Private agent preflight` (`48205232846`) y `Telegram approval poll` (`48208160163`): fallaban en el checkout del agente privado con `fatal: could not read Username for 'https://github.com'`. Causa real: **`PRIVATE_REPO_READ_TOKEN` caducó** (creado el 2026-11-09, vigencia de 30 días). **Corregido** (PR #79).
+  - `Autonomous project watchdog` (`48155070530`, `48210469723`): falla en `Audit visual contract` por insuficiencia de activos en Drive (`VisualContractError: Production requires 48 independent scenes; found 4.`). **Bloqueo externo abierto.**
+  - `Visual production batch` (`48088878054`): la generación se detiene antes de costear dinero — la verificación de plan gratuito de Cloudflare responde **HTTP 403 (código 10000 Authentication error)** y la cuota anónima de HF ZeroGPU está agotada (`60s requested vs. 0s left`). **Bloqueo externo abierto.**
+- Defecto de producto oculto por la prueba ausente: `poll_once` pasaba la **lista** de libros de aprobación a `apply_update`, que espera una ruta, y `load()` llamaba `list.exists()` → `AttributeError`. **Ningún callback real de Telegram podía aplicarse.**
 
 ## Tareas por prioridad
-- [x] **1.** Corregir `.github/workflows/reusable-private-agent.yml` removiendo `concurrency` de nivel raíz en `workflow_call` para que el caller (`private-agent-preflight.yml`) conserve el lock `jazz-soul-beat-shared-private-drive-state`.
+- [x] **1.** Corregir `.github/workflows/reusable-private-agent.yml` removiendo `concurrency` de nivel raíz en `workflow_call` para que el caller (`private-agent-preflight.yml`) conserve el lock `jazz-soul-beat-shared-private-drive-state` (PR #77).
 - [x] **2.** Crear `tests/test_workflow_contracts.py` validando YAML de los 56 workflows y la regla de `concurrency` en `workflow_call`.
 - [x] **3.** Integrar limpiamente desde PR #74: `GENRE_SIGNATURES` completas en `scripts/music_briefs.py`, verificación `ebur128` (LUFS y true peak) + rechazo de `genre_signature` en blanco en `scripts/music_audio_qc.py`, y `predict_with_free_capacity_retry` en `scripts/music_producer_agent.py` + `tests/test_music_producer_retry.py`, manteniendo compatibilidad con `PENDING_HUMAN_LISTENING`.
-- [x] **4.** Verificar `python3 -m compileall -q .` y suite completa: **81/81** pruebas pasan (`FAIL=0, ERR=0, SKIP=0`).
-- [ ] **5.** Push/PR a `main` y re-ejecución cloud de `Private agent preflight (no upload)` (requiere acceso de escritura/decisión de merge en GitHub del propietario).
-- [ ] **6.** Provisión de 48 escenas independientes en Drive (o ajuste aprobado del contrato visual) para desbloquear `Autonomous project watchdog`.
+- [x] **4.** Verificar `python3 -m compileall -q .` y suite completa. Verificado en el estado actual: **117/117** pruebas pasan (`FAIL=0, ERR=0, SKIP=0`).
+- [x] **5.** Push/PR a `main` y re-ejecución cloud de `Private agent preflight (no upload)`. Fusionados los PRs #77, #78 y #79; el preflight privado termina en **verde** (`48211455656`) y el workflow de regresión de autonomía también (`48204783807`), ahora además en `pull_request`.
+- [x] **6.** Reparar el sondeo de aprobación de Telegram: `apply_update` resuelve el libro que posee la petición, una petición ambigua se rechaza en vez de aplicarse a un libro arbitrario, una identidad no autorizada se rechaza antes de leer ningún libro y una actualización rota no bloquea la cola (PR #78). Verificado con `tests/test_workflow_telegram_wiring.py` (14 pruebas) y en la nube.
+- [x] **7.** Restituir el acceso al agente privado con una **clave de despliegue de solo lectura** (`cloud-runner read-only`, id `172592944`) en lugar del PAT caducado, con la clave de host ed25519 de GitHub fijada en los 36 checkouts (PR #79). Verificado: `48210469723` hace `✓ Checkout private agent`.
+- [ ] **8.** Provisión de 48 escenas independientes en Drive (o ajuste aprobado del contrato visual) para desbloquear `Autonomous project watchdog`. **Bloqueado por proveedores gratuitos:** la verificación de plan gratuito de Cloudflare responde HTTP 403 (código 10000) y la cuota anónima de HF ZeroGPU son 2 min/día frente a las ~8 min que pide un lote de 8 escenas; además el paso de persistencia del lote no se ejecuta cuando el lote falla, de modo que el progreso parcial se pierde. Hace falta una decisión explícita sobre el modelo de acumulación incremental y credenciales de proveedor con permiso de lectura de facturación.
+- [ ] **9.** Revisión humana de escucha y subida privada a YouTube. Requiere la decisión humana y `YOUTUBE_TOKEN_JSON` / secretos de Drive; la publicación pública permanece cerrada por diseño (`schedule-approved-youtube-publication.yml` falla cerrado y verificado por `tests/test_workflow_telegram_wiring.py`).
