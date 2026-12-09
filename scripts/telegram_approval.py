@@ -133,7 +133,28 @@ def build_review_message(request: dict, request_id: str) -> tuple[str, dict]:
     return caption, markup
 
 
-def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_granter=None) -> dict:
+def _resolve_ledger_path(ledger_source, request_id: str) -> tuple[Path | None, str]:
+    """Resolve the single ledger that owns a request.
+
+    ``ledger_source`` is either one ledger path or the list of candidate
+    ledgers restored from the private Drive state. When several ledgers are
+    given, only the one that actually owns the request is used; an ambiguous
+    request is refused instead of being applied to an arbitrary ledger.
+    """
+    if isinstance(ledger_source, (list, tuple)):
+        try:
+            found = find_request_ledger([Path(path) for path in ledger_source], request_id)
+        except ValueError as exc:
+            if "duplicate" not in str(exc):
+                raise
+            return None, "duplicate_request_id_across_approval_ledgers"
+        if found is None:
+            return None, "request_not_found"
+        return found, ""
+    return Path(ledger_source), ""
+
+
+def apply_update(update: dict, ledger_path, reviewer_id: str, approval_granter=None) -> dict:
     callback = update.get("callback_query") or {}
     telegram_user = str((callback.get("from") or {}).get("id", ""))
     if not reviewer_id or telegram_user != str(reviewer_id):
@@ -142,7 +163,10 @@ def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_gra
         request_id, decision = parse_callback(str(callback.get("data", "")))
     except ValueError:
         return {"status": "BLOCKED", "reason": "unsupported_or_legacy_callback"}
-    ledger = load(ledger_path)
+    resolved_ledger, reason = _resolve_ledger_path(ledger_path, request_id)
+    if resolved_ledger is None:
+        return {"status": "BLOCKED", "reason": reason, "request_id": request_id}
+    ledger = load(resolved_ledger)
     request = ledger["requests"].get(request_id)
     if not request:
         return {"status": "BLOCKED", "reason": "request_not_found", "request_id": request_id}
@@ -185,7 +209,7 @@ def apply_update(update: dict, ledger_path: Path, reviewer_id: str, approval_gra
         )
     if not ok:
         return {"status": "BLOCKED", "reason": reason, "request_id": request_id}
-    save(ledger_path, ledger)
+    save(resolved_ledger, ledger)
     return result
 
 
@@ -231,6 +255,11 @@ def poll_once(args: argparse.Namespace) -> int:
     if not token or not reviewer_id:
         print(json.dumps({"status": "NOOP", "reason": "telegram_credentials_missing"}, indent=2))
         return 0
+    raw_ledgers = args.ledger if isinstance(args.ledger, (list, tuple)) else [args.ledger]
+    ledger_paths = [Path(path) for path in raw_ledgers]
+    if not ledger_paths:
+        print(json.dumps({"status": "NOOP", "reason": "no_approval_ledger"}, indent=2))
+        return 0
     offset = int(args.offset_file.read_text(encoding="utf-8").strip()) if args.offset_file.exists() else 0
     result = _post_json(token, "getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": ["callback_query"]})
     updates = result.get("result", [])
@@ -238,7 +267,11 @@ def poll_once(args: argparse.Namespace) -> int:
     for update in updates:
         callback = update.get("callback_query") or {}
         if callback:
-            decision = apply_update(update, args.ledger, reviewer_id)
+            try:
+                decision = apply_update(update, ledger_paths, reviewer_id)
+            except Exception as exc:  # one broken update must not block the queue
+                decision = {"status": "BLOCKED", "reason": "telegram_update_not_applied",
+                            "error_type": type(exc).__name__}
             print(json.dumps({"update_id": update.get("update_id"), **decision}, ensure_ascii=False))
             callback_id = callback.get("id")
             if callback_id:
