@@ -4,6 +4,22 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "30 10 * * *"
+  pull_request:
+    paths:
+      - "scripts/telegram_approval.py"
+      - "scripts/approval_gate.py"
+      - "scripts/notify_delivery_video_review.py"
+      - "scripts/check_release_workflow_safety.py"
+      - "tests/test_workflow_telegram_wiring.py"
+      - "tests/test_autonomy_agents.py"
+      - "tests/test_workflow_contracts.py"
+      - "requirements-dev.txt"
+      - ".github/workflows/autonomy-agent-regression.yml"
+      - ".github/workflows/telegram-approval-poll.yml"
+      - ".github/workflows/notify-existing-delivery-reviews.yml"
+      - ".github/workflows/notify-existing-delivery-reviews-on-merge.yml"
+      - ".github/workflows/build-approved-video-review.yml"
+      - ".github/workflows/schedule-approved-youtube-publication.yml"
 
 permissions:
   contents: read
