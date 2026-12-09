@@ -65,14 +65,48 @@ jobs:
           mkdir -p music-production/generated
           cp agent/output/original-music/run-43642680136/generated/candidate.mp3 music-production/generated/
           cp agent/output/original-music/run-43642680136/production_report.json music-production/
+      - name: Complete the legacy audit report with the canonical genre signature
+        run: |
+          set -euo pipefail
+          # The original predates the genre-signature contract. Only the
+          # descriptive fields are completed, from the record itself, and the
+          # original report is never written over.
+          python -m scripts.music_legacy_audit_report \
+            --report music-production/production_report.json \
+            --output music-production/audited_production_report.json
+          test -s music-production/audited_production_report.json
       - name: Run independent FFprobe, spectral-level and silence QA
-        run: python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
+        run: |
+          set -uo pipefail
+          # The verdict of an audit is data, not a workflow error: it is
+          # recorded, pushed to the private custody and stated below.
+          python -m scripts.music_audio_qc \
+            --report music-production/audited_production_report.json \
+            --output music-production/TECHNICAL_AUDIO_QA.json || true
+          test -s music-production/TECHNICAL_AUDIO_QA.json
+      - name: State the audit verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -s music-production/TECHNICAL_AUDIO_QA.json ]; then
+            echo "No audit verdict: the private source was not recovered." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          status="$(python -c 'import json;print(json.load(open("music-production/TECHNICAL_AUDIO_QA.json"))["status"])')"
+          case "$status" in
+            PASS_TECHNICAL_AUDIO_ONLY) verdict="TECHNICAL CONTRACT MET" ;;
+            BLOCKED_TECHNICAL_QA) verdict="TECHNICAL CONTRACT NOT MET" ;;
+            *) echo "unexpected_qa_status:$status" >&2; exit 1 ;;
+          esac
+          echo "Audit verdict: $status. $verdict."
+          echo "Audit verdict: $status. $verdict." >> "$GITHUB_STEP_SUMMARY"
       - name: Store QA result in private Drive under original exact run
         working-directory: agent
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           cp ../music-production/TECHNICAL_AUDIO_QA.json output/original-music/run-43642680136/TECHNICAL_AUDIO_QA.json
+          cp ../music-production/audited_production_report.json output/original-music/run-43642680136/AUDITED_PRODUCTION_REPORT.json
           python main.py drive-push-original-music
       - name: State exact release boundary
         if: always()

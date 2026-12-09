@@ -73,6 +73,27 @@ class OriginalMusicCustodyRestoreTests(unittest.TestCase):
                 "store walks nested managed folders",
             )
 
+    def test_audition_completes_the_legacy_record_before_measuring_it(self):
+        workflow = _load_workflow("qa-real-original-audition.yml")
+        names = [
+            step.get("name")
+            for job in (workflow.get("jobs") or {}).values()
+            for step in job.get("steps") or []
+        ]
+        complete = names.index("Complete the legacy audit report with the canonical genre signature")
+        measure = names.index("Run independent FFprobe, spectral-level and silence QA")
+        self.assertLess(complete, measure)
+        text = _steps_text(workflow)
+        self.assertIn("scripts.music_legacy_audit_report", text)
+        self.assertIn("audited_production_report.json", text)
+
+    def test_audition_states_the_verdict_and_never_approves_it(self):
+        workflow = _load_workflow("qa-real-original-audition.yml")
+        text = _steps_text(workflow)
+        self.assertIn("Audit verdict:", text)
+        self.assertIn("BLOCKED_TECHNICAL_QA", text)
+        self.assertNotIn("PASS_TECHNICAL_AUDIO_ONLY\" ]", text)
+
 
 class LibraryEligibilityDiagnosticTests(unittest.TestCase):
     """The read-only diagnostic must be runnable and must approve nothing."""
