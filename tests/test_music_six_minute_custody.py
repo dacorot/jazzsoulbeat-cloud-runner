@@ -17,15 +17,62 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import music_audio_qc
 from scripts import music_six_minute_custody as custody
 
 FFMPEG = shutil.which("ffmpeg")
 PRODUCER_RUN_ID = "48300000001"
+EVALUATOR_RUN_ID = "evaluator-00000001"
+# The private lane is read-only for this repository. When its checkout is not
+# present the private acceptance test is skipped, never faked.
+PRIVATE_ROOT = Path(os.environ.get(
+    "JSB_PRIVATE_RECONCILE_ROOT",
+    str(Path(__file__).resolve().parents[2] / "jsb-reconcile"),
+))
+
+# The real private verifier, run against the bundle this repository builds.
+PRIVATE_ACCEPTANCE = """
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from pipeline.private_consumer_contract import bind_original_evidence
+from jsb_drive_intake import require_reported_silence_ok
+
+directory = Path(sys.argv[1])
+producer_run_id = sys.argv[2]
+wav_name = sys.argv[3]
+
+receipt_bytes = (directory / "generation-receipt.json").read_bytes()
+qc_bytes = (directory / "technical-qc.json").read_bytes()
+wav = directory / wav_name
+receipt = json.loads(receipt_bytes)
+qc = json.loads(qc_bytes)
+wav_sha = hashlib.sha256(wav.read_bytes()).hexdigest()
+
+require_reported_silence_ok(qc, required=True)
+decision = bind_original_evidence(
+    original_receipt_bytes=receipt_bytes,
+    technical_qc_bytes=qc_bytes,
+    candidate_sha256=wav_sha,
+    producer_run_id=producer_run_id,
+    evaluator_run_id=sys.argv[4],
+    producer_wav_name=wav_name,
+    technical_qc_sha256=hashlib.sha256(qc_bytes).hexdigest(),
+    receipt_sha256=hashlib.sha256(receipt_bytes).hexdigest(),
+    expected_audio_size=wav.stat().st_size,
+)
+assert decision["verified"] is True, decision
+assert receipt["run_id"] == producer_run_id
+print(json.dumps({"verified": True, "schema": decision["decision"]["schema"]}))
+"""
 
 
 def sha256_file(path: Path) -> str:
@@ -196,6 +243,175 @@ class SixMinuteCustodyTests(unittest.TestCase):
         self.assertEqual(manifest["next_gate"], "PRIVATE_MUSIC_EVALUATION")
         self.assertIs(manifest["rights_verified"], False)
 
+    def test_a_hot_master_is_gain_staged_into_the_delivery_contract(self):
+        # A master that arrives hotter than the delivery contract allows is
+        # attenuated with a single linear gain: no compression, no limiting
+        # and no change of the musical content.
+        hot = self.staged / "hot_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=360",
+             "-af", "volume=30dB", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k",
+             str(hot)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(hot)
+        report["sha256"] = sha256_file(hot)
+        report["duration_actual_seconds"] = 360.0
+        report_path = self.root / "music-production" / "hot_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "hot_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.LEVEL_EXCEPTION_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+
+        outcome = self.build(report_path=report_path, technical_qa_path=qa_path)
+        manifest = outcome["manifest"]
+        staging = manifest["gain_staging"]
+        self.assertLess(staging["applied_gain_db"], 0.0)
+        self.assertIn("linear", staging["method"])
+        qc = json.loads(Path(outcome["technical_qc"]).read_text(encoding="utf-8"))
+        self.assertEqual(qc["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertLessEqual(qc["true_peak_dbtp"], -1.0)
+        self.assertTrue(-22.0 <= qc["integrated_lufs"] <= -14.0)
+        # The measurement of the raw master stays visible next to the one of
+        # the delivered WAV, so the intervention is reproducible.
+        master = manifest["master_measurement"]
+        self.assertGreater(master["true_peak_dbtp"], -1.0)
+        self.assertIn("integrated_lufs", master)
+
+    def test_the_gain_staging_never_amplifies_a_master(self):
+        # A master that is already inside the contract is delivered as it is:
+        # the custody only attenuates, so the noise floor of the generation
+        # is never lifted.
+        outcome = self.build()
+        staging = outcome["manifest"]["gain_staging"]
+        self.assertLessEqual(staging["applied_gain_db"], 0.0)
+
+    def test_a_quiet_master_fails_closed(self):
+        quiet = self.staged / "quiet_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=360",
+             "-af", "volume=-8dB", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k",
+             str(quiet)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(quiet)
+        report["sha256"] = sha256_file(quiet)
+        report["duration_actual_seconds"] = 360.0
+        report_path = self.root / "music-production" / "quiet_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "quiet_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.LEVEL_EXCEPTION_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "master_too_quiet_for_delivery_contract"):
+            self.build(report_path=report_path, technical_qa_path=qa_path)
+
+    def test_a_master_that_is_silent_everywhere_fails_closed(self):
+        silent = self.staged / "silent_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=360",
+             "-c:a", "libmp3lame", "-b:a", "192k", str(silent)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(silent)
+        report["sha256"] = sha256_file(silent)
+        report["duration_actual_seconds"] = 360.0
+        report_path = self.root / "music-production" / "silent_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "silent_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.PASS_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "master_has_no_audible_content"):
+            self.build(report_path=report_path, technical_qa_path=qa_path)
+
+    def test_the_digital_silence_of_the_edges_is_removed(self):
+        # A model master fades in and fades out: the file is longer than the
+        # music it contains. The silence of both edges is not delivered, and
+        # the music is cut at the exact contracted length.
+        master = self.staged / "faded_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=366",
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=6",
+             "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1",
+             "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", str(master)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(master)
+        report["sha256"] = sha256_file(master)
+        report["duration_actual_seconds"] = 372.0
+        report_path = self.root / "music-production" / "faded_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "faded_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.PASS_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+
+        outcome = self.build(report_path=report_path, technical_qa_path=qa_path)
+        manifest = outcome["manifest"]
+        trim = manifest["content_trim"]
+        self.assertGreaterEqual(trim["content_start_seconds"], 0.0)
+        self.assertLess(trim["content_end_seconds"], 372.0)
+        self.assertGreaterEqual(trim["content_duration_seconds"], 360.0)
+        qc = json.loads(Path(outcome["technical_qc"]).read_text(encoding="utf-8"))
+        self.assertEqual(qc["duration_seconds"], 360.0)
+        self.assertLess(qc["max_long_silence_seconds"], 5)
+        private_intake_accepts(self.root / "music-production", PRODUCER_RUN_ID)
+
+    def test_a_master_with_too_little_music_fails_closed(self):
+        # The file is long enough, but the music inside it is not: the lane
+        # refuses instead of padding a different song to six minutes.
+        master = self.staged / "mostly_silence.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=300",
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=60",
+             "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1",
+             "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", str(master)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(master)
+        report["sha256"] = sha256_file(master)
+        report["duration_actual_seconds"] = 360.0
+        report_path = self.root / "music-production" / "mostly_silence_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "mostly_silence_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.PASS_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "master_too_short_after_trimming"):
+            self.build(report_path=report_path, technical_qa_path=qa_path)
+
+    def test_a_master_with_a_level_exception_is_accepted_and_recorded(self):
+        from scripts import music_audio_qc
+        qa_path = self.root / "music-production" / "level_exception_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.LEVEL_EXCEPTION_STATUS,
+            "sha256": self.report["sha256"],
+        }), encoding="utf-8")
+        outcome = self.build(technical_qa_path=qa_path)
+        receipt = json.loads(Path(outcome["generation_receipt"]).read_text(encoding="utf-8"))
+        self.assertEqual(
+            receipt["master_technical_qc"]["status"],
+            music_audio_qc.LEVEL_EXCEPTION_STATUS,
+        )
+        private_intake_accepts(self.root / "music-production", PRODUCER_RUN_ID)
+
     def test_short_master_fails_closed(self):
         short = self.staged / "short.mp3"
         subprocess.run(
@@ -241,6 +457,24 @@ class SixMinuteCustodyTests(unittest.TestCase):
     def test_invalid_producer_run_id_fails_closed(self):
         with self.assertRaisesRegex(custody.CustodyError, "producer_run_id_invalid"):
             self.build(producer_run_id="not a run id")
+
+    @unittest.skipUnless(PRIVATE_ROOT.is_dir(),
+                         "requires the private reconcile checkout")
+    def test_the_private_lane_accepts_the_bundle(self):
+        # The real private verifier, not a mirror of it: the receipt and the
+        # QC are bound by the same code the private intake uses.
+        outcome = self.build()
+        directory = Path(outcome["custody_manifest"]).parent
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(PRIVATE_ROOT)
+        result = subprocess.run(
+            [sys.executable, "-c", PRIVATE_ACCEPTANCE, str(directory),
+             PRODUCER_RUN_ID, custody.WAV_NAME, EVALUATOR_RUN_ID],
+            cwd=str(PRIVATE_ROOT), env=environment, capture_output=True, text=True,
+            timeout=300,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr[-800:])
+        self.assertTrue(json.loads(result.stdout)["verified"])
 
 
 class SixMinuteCustodyContractTests(unittest.TestCase):

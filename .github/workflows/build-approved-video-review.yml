@@ -28,7 +28,7 @@ jobs:
       TELEGRAM_CONFIGURED: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID != '' }}
     steps:
       - name: Checkout cloud controller
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Fail closed — production evidence verifier is not integrated
         run: |
@@ -37,7 +37,7 @@ jobs:
           exit 1
 
       - name: Checkout private agent
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: ${{ inputs.agent_ref }}
@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python and FFmpeg
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
 
