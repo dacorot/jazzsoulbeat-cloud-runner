@@ -1,6 +1,6 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
-Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `b5b17db`). Este plan recoge el estado **verificado en la nube** de cada corrección.
+Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `34a0cb2`). Este plan recoge el estado **verificado en la nube** de cada corrección.
 
 ## Auditoría verificada (2026-12-09)
 - Compilación y tests en `main`: **117/117 pruebas unitarias pasan**; 56 archivos `.github/workflows/*.yml` válidos en YAML; `scripts/check_release_workflow_safety.py` responde `RELEASE_WORKFLOW_SAFETY_PASS`.
@@ -22,5 +22,6 @@ Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `b5b17db`). Este p
 - [x] **7.** Restituir el acceso al agente privado con una **clave de despliegue de solo lectura** (`cloud-runner read-only`, id `172592944`) en lugar del PAT caducado, con la clave de host ed25519 de GitHub fijada en los 36 checkouts (PR #79). Verificado: `48210469723` hace `✓ Checkout private agent`.
 - [x] **8.** Dar tiempo al sondeo de aprobación de Telegram a persistir el resultado: la restauración del estado privado desde Drive tarda 9 min 05 s y el límite de 10 min del job cortaba la persistencia del libro de aprobación y del offset (PR #81, `timeout-minutes` 10 → 20). **Verificado en la nube: run `48216637626` en `success`, persistencia incluida (03:04:32 → 03:06:28).**
 - [x] **9.** Registrar el estado verificado del plan, dejar de rastrear los 85 ficheros `__pycache__/*.pyc` con un `.gitignore` y alinear la descripción de la skill `modo-continuo` en las cuatro copias (PRs #80 y #82).
+- [x] **9.1** Corregir la pérdida de progreso de lotes visuales parciales: persistir privadamente cualquier lote no vacío y mantener el gate fail-closed para impedir promoción incompleta (PR #84). Verificado en CI con `48223543911` (`success`, 97 pruebas) y post-merge con `Agent readiness` `48223634250` (`success`).
 - [ ] **10.** Provisión de 48 escenas independientes en Drive (o ajuste aprobado del contrato visual) para desbloquear `Autonomous project watchdog`. **Bloqueado por proveedores gratuitos:** la verificación de plan gratuito de Cloudflare responde HTTP 403 (código 10000) y la cuota anónima de HF ZeroGPU son 2 min/día frente a las ~8 min que pide un lote de 8 escenas; además el paso de persistencia del lote no se ejecuta cuando el lote falla, de modo que el progreso parcial se pierde. Hace falta una decisión explícita sobre el modelo de acumulación incremental y credenciales de proveedor con permiso de lectura de facturación.
 - [ ] **11.** Revisión humana de escucha y subida privada a YouTube. Requiere la decisión humana y `YOUTUBE_TOKEN_JSON` / secretos de Drive; la publicación pública permanece cerrada por diseño (`schedule-approved-youtube-publication.yml` falla cerrado y verificado por `tests/test_workflow_telegram_wiring.py`).
