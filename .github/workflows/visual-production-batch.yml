@@ -82,6 +82,7 @@ jobs:
           exit 0
 
       - name: Produce original visual batch
+        id: produce
         working-directory: agent
         env:
           CATEGORY: ${{ env.CATEGORY }}
@@ -112,13 +113,9 @@ jobs:
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           print(json.dumps(summary, ensure_ascii=False, indent=2))
-          if summary["generated"] == 0:
-              raise SystemExit("No visual scene was generated; batch failed closed.")
-          if summary["generated"] != summary["requested"]:
-              raise SystemExit(
-                  f"Only {summary['generated']} of {summary['requested']} independent scenes were generated; "
-                  "partial visual batches are not promoted automatically."
-              )
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"generated={summary['generated']}\n")
+              output.write(f"requested={summary['requested']}\n")
           PY
 
       - name: Run Brand Guardian checks
@@ -143,6 +140,7 @@ jobs:
           PY
 
       - name: Persist visual batch privately
+        if: ${{ always() && steps.produce.outputs.generated != '' && steps.produce.outputs.generated != '0' }}
         working-directory: agent
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
@@ -151,6 +149,23 @@ jobs:
           timeout 300s python main.py drive-push-visual-assets
           timeout 300s python main.py drive-push-qa
           timeout 120s python main.py drive-status
+
+      - name: Enforce complete visual batch
+        if: always()
+        working-directory: agent
+        env:
+          GENERATED: ${{ steps.produce.outputs.generated }}
+          REQUESTED: ${{ steps.produce.outputs.requested }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GENERATED}" ] || [ "${GENERATED}" = "0" ]; then
+            echo "No visual scene was generated; batch failed closed."
+            exit 1
+          fi
+          if [ "${GENERATED}" != "${REQUESTED}" ]; then
+            echo "Only ${GENERATED} of ${REQUESTED} independent scenes were generated; partial visual batches were persisted privately but are not promoted automatically."
+            exit 1
+          fi
 
       - name: Upload production evidence
         if: always()

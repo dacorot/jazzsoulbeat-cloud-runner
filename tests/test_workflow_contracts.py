@@ -63,6 +63,21 @@ class WorkflowContractTests(unittest.TestCase):
                             )
         self.assertGreater(checked, 0)
 
+    def test_visual_batches_persist_partial_results_before_failing_closed(self):
+        path = WORKFLOWS_DIR / "visual-production-batch.yml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        steps = (data.get("jobs") or {}).get("produce", {}).get("steps", [])
+        produce = next(step for step in steps if step.get("name") == "Produce original visual batch")
+        persist = next(step for step in steps if step.get("name") == "Persist visual batch privately")
+        enforce = next(step for step in steps if step.get("name") == "Enforce complete visual batch")
+
+        self.assertEqual(produce.get("id"), "produce")
+        self.assertIn("GITHUB_OUTPUT", str(produce.get("run", "")))
+        self.assertIn("always()", str(persist.get("if", "")))
+        self.assertIn("steps.produce.outputs.generated", str(persist.get("if", "")))
+        self.assertIn("always()", str(enforce.get("if", "")))
+        self.assertIn("partial visual batches were persisted privately", str(enforce.get("run", "")))
+
 
 if __name__ == "__main__":
     unittest.main()
