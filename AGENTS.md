@@ -11,3 +11,8 @@ Estas reglas son obligatorias para esta y futuras sesiones sobre `jazzsoulbeat-c
 7. Conserva la política cloud-only de medios/Drive/YouTube (sin generación sintética de medios, sin publicación pública, tope USD 0).
 
 Metodología: `.codex/skills/modo-continuo/SKILL.md` (y `~/.codex/skills/modo-continuo/SKILL.md`).
+
+
+## Aclaración vigente de publicación
+
+La revisión humana auditiva se ejecuta durante la fase de publicación/entrega. No bloquea el desarrollo, las pruebas ni el pulido técnico del proyecto; la publicación permanece cerrada hasta obtener esa revisión.
