@@ -1,0 +1,273 @@
+"""Tests for the six-minute private custody bundle.
+
+The bundle is the exact set of objects the private evaluation intake
+restores before any judge runs:
+
+    candidate.wav / technical-qc.json / generation-receipt.json
+
+The private verifier is not available in this repository, so the contract
+checks are mirrored here literally, with the private file and line that
+defines each one. A technical PASS never approves rights, the music or the
+publication, and the tests keep that lock visible.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import music_six_minute_custody as custody
+
+FFMPEG = shutil.which("ffmpeg")
+PRODUCER_RUN_ID = "48300000001"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def private_intake_accepts(directory: Path, producer_run_id: str = PRODUCER_RUN_ID,
+                           wav_name: str = custody.WAV_NAME) -> None:
+    """Mirror the private intake checks for one original candidate.
+
+    Mirrors `jsb_drive_intake.py:208-224` (receipt/QC binding and the
+    silence rule) and `jsb_drive_intake.py:220-223` (the exact six-minute
+    length of an extended original), plus the identity checks of
+    `pipeline/private_consumer_contract.py:219-236`.
+    """
+    wav = Path(directory) / wav_name
+    technical_qc_bytes = (Path(directory) / custody.TECHNICAL_QC_NAME).read_bytes()
+    receipt_bytes = (Path(directory) / custody.GENERATION_RECEIPT_NAME).read_bytes()
+    qc = json.loads(technical_qc_bytes)
+    receipt = json.loads(receipt_bytes)
+    wav_sha = sha256_file(wav)
+
+    assert receipt.get("run_id") == producer_run_id
+    assert receipt.get("task") == "text2music"
+    for key in ("source_audio", "reference_audio", "lora"):
+        assert receipt.get(key) is None, key
+    assert receipt.get("technical_qc") == qc
+    records = receipt.get("record_sha256")
+    assert isinstance(records, dict)
+    assert records.get(wav_name) == wav_sha
+    assert records.get(custody.TECHNICAL_QC_NAME) == hashlib.sha256(technical_qc_bytes).hexdigest()
+    assert qc.get("audio_sha256") == wav_sha
+    assert qc.get("bytes") == wav.stat().st_size
+    assert qc.get("status") == "PASS_TECHNICAL_AUDIO_ONLY"
+    assert 0 <= qc.get("max_long_silence_seconds", 99) < 5
+    assert qc.get("duration_seconds") == 360
+
+
+@unittest.skipUnless(FFMPEG, "ffmpeg is required for the custody conversion tests")
+class SixMinuteCustodyTests(unittest.TestCase):
+    """The six-minute bundle must be reproducible and acceptable."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name)
+        cls.staged = cls.root / "music-production" / "generated"
+        cls.staged.mkdir(parents=True)
+        cls.master = cls.staged / "candidate.mp3"
+        # A real 360 second master. It is a test fixture inside a temporary
+        # directory: it is never published and never reaches Drive.
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=360",
+             "-af", "volume=3dB", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k",
+             str(cls.master)],
+            check=True, capture_output=True, timeout=900,
+        )
+        cls.report = {
+            "status": "generated_audio_pending_agent_evaluation",
+            "title": "Blue Room After Midnight",
+            "category": "soft_jazz",
+            "producer_run_id": PRODUCER_RUN_ID,
+            "genre": "jazz",
+            "genre_signature": "extended harmony, comping, melodic improvisation",
+            "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
+            "file": str(cls.master),
+            "sha256": sha256_file(cls.master),
+            "bytes": cls.master.stat().st_size,
+            "duration_actual_seconds": 360.0,
+            "duration_requested_seconds": 360,
+            "engine": "Blursed/Ace-Step-v1.5",
+            "model": "acestep-v15-turbo",
+            "endpoint": "/generation_wrapper",
+            "rights_verified": False,
+            "creative_approval": False,
+            "eligible_for_video_assembly": False,
+            "publication_status": "NOT_PUBLISHED",
+        }
+        cls.report_path = cls.root / "music-production" / "production_report.json"
+        cls.report_path.write_text(json.dumps(cls.report), encoding="utf-8")
+        cls.qa_path = cls.root / "music-production" / "TECHNICAL_AUDIO_QA.json"
+        cls.qa_path.write_text(json.dumps({
+            "status": "PASS_TECHNICAL_AUDIO_ONLY",
+            "sha256": cls.report["sha256"],
+            "duration_seconds": 360.0,
+        }), encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.old = Path.cwd()
+        os.chdir(self.root)
+
+    def tearDown(self):
+        os.chdir(self.old)
+
+    def build(self, **overrides):
+        options = {
+            "report_path": self.report_path,
+            "technical_qa_path": self.qa_path,
+            "producer_run_id": PRODUCER_RUN_ID,
+            "output_dir": self.staged,
+        }
+        options.update(overrides)
+        return custody.build_bundle(**options)
+
+    def test_bundle_is_accepted_by_the_private_intake_contract(self):
+        outcome = self.build()
+        wav = Path(outcome["wav"])
+        self.assertTrue(wav.is_file())
+        private_intake_accepts(self.root / "music-production", PRODUCER_RUN_ID)
+        self.assertEqual(outcome["manifest"]["objects"][custody.WAV_NAME]["duration_seconds"], 360.0)
+
+    def test_wav_is_exact_six_minutes_pcm_stereo(self):
+        outcome = self.build()
+        probe = json.loads(subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries",
+             "format=duration:stream=codec_name,sample_rate,channels", "-of", "json",
+             outcome["wav"]],
+            check=True, capture_output=True, text=True, timeout=120,
+        ).stdout)
+        stream = probe["streams"][0]
+        self.assertEqual(stream["codec_name"], "pcm_s16le")
+        self.assertEqual(int(stream["sample_rate"]), 44100)
+        self.assertEqual(int(stream["channels"]), 2)
+        self.assertAlmostEqual(float(probe["format"]["duration"]), 360.0, places=3)
+
+    def test_technical_qc_measures_loudness_and_silence(self):
+        outcome = self.build()
+        qc = json.loads(Path(outcome["technical_qc"]).read_text(encoding="utf-8"))
+        self.assertEqual(qc["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertTrue(-22.0 <= qc["integrated_lufs"] <= -14.0)
+        self.assertLessEqual(qc["true_peak_dbtp"], -1.0)
+        self.assertLess(qc["max_long_silence_seconds"], 5)
+        self.assertEqual(qc["duration_seconds"], 360.0)
+
+    def test_receipt_binds_the_wav_and_the_qc_without_approving_anything(self):
+        outcome = self.build()
+        receipt = json.loads(Path(outcome["generation_receipt"]).read_text(encoding="utf-8"))
+        self.assertEqual(receipt["run_id"], PRODUCER_RUN_ID)
+        self.assertEqual(receipt["task"], "text2music")
+        self.assertIsNone(receipt["source_audio"])
+        self.assertIsNone(receipt["reference_audio"])
+        self.assertIsNone(receipt["lora"])
+        self.assertIs(receipt["rights_verified"], False)
+        self.assertIs(receipt["creative_approval"], False)
+        self.assertIs(receipt["eligible_for_video_assembly"], False)
+        self.assertEqual(receipt["publication_status"], "NOT_PUBLISHED")
+        self.assertIs(receipt["human_review_required"], True)
+        self.assertEqual(receipt["human_review_stage"], "PUBLICATION_AND_DELIVERY")
+
+    def test_custody_manifest_publishes_the_receipt_digest(self):
+        outcome = self.build()
+        manifest = outcome["manifest"]
+        receipt_path = Path(outcome["generation_receipt"])
+        self.assertEqual(
+            manifest["objects"][custody.GENERATION_RECEIPT_NAME]["sha256"],
+            sha256_file(receipt_path),
+        )
+        self.assertTrue(manifest["documentary_scope_required"])
+        self.assertEqual(manifest["next_gate"], "PRIVATE_MUSIC_EVALUATION")
+        self.assertIs(manifest["rights_verified"], False)
+
+    def test_short_master_fails_closed(self):
+        short = self.staged / "short.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=30",
+             "-ac", "2", str(short)],
+            check=True, capture_output=True, timeout=300,
+        )
+        report = dict(self.report)
+        report["file"] = str(short)
+        report["sha256"] = sha256_file(short)
+        report["duration_actual_seconds"] = 30.0
+        report_path = self.root / "music-production" / "short_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "short_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": "PASS_TECHNICAL_AUDIO_ONLY", "sha256": report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "master_too_short_for_six_minutes"):
+            self.build(report_path=report_path, technical_qa_path=qa_path)
+
+    def test_failed_source_qc_fails_closed(self):
+        qa_path = self.root / "music-production" / "failed_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": "BLOCKED_TECHNICAL_QA", "sha256": self.report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "source_technical_gate_not_passed"):
+            self.build(technical_qa_path=qa_path)
+
+    def test_source_qc_with_another_digest_fails_closed(self):
+        qa_path = self.root / "music-production" / "wrong_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": "PASS_TECHNICAL_AUDIO_ONLY", "sha256": "0" * 64,
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "source_qc_sha256_mismatch"):
+            self.build(technical_qa_path=qa_path)
+
+    def test_missing_ffmpeg_fails_closed(self):
+        with patch.object(custody.shutil, "which", return_value=None):
+            with self.assertRaisesRegex(custody.CustodyError, "required_tool_missing"):
+                self.build()
+
+    def test_invalid_producer_run_id_fails_closed(self):
+        with self.assertRaisesRegex(custody.CustodyError, "producer_run_id_invalid"):
+            self.build(producer_run_id="not a run id")
+
+
+class SixMinuteCustodyContractTests(unittest.TestCase):
+    """Static checks that keep the custody lane honest."""
+
+    def test_default_target_is_exactly_six_minutes(self):
+        self.assertEqual(custody.TARGET_DURATION_SECONDS, 360.0)
+
+    def test_silence_ceiling_matches_the_private_intake(self):
+        # The private intake rejects a reported silence of five seconds or
+        # more, so the custody ceiling is exclusive at exactly five seconds.
+        self.assertEqual(custody.MAX_LONG_SILENCE_SECONDS, 5.0)
+        from scripts import music_audio_qc
+        self.assertEqual(music_audio_qc.DEFAULT_MAX_LONG_SILENCE_SECONDS, 15.0)
+        self.assertEqual(music_audio_qc.PRIVATE_INTAKE_MAX_LONG_SILENCE_SECONDS, 5.0)
+
+    def test_module_never_approves_rights_or_publication(self):
+        source = Path(custody.__file__).read_text(encoding="utf-8")
+        for forbidden in ('"rights_verified": True', '"creative_approval": True',
+                          '"eligible_for_video_assembly": True',
+                          '"publication_status": "PUBLISHED"'):
+            self.assertNotIn(forbidden, source)
+
+    def test_public_qc_keeps_its_historical_ceiling(self):
+        from scripts import music_audio_qc
+        self.assertEqual(music_audio_qc.DEFAULT_MAX_LONG_SILENCE_SECONDS, 15.0)
+        self.assertEqual(music_audio_qc.PRIVATE_INTAKE_MAX_LONG_SILENCE_SECONDS, 5.0)
+
+if __name__ == "__main__":
+    unittest.main()

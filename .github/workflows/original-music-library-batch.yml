@@ -65,11 +65,25 @@ jobs:
           ACE_STEP_MODEL: "acestep-v15-turbo"
           MUSIC_MAX_WAIT_SECONDS: "900"
         run: timeout --signal=TERM --kill-after=15s 105m python scripts/run_original_music_batch.py
-      - name: Upload private batch audition
+      - name: Stage the private audit trail without any public media
+        run: |
+          set -euo pipefail
+          # This repository is public: the audio itself is never published as
+          # an artifact. Only the evidence leaves the runner, and the media
+          # travels to the private Drive custody below.
+          mkdir -p music-production/batch-audit
+          if [ -d music-production/batch ]; then
+            (cd music-production/batch && find . -type f -name '*.json' -print0) | while IFS= read -r -d '' f; do
+              mkdir -p "music-production/batch-audit/$(dirname "$f")"
+              cp "music-production/batch/$f" "music-production/batch-audit/$f"
+            done
+          fi
+          cp music-production/music-batch-state.json music-production/batch-audit/ 2>/dev/null || true
+      - name: Upload private batch audit trail
         uses: actions/upload-artifact@v4
         with:
-          name: original-music-batch-${{ github.run_id }}
-          path: music-production/batch
+          name: original-music-batch-audit-${{ github.run_id }}
+          path: music-production/batch-audit
           if-no-files-found: warn
           retention-days: 14
       - name: Stage batch for private Drive

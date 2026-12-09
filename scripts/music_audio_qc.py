@@ -17,6 +17,11 @@ from pathlib import Path
 
 MIN_SONG_DURATION = 175.0
 MAX_SONG_DURATION = 370.0
+# The private evaluation intake rejects a candidate that reports a silence of
+# five seconds or more, so the custody lane measures with a stricter ceiling.
+# The auditions keep the wider historical ceiling.
+DEFAULT_MAX_LONG_SILENCE_SECONDS = 15.0
+PRIVATE_INTAKE_MAX_LONG_SILENCE_SECONDS = 5.0
 
 # The producer state names the gate that comes next. The agent's musical
 # evaluation runs while the project is being developed; the human listening
@@ -49,7 +54,7 @@ def run_media_command(command: list[str], timeout: int = 120) -> subprocess.Comp
     return subprocess.run(command, check=True, capture_output=True, text=True, timeout=timeout)
 
 
-def verify_audio(report_path: Path) -> dict:
+def verify_audio(report_path: Path, *, max_silence_seconds: float = DEFAULT_MAX_LONG_SILENCE_SECONDS) -> dict:
     report_path = Path(report_path)
     report = json.loads(report_path.read_text(encoding="utf-8"))
     if not isinstance(report, dict):
@@ -130,7 +135,7 @@ def verify_audio(report_path: Path) -> dict:
     for i, start in enumerate(silence_starts):
         end = silence_ends[i] if i < len(silence_ends) else duration
         max_silence = max(max_silence, end - start)
-    if max_silence > 15.0:
+    if max_silence >= max_silence_seconds:
         raise AudioQualityError(f"Excessive extended silence: {max_silence:.1f}s.")
 
     return {
@@ -144,6 +149,7 @@ def verify_audio(report_path: Path) -> dict:
         "integrated_lufs": integrated_lufs,
         "true_peak_dbtp": true_peak_dbtp,
         "max_long_silence_seconds": round(max_silence, 3),
+        "max_long_silence_allowed_seconds": round(max_silence_seconds, 3),
         "editorial_verdict": "PENDING_AGENT_MUSICAL_EVALUATION",
         "genre": report.get("genre"),
         "genre_signature": report.get("genre_signature"),
@@ -163,9 +169,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, default=Path("music-production/production_report.json"))
     parser.add_argument("--output", type=Path, default=Path("music-production/TECHNICAL_AUDIO_QA.json"))
+    parser.add_argument(
+        "--max-silence-seconds",
+        type=float,
+        default=DEFAULT_MAX_LONG_SILENCE_SECONDS,
+        help="Fail when the measured long silence reaches this ceiling.",
+    )
     args = parser.parse_args()
     try:
-        outcome = verify_audio(args.report)
+        outcome = verify_audio(args.report, max_silence_seconds=args.max_silence_seconds)
         success = True
     except (AudioQualityError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         outcome = {

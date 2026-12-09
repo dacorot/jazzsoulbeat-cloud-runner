@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <title>Video B / Block 01 — Rainy Cafe</title>
+  <desc data-chapter-id="01" data-chapter-start="TIMELINE_BLOCK_01_START">Editable layered scene. Timing is injected from the private 28-track timeline.</desc>
+  <style>
+    .rain { animation: rain 7s linear infinite; }
+    .steam { animation: drift 9s ease-in-out infinite; transform-origin: center; }
+    .glow { animation: glow 5s ease-in-out infinite; }
+    @keyframes rain { from { transform: translateY(-80px); } to { transform: translateY(80px); } }
+    @keyframes drift { 50% { transform: translate(18px,-22px) scale(1.08); opacity:.35; } }
+    @keyframes glow { 50% { opacity:.55; } }
+  </style>
+  <g id="layer-background"><rect width="1920" height="1080" fill="#172331"/><rect y="690" width="1920" height="390" fill="#273441"/></g>
+  <g id="layer-window"><rect x="180" y="120" width="1560" height="600" rx="20" fill="#101923" stroke="#9bb9c5" stroke-width="8"/><path d="M960 120V720M180 420H1740" stroke="#6d8793" stroke-width="6"/><circle class="glow" cx="1510" cy="235" r="130" fill="#d1a85c" opacity=".25"/></g>
+  <g id="layer-city" fill="#435866" opacity=".8"><path d="M260 610V440h130v170M450 610V360h180v250M720 610V470h120v140M1080 610V390h210v220M1360 610V320h120v290M1530 610V440h150v170"/></g>
+  <g id="layer-rain" class="rain" stroke="#b8d7df" stroke-width="5" opacity=".48"><path d="M280 160l-80 180M390 140l-80 180M520 180l-80 180M670 140l-80 180M810 190l-80 180M1010 150l-80 180M1190 180l-80 180M1380 140l-80 180M1550 190l-80 180M1700 150l-80 180"/></g>
+  <g id="layer-table"><ellipse cx="960" cy="910" rx="700" ry="100" fill="#111820"/><rect x="810" y="705" width="300" height="170" rx="20" fill="#b17952"/><ellipse cx="960" cy="705" rx="155" ry="38" fill="#d5a176"/><g class="steam" fill="none" stroke="#f2dfbe" stroke-width="9" opacity=".55"><path d="M900 660c-50-60 55-70 0-135M980 660c-50-60 55-70 0-135M1060 660c-50-60 55-70 0-135"/></g></g>
+  <g id="layer-label" font-family="sans-serif" fill="#fff"><rect x="90" y="910" width="620" height="92" rx="18" fill="#0b1118" opacity=".78"/><text x="130" y="950" font-size="26" letter-spacing="3">CHAPTER 01 · VIDEO B</text><text x="130" y="982" font-size="20" opacity=".72">RAINY CAFE</text></g>
+</svg>
