@@ -238,12 +238,16 @@ def main():
         )
 
     report = {
-        "status": "generated_audio_needs_human_review",
+        # The state names the gate that comes next: the agent's musical
+        # evaluation runs while the project is developed, and the human
+        # listening belongs to publication and delivery. Nothing here
+        # approves the track for assembly, rights or publication.
+        "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
         "category": brief.slug,
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
-        "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+        "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
         "file": str(target),
         "bytes": target.stat().st_size,
         "sha256": audio_sha256,
@@ -253,7 +257,7 @@ def main():
         "negative_prompt": NEGATIVE,
         "engine": SPACE,
         "model": model,
-        "editorial_verdict": "PENDING_HUMAN_LISTENING",
+        "editorial_verdict": "PENDING_AGENT_MUSICAL_EVALUATION",
         "creative_approval": False,
         "eligible_for_video_assembly": False,
         "endpoint": "/generation_wrapper",
@@ -265,7 +269,9 @@ def main():
         "commercial_use_statement": "explicitly_allowed_by_model_card",
         "streaming_distribution_status": "not_explicitly_addressed",
         "rights_verified": False,
+        "agent_evaluation_required": True,
         "human_review_required": True,
+        "human_review_stage": "PUBLICATION_AND_DELIVERY",
         "publication_status": "NOT_PUBLISHED",
         "quality_gate": "MUST_IMPROVE_APPROVED_BASELINE",
         "baseline_reference": "Moonlit Coffeehouse / run 45646476397"

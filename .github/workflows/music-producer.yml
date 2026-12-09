@@ -70,10 +70,11 @@ jobs:
           import json, subprocess
           from pathlib import Path
           report = json.loads(Path("music-production/production_report.json").read_text(encoding="utf-8"))
-          assert report.get("status") == "generated_audio_needs_human_review", report.get("status")
+          assert report.get("status") == "generated_audio_pending_agent_evaluation", report.get("status")
           assert report.get("rights_verified") is False
           assert report.get("human_review_required") is True
-          assert report.get("editorial_verdict") == "PENDING_HUMAN_LISTENING"
+          assert report.get("agent_evaluation_required") is True
+          assert report.get("editorial_verdict") == "PENDING_AGENT_MUSICAL_EVALUATION"
           assert report.get("creative_approval") is False
           assert report.get("eligible_for_video_assembly") is False
           assert report.get("publication_status") == "NOT_PUBLISHED"

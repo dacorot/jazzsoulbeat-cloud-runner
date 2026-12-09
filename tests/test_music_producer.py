@@ -77,9 +77,11 @@ class ProducerTests(unittest.TestCase):
         ):
             self.assertEqual(self.producer.main(), 0)
         report = json.loads((self.producer.OUT / "production_report.json").read_text())
-        self.assertEqual(report["status"], "generated_audio_needs_human_review")
+        self.assertEqual(report["status"], "generated_audio_pending_agent_evaluation")
         self.assertIs(report["rights_verified"], False)
         self.assertIs(report["human_review_required"], True)
+        self.assertIs(report["agent_evaluation_required"], True)
+        self.assertEqual(report["human_review_stage"], "PUBLICATION_AND_DELIVERY")
         self.assertEqual(report["publication_status"], "NOT_PUBLISHED")
         self.assertAlmostEqual(report["duration_actual_seconds"], 240.02)
         self.assertEqual(
@@ -174,7 +176,7 @@ class ProducerTests(unittest.TestCase):
         ):
             self.assertEqual(self.producer.main(), 0)
         report = json.loads((self.producer.OUT / "production_report.json").read_text())
-        self.assertEqual(report["editorial_verdict"], "PENDING_HUMAN_LISTENING")
+        self.assertEqual(report["editorial_verdict"], "PENDING_AGENT_MUSICAL_EVALUATION")
         self.assertIs(report["creative_approval"], False)
         self.assertIs(report["eligible_for_video_assembly"], False)
         self.assertEqual(report["category"], "coffee_time")
