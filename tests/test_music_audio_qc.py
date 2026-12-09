@@ -13,6 +13,9 @@ from scripts import music_audio_qc as qc
 
 
 class TechnicalAudioQATests(unittest.TestCase):
+    def test_song_minimum_is_two_minutes_thirty_seconds(self):
+        self.assertEqual(qc.MIN_SONG_DURATION, 150.0)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.old = Path.cwd()
@@ -102,6 +105,51 @@ class TechnicalAudioQATests(unittest.TestCase):
         with self.fake_media(true_peak="-0.5"):
             with self.assertRaisesRegex(qc.AudioQualityError, "True peak exceeds contract"):
                 qc.verify_audio(self.record)
+
+    def test_the_level_deviation_is_refused_when_the_contract_is_enforced(self):
+        with self.fake_media(true_peak="0.0"):
+            with self.assertRaises(qc.AudioLevelContractError) as caught:
+                qc.verify_audio(self.record, level_contract="enforce")
+        self.assertIn("True peak exceeds contract", str(caught.exception))
+        self.assertEqual(caught.exception.details["true_peak_dbtp"], 0.0)
+
+    def test_the_level_deviation_is_recorded_when_the_level_is_only_measured(self):
+        # The six-minute lane measures the level of the raw master instead of
+        # refusing it, because the custody brings it into the contract with a
+        # single linear gain. The record keeps its own status, so the
+        # deviation can never be read as a pass.
+        with self.fake_media(true_peak="0.0"):
+            report = qc.verify_audio(self.record, level_contract="measure")
+        self.assertEqual(report["status"], qc.LEVEL_EXCEPTION_STATUS)
+        self.assertNotEqual(report["status"], qc.PASS_STATUS)
+        self.assertFalse(report["level_contract_enforced"])
+        self.assertIn("True peak exceeds contract", report["level_exception"]["errors"][0])
+        self.assertIs(report["creative_approval"], False)
+        self.assertIs(report["rights_verified"], False)
+        self.assertIs(report["eligible_for_video_assembly"], False)
+
+    def test_a_measured_level_inside_the_contract_is_a_pass(self):
+        with self.fake_media(lufs="-18.0", true_peak="-2.0"):
+            report = qc.verify_audio(self.record, level_contract="measure")
+        self.assertEqual(report["status"], qc.PASS_STATUS)
+        self.assertNotIn("level_exception", report)
+
+    def test_the_silence_window_never_exceeds_the_ceiling_under_test(self):
+        captured = []
+
+        def fake(command, timeout=120):
+            captured.append(command)
+            return subprocess.CompletedProcess(
+                [], 0, stdout="",
+                stderr=("mean_volume: -17.0 dB\nmax_volume: -1.5 dB\n"
+                        "  I: -18.0 LUFS\n  Peak: -2.0 dBFS"),
+            )
+
+        with patch.object(qc, "run_media_command", side_effect=fake):
+            qc.measure_loudness(self.path, 180.0, silence_window_seconds=5.0)
+            qc.measure_loudness(self.path, 180.0, silence_window_seconds=15.0)
+        self.assertIn("silencedetect=noise=-42dB:d=5", " ".join(captured[0]))
+        self.assertIn("silencedetect=noise=-42dB:d=8", " ".join(captured[1]))
 
     def test_missing_true_peak_blocks(self):
         probe = {

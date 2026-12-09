@@ -33,13 +33,13 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout cloud controller
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install audio tools
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
       - name: Install free Gradio client
@@ -68,11 +68,16 @@ jobs:
           if [ -z "$duration" ]; then duration="240"; fi
           if [ "$duration" = "360" ]; then
             if [ -z "$genre" ]; then genre="jazz"; fi
-            echo "MUSIC_DURATION_SECONDS=360" >> "$GITHUB_ENV"
+            # The model fades in and fades out, so the file it returns is
+            # longer than the music it contains. The generation is asked for
+            # more than the delivery, and the custody removes the digital
+            # silence of both edges and cuts the music at exactly six
+            # minutes. A short master is refused instead of being padded
+            # into a different song.
+            echo "MUSIC_DURATION_SECONDS=400" >> "$GITHUB_ENV"
+            echo "MUSIC_DELIVERY_SECONDS=360" >> "$GITHUB_ENV"
             echo "MUSIC_GENRE=$genre" >> "$GITHUB_ENV"
-            # The custody lane needs an exact length, so a short master is
-            # refused instead of being padded into a different song.
-            echo "MUSIC_DURATION_TOLERANCE_SECONDS=2" >> "$GITHUB_ENV"
+            echo "MUSIC_DURATION_TOLERANCE_SECONDS=15" >> "$GITHUB_ENV"
           else
             echo "MUSIC_DURATION_SECONDS=240" >> "$GITHUB_ENV"
           fi
@@ -128,15 +133,29 @@ jobs:
           assert any(s.get("codec_type") == "audio" for s in data.get("streams", [])), data
           duration = float(data["format"]["duration"])
           requested = int(report["duration_requested_seconds"])
-          bounds = {240: (220.0, 260.0), 360: (358.0, 362.0)}.get(requested)
-          assert bounds, f"Unexpected requested duration: {requested}"
-          assert bounds[0] <= duration <= bounds[1], f"Unexpected duration: {duration}"
+          tolerance = float(report["duration_tolerance_seconds"])
+          assert tolerance > 0, report
+          assert abs(duration - requested) <= tolerance, f"Unexpected duration: {duration}"
           print(f"PASS: generated audio is readable, {duration:.2f}s; rights remain pending.")
           PY
       - name: Verify loudness, silence and SHA; keep editorial review pending
         if: ${{ steps.generate_music.outcome == 'success' }}
         run: |
-          python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
+          set -euo pipefail
+          if [ "${{ steps.contract.outputs.duration }}" = "360" ]; then
+            # The six-minute lane delivers a gain staged WAV, so the level of
+            # the raw master is measured and recorded instead of blocking the
+            # lane. The record keeps its own status, so the deviation is
+            # visible. A structural problem still blocks the lane.
+            python -m scripts.music_audio_qc \
+              --report music-production/production_report.json \
+              --output music-production/TECHNICAL_AUDIO_QA.json \
+              --level-contract measure
+          else
+            python -m scripts.music_audio_qc \
+              --report music-production/production_report.json \
+              --output music-production/TECHNICAL_AUDIO_QA.json
+          fi
       - name: Build the private six-minute custody bundle
         if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
         run: |
@@ -145,6 +164,7 @@ jobs:
             --report music-production/production_report.json \
             --technical-qa music-production/TECHNICAL_AUDIO_QA.json \
             --producer-run-id "${{ github.run_id }}" \
+            --target-duration "$MUSIC_DELIVERY_SECONDS" \
             --output-dir music-production/generated
           test -s music-production/candidate.wav
           test -s music-production/technical-qc.json
@@ -154,14 +174,16 @@ jobs:
         if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
         run: |
           set -euo pipefail
+          # The gate reads the QC of the file the judges will restore: the
+          # delivered WAV, not the raw model master.
           python -m scripts.music_pre_review_gate \
             --report music-production/production_report.json \
-            --technical-qa music-production/TECHNICAL_AUDIO_QA.json \
+            --technical-qa music-production/technical-qc.json \
             --output music-production/PRE_REVIEW_GATE.json
           test -s music-production/PRE_REVIEW_GATE.json
       - name: Upload the private audit trail without any public media
         if: ${{ always() && steps.generate_music.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: original-music-audit-${{ github.run_id }}
           # This repository is public: the audio itself is never published as
@@ -180,7 +202,7 @@ jobs:
 
       - name: Checkout private agent for private Drive persistence
         if: always()
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: fix/real-music-and-cinematic-motion

@@ -41,10 +41,32 @@ TARGET_DURATION_SECONDS = 360.0
 # The private intake refuses a candidate that reports a silence of five
 # seconds or more, so the custody measurement uses that ceiling.
 MAX_LONG_SILENCE_SECONDS = music_audio_qc.PRIVATE_INTAKE_MAX_LONG_SILENCE_SECONDS
-# A master may only be short by this much before the lane refuses it: a
-# padded track is a different piece of music, not the same one.
-MAX_PADDING_SECONDS = 2.0
 ALLOWED_SAMPLE_RATES = (44100, 48000)
+# A model master fades in and fades out, so the file it returns is longer
+# than the music it contains: the digital silence at both edges is measured
+# and removed, and the delivery is the first exactly six minutes of the
+# music that is left. The threshold is the one the silence contract uses.
+SILENCE_THRESHOLD_DB = -42.0
+SILENCE_EDGE_DETECTION_SECONDS = 0.5
+# A silence that touches an edge of the file is an edge of the content.
+SILENCE_EDGE_TOLERANCE_SECONDS = 0.1
+# The cut at the end of the delivery is closed with a short fade, so the
+# exact length does not end with a click. It is a technical edge, it does
+# not change the musical content, and it stays well under the silence
+# ceiling.
+EDGE_FADE_SECONDS = 0.5
+# The delivery contract of the project. A raw model master can arrive hotter
+# than the contract allows, so the custody WAV is gain staged into it with a
+# single linear attenuation: no compression, no limiting and no change of
+# the musical content. The raw master keeps its own measured numbers in the
+# receipt, and the objective QC measures the delivered WAV.
+DELIVERY_TARGET_LUFS = -18.0
+# The delivery target keeps a small margin over the contract, and the
+# contract itself is the fallback when the margin would push the loudness
+# under its floor.
+DELIVERY_TARGET_TRUE_PEAK_DBTP = -1.5
+DELIVERY_CONTRACT_TRUE_PEAK_DBTP = -1.0
+DELIVERY_MIN_INTEGRATED_LUFS = -22.0
 WAV_NAME = "candidate.wav"
 TECHNICAL_QC_NAME = "technical-qc.json"
 GENERATION_RECEIPT_NAME = "generation-receipt.json"
@@ -97,39 +119,207 @@ def probe_audio(path: Path) -> dict:
     }
 
 
+def delivery_gain_db(measurement: dict) -> float:
+    """Return the linear attenuation that brings a master into the contract.
+
+    The custody only ever attenuates: it never amplifies a model master, so
+    the noise floor of the generation is not lifted. Nothing is compressed
+    and nothing is limited: the waveform keeps its shape and only its level
+    changes.
+
+    One gain has to satisfy three conditions at once: the true peak must
+    stay under its ceiling, the integrated loudness must stay inside its
+    window, and the gain may never be positive. The delivery target is used
+    when it fits, and the smallest change that fits is used when it does
+    not. A master that can not satisfy the contract with a single gain is
+    refused instead of being forced into it.
+    """
+    integrated = float(measurement["integrated_lufs"])
+    peak = float(measurement["true_peak_dbtp"])
+    if integrated < DELIVERY_MIN_INTEGRATED_LUFS:
+        raise CustodyError(f"master_too_quiet_for_delivery_contract:{integrated:.2f}")
+    # The most attenuation the loudness floor allows.
+    floor_gain = DELIVERY_MIN_INTEGRATED_LUFS - integrated
+    # The attenuation that would land exactly on the delivery target.
+    target_gain = DELIVERY_TARGET_LUFS - integrated
+    for peak_ceiling in (DELIVERY_TARGET_TRUE_PEAK_DBTP, DELIVERY_CONTRACT_TRUE_PEAK_DBTP):
+        # The least attenuation the peak ceiling allows, and never a gain.
+        ceiling_gain = min(peak_ceiling - peak, 0.0)
+        if ceiling_gain < floor_gain:
+            continue
+        return round(min(max(target_gain, floor_gain), ceiling_gain), 3)
+    raise CustodyError(f"master_level_contract_conflict:{integrated:.2f},{peak:.2f}")
+
+
+def detect_silence_segments(path: Path, duration: float) -> list[dict]:
+    """Return every silence segment of a file, measured with the threshold
+    of the silence contract."""
+    analysis = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "info", "-i", str(path),
+         "-map", "0:a:0", "-vn",
+         "-af", (f"silencedetect=noise={SILENCE_THRESHOLD_DB}dB:"
+                 f"d={SILENCE_EDGE_DETECTION_SECONDS}"),
+         "-f", "null", "-"],
+        capture_output=True, text=True, timeout=900,
+    )
+    if analysis.returncode != 0:
+        raise CustodyError(f"silence_detection_failed:{analysis.stderr[-200:]}")
+    text = analysis.stderr
+    starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", text)]
+    ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", text)]
+    segments = []
+    for index, start in enumerate(starts):
+        end = ends[index] if index < len(ends) else duration
+        segments.append({
+            "start_seconds": round(start, 3),
+            "end_seconds": round(end, 3),
+            "duration_seconds": round(max(0.0, end - start), 3),
+        })
+    return segments
+
+
+def content_bounds(segments: list[dict], duration: float) -> tuple[float, float]:
+    """Return the bounds of the music inside a file.
+
+    A model master fades in and fades out, so the file it returns carries a
+    digital silence at both edges. That silence is not music and it is not
+    delivered: the content starts after the leading one and ends before the
+    trailing one. A silence that does not touch an edge of the file is part
+    of the content and is never removed.
+    """
+    start = 0.0
+    end = duration
+    if segments and segments[0]["start_seconds"] <= SILENCE_EDGE_TOLERANCE_SECONDS:
+        start = segments[0]["end_seconds"]
+    if segments and segments[-1]["end_seconds"] >= duration - SILENCE_EDGE_TOLERANCE_SECONDS:
+        end = min(end, segments[-1]["start_seconds"])
+    if end <= start:
+        raise CustodyError("master_has_no_audible_content")
+    return start, end
+
+
+def _run_ffmpeg(command: list[str], failure: str) -> None:
+    result = subprocess.run(command, capture_output=True, text=True, timeout=900)
+    if result.returncode != 0:
+        raise CustodyError(f"{failure}:{result.stderr[-300:]}")
+
+
 def convert_to_wav(source: Path, target: Path, *, target_duration: float,
-                   max_padding_seconds: float = MAX_PADDING_SECONDS) -> dict:
-    """Derive the delivery WAV with FFmpeg and prove its exact length."""
+                   max_padding_seconds: float = 0.0) -> dict:
+    """Derive the delivery WAV with FFmpeg and prove its exact length.
+
+    The conversion happens in three passes on purpose. The first pass
+    decodes the master into the delivery format without touching its level.
+    The second pass removes the digital silence at both edges of the file
+    and cuts the music at the exact contracted length. The master is
+    measured over the decoded signal, because the decoder of a compressed
+    master can output samples above full scale while the analysis of the
+    same file reports the clipped level: measuring and converting over the
+    same samples is the only way for the numbers of the receipt to describe
+    the file that is really delivered.
+
+    The third pass applies one single linear gain to that signal. Nothing
+    is compressed, nothing is limited and nothing is amplified.
+    """
     require_tool("ffmpeg")
     source = Path(source)
     target = Path(target)
     probe = probe_audio(source)
     source_duration = probe["duration_seconds"]
-    deficit = target_duration - source_duration
-    if deficit > max_padding_seconds:
+    if source_duration < target_duration:
         raise CustodyError(
             f"master_too_short_for_six_minutes:{source_duration:.3f}"
         )
     sample_rate = probe["sample_rate"] if probe["sample_rate"] in ALLOWED_SAMPLE_RATES else 44100
-    command = [
-        require_tool("ffmpeg"), "-nostdin", "-v", "error", "-y",
-        "-i", str(source),
-        "-map", "0:a:0", "-vn", "-sn", "-dn",
-        "-map_metadata", "-1",
-        # apad only fills the tail that the master is missing; `-t` then cuts
-        # the result at the exact contracted length.
-        "-af", "apad",
-        "-t", f"{target_duration:.3f}",
-        "-ar", str(sample_rate),
-        "-ac", "2",
-        "-c:a", "pcm_s16le",
-        "-f", "wav",
-        str(target),
-    ]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=900)
-    if result.returncode != 0:
+    decoded = target.with_name(target.stem + ".decoded.wav")
+    trimmed = target.with_name(target.stem + ".trimmed.wav")
+    for scratch in (decoded, trimmed):
+        scratch.unlink(missing_ok=True)
+    target.unlink(missing_ok=True)
+    try:
+        decode_command = [
+            require_tool("ffmpeg"), "-nostdin", "-v", "error", "-y",
+            "-i", str(source),
+            "-map", "0:a:0", "-vn", "-sn", "-dn",
+            "-map_metadata", "-1",
+            "-ar", str(sample_rate),
+            "-ac", "2",
+            "-c:a", "pcm_s16le",
+            "-f", "wav",
+            str(decoded),
+        ]
+        _run_ffmpeg(decode_command, "ffmpeg_decode_failed")
+        decoded_probe = probe_audio(decoded)
+        if decoded_probe["sample_rate"] != sample_rate or decoded_probe["channels"] != 2:
+            raise CustodyError("wav_stream_format_unexpected")
+        if decoded_probe["codec_name"] != "pcm_s16le":
+            raise CustodyError(f"wav_codec_not_pcm_s16le:{decoded_probe['codec_name']}")
+
+        segments = detect_silence_segments(decoded, decoded_probe["duration_seconds"])
+        content_start, content_end = content_bounds(segments, decoded_probe["duration_seconds"])
+        content_duration = content_end - content_start
+        if content_duration < target_duration:
+            raise CustodyError(
+                f"master_too_short_after_trimming:{content_duration:.3f}"
+            )
+
+        trim_command = [
+            require_tool("ffmpeg"), "-nostdin", "-v", "error", "-y",
+            "-i", str(decoded),
+            "-map", "0:a:0", "-vn", "-sn", "-dn",
+            "-map_metadata", "-1",
+            # The music is cut at the exact contracted length and the cut is
+            # closed with a short fade, so the delivery does not end with a
+            # click.
+            "-af", (f"atrim=start={content_start:.6f}:"
+                    f"end={content_start + target_duration:.6f},"
+                    "asetpts=PTS-STARTPTS,"
+                    f"afade=t=out:st={max(0.0, target_duration - EDGE_FADE_SECONDS):.3f}:"
+                    f"d={EDGE_FADE_SECONDS:.3f}"),
+            "-t", f"{target_duration:.3f}",
+            "-ar", str(sample_rate),
+            "-ac", "2",
+            "-c:a", "pcm_s16le",
+            "-f", "wav",
+            str(trimmed),
+        ]
+        _run_ffmpeg(trim_command, "ffmpeg_trim_failed")
+        trimmed_probe = probe_audio(trimmed)
+        if abs(trimmed_probe["duration_seconds"] - target_duration) > 0.001:
+            raise CustodyError(
+                f"wav_duration_not_exact:{trimmed_probe['duration_seconds']:.6f}"
+            )
+        if trimmed_probe["sample_rate"] != sample_rate or trimmed_probe["channels"] != 2:
+            raise CustodyError("wav_stream_format_unexpected")
+        if trimmed_probe["codec_name"] != "pcm_s16le":
+            raise CustodyError(f"wav_codec_not_pcm_s16le:{trimmed_probe['codec_name']}")
+
+        source_measurement = music_audio_qc.measure_loudness(
+            trimmed, trimmed_probe["duration_seconds"],
+            silence_window_seconds=MAX_LONG_SILENCE_SECONDS,
+        )
+        gain_db = delivery_gain_db(source_measurement)
+
+        gain_command = [
+            require_tool("ffmpeg"), "-nostdin", "-v", "error", "-y",
+            "-i", str(trimmed),
+            "-map", "0:a:0", "-vn", "-sn", "-dn",
+            "-map_metadata", "-1",
+            "-af", f"volume={gain_db}dB",
+            "-ar", str(sample_rate),
+            "-ac", "2",
+            "-c:a", "pcm_s16le",
+            "-f", "wav",
+            str(target),
+        ]
+        _run_ffmpeg(gain_command, "ffmpeg_gain_staging_failed")
+    except Exception:
         target.unlink(missing_ok=True)
-        raise CustodyError(f"ffmpeg_conversion_failed:{result.stderr[-300:]}")
+        raise
+    finally:
+        decoded.unlink(missing_ok=True)
+        trimmed.unlink(missing_ok=True)
+
     measured = probe_audio(target)
     if abs(measured["duration_seconds"] - target_duration) > 0.001:
         target.unlink(missing_ok=True)
@@ -142,6 +332,20 @@ def convert_to_wav(source: Path, target: Path, *, target_duration: float,
     if measured["codec_name"] != "pcm_s16le":
         target.unlink(missing_ok=True)
         raise CustodyError(f"wav_codec_not_pcm_s16le:{measured['codec_name']}")
+    delivery_measurement = music_audio_qc.measure_loudness(
+        target, measured["duration_seconds"],
+        silence_window_seconds=MAX_LONG_SILENCE_SECONDS,
+    )
+    if not -22.0 <= delivery_measurement["integrated_lufs"] <= -14.0:
+        target.unlink(missing_ok=True)
+        raise CustodyError(
+            f"delivery_loudness_outside_contract:{delivery_measurement['integrated_lufs']:.2f}"
+        )
+    if delivery_measurement["true_peak_dbtp"] > -1.0:
+        target.unlink(missing_ok=True)
+        raise CustodyError(
+            f"delivery_true_peak_outside_contract:{delivery_measurement['true_peak_dbtp']:.2f}"
+        )
     version = subprocess.run(
         [require_tool("ffmpeg"), "-version"], check=True, capture_output=True,
         text=True, timeout=60,
@@ -153,11 +357,29 @@ def convert_to_wav(source: Path, target: Path, *, target_duration: float,
         "generation_master_duration_seconds": round(source_duration, 3),
         "generation_master_sample_rate": probe["sample_rate"],
         "generation_master_channels": probe["channels"],
+        # The measurement is taken over the decoded delivery signal, so it
+        # describes the samples that are really delivered.
+        "generation_master_measurement": source_measurement,
         "sample_rate": measured["sample_rate"],
         "channels": measured["channels"],
         "sample_format": "s16",
         "target_duration_seconds": target_duration,
-        "padding_seconds": round(max(0.0, deficit), 3),
+        "content_trim": {
+            "silence_threshold_db": SILENCE_THRESHOLD_DB,
+            "silence_segments": segments,
+            "content_start_seconds": round(content_start, 3),
+            "content_end_seconds": round(content_end, 3),
+            "content_duration_seconds": round(content_duration, 3),
+            "edge_fade_seconds": EDGE_FADE_SECONDS,
+            "method": "the digital silence of both edges is removed and the music is cut at the contracted length",
+        },
+        "gain_staging": {
+            "applied_gain_db": gain_db,
+            "method": "single linear attenuation, no compression or limiting",
+            "target_integrated_lufs": DELIVERY_TARGET_LUFS,
+            "max_true_peak_dbtp": DELIVERY_TARGET_TRUE_PEAK_DBTP,
+            "delivery_measurement": delivery_measurement,
+        },
     }
 
 
@@ -184,7 +406,13 @@ def _assert_pending_source(report: dict, source: Path, source_qc: dict) -> None:
         raise CustodyError("publication_must_remain_disabled")
     if not str(report.get("genre_signature") or "").strip():
         raise CustodyError("genre_signature_missing")
-    if source_qc.get("status") != "PASS_TECHNICAL_AUDIO_ONLY":
+    # A master whose level is outside the delivery contract is still a
+    # usable source: the custody brings it into the contract with a single
+    # linear gain and records both measurements. Any other refusal of the
+    # source (a missing file, a wrong digest, an excessive silence) is a
+    # structural problem and stops the lane.
+    accepted = (music_audio_qc.PASS_STATUS, music_audio_qc.LEVEL_EXCEPTION_STATUS)
+    if source_qc.get("status") not in accepted:
         raise CustodyError("source_technical_gate_not_passed")
     if source_qc.get("sha256") != sha256_file(source):
         raise CustodyError("source_qc_sha256_mismatch")
@@ -271,6 +499,10 @@ def build_bundle(*, report_path: Path, technical_qa_path: Path, producer_run_id:
             TECHNICAL_QC_NAME: technical_qc_sha,
         },
         "technical_qc": technical_qc,
+        # The measurement of the raw model master is kept next to the
+        # measurement of the delivered WAV, so the gain staging that joined
+        # them is visible and reproducible.
+        "master_technical_qc": source_qc,
         "audio_sha256": wav_sha,
         "bytes": wav_bytes,
         "duration_seconds": measured["duration_seconds"],
@@ -320,6 +552,9 @@ def build_bundle(*, report_path: Path, technical_qa_path: Path, producer_run_id:
         "integrated_lufs": technical_qc.get("integrated_lufs"),
         "true_peak_dbtp": technical_qc.get("true_peak_dbtp"),
         "max_long_silence_seconds": technical_qc.get("max_long_silence_seconds"),
+        "master_measurement": derivation.get("generation_master_measurement"),
+        "content_trim": derivation.get("content_trim"),
+        "gain_staging": derivation.get("gain_staging"),
         "next_gate": "PRIVATE_MUSIC_EVALUATION",
         "documentary_scope_required": True,
         "agent_evaluation_required": True,
