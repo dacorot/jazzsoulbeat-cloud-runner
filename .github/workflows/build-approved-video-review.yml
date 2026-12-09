@@ -77,16 +77,20 @@ jobs:
           AUDIO_REQUEST_ID: ${{ inputs.audio_request_id }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
+          import json, os, subprocess, sys
           from pathlib import Path
           requested = os.environ["AUDIO_REQUEST_ID"]
-          samples = sorted(
-              p for p in Path("assets/visual-agents/approved-style-samples").rglob("*")
-              if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+          # The approved video plate is selected by the shared selector, never
+          # by filename order: the sorted first sample is the channel banner
+          # candidate, and a banner is not a video base plate.
+          selected = subprocess.run(
+              [sys.executable, "../scripts/production_visual_contract.py",
+               "--agent-root", ".", "--runner-root", "..", "--print-plate"],
+              check=False, capture_output=True, text=True,
           )
-          if len(samples) < 1:
+          if selected.returncode != 0:
               raise SystemExit("Definitive visual sample set is unavailable")
-          image = samples[0]
+          image = Path(selected.stdout.strip())
           for ledger in sorted(Path("output/original-music").glob("*/approval_ledger.json")):
               data = json.loads(ledger.read_text(encoding="utf-8"))
               request = data.get("requests", {}).get(requested)

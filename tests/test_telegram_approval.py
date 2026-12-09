@@ -159,9 +159,9 @@ class TelegramApprovalTests(unittest.TestCase):
             self.assertEqual(result["approval_id"], "telegram-approval-123")
             granter.assert_called_once()
             args, kwargs = granter.call_args
-            self.assertEqual(args[0], "schedule_publication")
-            self.assertEqual(args[1], request["artifact_sha256"])
-            self.assertEqual(args[2], "77")
+            self.assertEqual(args, (request["artifact_sha256"], "77"))
+            self.assertEqual(kwargs, {"request_id": request_id, "video_id": "video_ABC123",
+                                      "receipt_sha256": "d" * 64})
             final = load(ledger)["requests"][request_id]
             self.assertEqual(final["public_approval_artifact_sha256"], request["artifact_sha256"])
             self.assertEqual(final["public_approval_video_id"], "video_ABC123")

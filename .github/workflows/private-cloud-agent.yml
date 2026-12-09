@@ -419,8 +419,14 @@ jobs:
         working-directory: agent
         run: |
           set -euo pipefail
-          proof_image="$(find assets/visual-agents/approved-style-samples -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) | sort | head -n 1)"
+          # The approved video plate is selected by the shared selector, never
+          # by filename order: the sorted first sample is the channel banner
+          # candidate, and a banner is not a video base plate.
+          proof_image="$(python ../scripts/production_visual_contract.py --agent-root . --runner-root .. --print-plate)"
           test -n "$proof_image" || { echo "No approved visual proof image found"; exit 1; }
+          case "$proof_image" in
+            *cover*|*banner*|*thumbnail*|*thumb*) echo "Refusing to render a channel cover as a video plate"; exit 1 ;;
+          esac
           mkdir -p output/visual-proof
           ffmpeg -nostdin -y -loglevel error -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 10 output/visual-proof/silence.wav
           ffmpeg -nostdin -y -loglevel error -loop 1 -i "$proof_image" -i output/visual-proof/silence.wav \

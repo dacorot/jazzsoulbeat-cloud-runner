@@ -177,6 +177,11 @@ def apply_update(update: dict, ledger_path, reviewer_id: str, approval_granter=N
             next_publication_at(),
         )
         if ok:
+            receipt = request["private_upload_receipt"]
+            binding = {
+                "request_id": request_id, "video_id": receipt["video_id"],
+                "receipt_sha256": receipt["receipt_sha256"],
+            }
             if approval_granter is None:
                 # The poll workflow runs with the private agent as its working
                 # directory; explicitly add it so the pinned autonomy module is
@@ -184,13 +189,14 @@ def apply_update(update: dict, ledger_path, reviewer_id: str, approval_granter=N
                 agent_root = str(Path.cwd())
                 if agent_root not in sys.path:
                     sys.path.insert(0, agent_root)
-                import autonomy
-                approval_granter = autonomy.grant_human_approval
-            receipt = request["private_upload_receipt"]
-            approval_id = approval_granter(
-                "schedule_publication", request["artifact_sha256"], telegram_user,
-                note=f"Telegram public approval for exact video {receipt['video_id']}",
-            )
+                from autonomy import TelegramApprovalUnavailable, grant_telegram_publication_approval
+                try:
+                    approval_id = grant_telegram_publication_approval(
+                        request["artifact_sha256"], telegram_user, **binding)
+                except TelegramApprovalUnavailable as exc:
+                    return {"status": "BLOCKED", "reason": str(exc), "request_id": request_id}
+            else:
+                approval_id = approval_granter(request["artifact_sha256"], telegram_user, **binding)
             if not isinstance(approval_id, str) or not approval_id.strip():
                 return {"status": "BLOCKED", "reason": "public_approval_id_not_issued"}
             request["public_approval_id"] = approval_id
@@ -262,26 +268,39 @@ def poll_once(args: argparse.Namespace) -> int:
         return 0
     offset = int(args.offset_file.read_text(encoding="utf-8").strip()) if args.offset_file.exists() else 0
     result = _post_json(token, "getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": ["callback_query"]})
-    updates = result.get("result", [])
+    updates = sorted(result.get("result", []), key=lambda item: int(item["update_id"]))
+    initial_offset = offset
     processed = 0
+    retry_pending = False
     for update in updates:
+        update_id = int(update["update_id"])
+        if update_id < offset:
+            continue
         callback = update.get("callback_query") or {}
         if callback:
             try:
                 decision = apply_update(update, ledger_paths, reviewer_id)
-            except Exception as exc:  # one broken update must not block the queue
-                decision = {"status": "BLOCKED", "reason": "telegram_update_not_applied",
-                            "error_type": type(exc).__name__}
+            except Exception as exc:
+                # An exception is not a terminal denial. Persist only the
+                # contiguous prefix already handled; don't acknowledge this
+                # update or let any later one advance its cursor.
+                retry_pending = True
+                print(json.dumps({"update_id": update_id, "status": "RETRY_PENDING",
+                                  "reason": "telegram_update_not_committed",
+                                  "error_type": type(exc).__name__}))
+                break
             print(json.dumps({"update_id": update.get("update_id"), **decision}, ensure_ascii=False))
             callback_id = callback.get("id")
             if callback_id:
                 _post_json(token, "answerCallbackQuery", {"callback_query_id": callback_id,
                                                             "text": decision.get("status", "BLOCKED")})
             processed += 1
-        offset = max(offset, int(update.get("update_id", -1)) + 1)
-    args.offset_file.parent.mkdir(parents=True, exist_ok=True)
-    args.offset_file.write_text(str(offset) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "POLL_COMPLETE", "updates": len(updates), "processed": processed,
+        offset = update_id + 1
+    if offset != initial_offset:
+        args.offset_file.parent.mkdir(parents=True, exist_ok=True)
+        args.offset_file.write_text(str(offset) + "\n", encoding="utf-8")
+    print(json.dumps({"status": "POLL_RETRY_PENDING" if retry_pending else "POLL_COMPLETE",
+                      "updates": len(updates), "processed": processed,
                       "next_offset": offset}, indent=2))
     return 0
 
