@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "video": "video-b",
+  "source_type": "editable_svg_layered_scene",
+  "audio_source": "private_28_track_mix",
+  "timeline_source": "private_13_block_timeline",
+  "status": "VISUAL_SOURCES_PREPARED_PENDING_PRIVATE_TIMELINE",
+  "scenes": [
+    {"block": "01", "file": "block-01-rainy-cafe.svg", "sha256": "2528cf312875b58a37305ed2876741159fc951c8538e7002e8efeb7d0e7cd7b8", "family": "spring", "layers": ["background", "window", "city", "rain", "table", "label"]},
+    {"block": "02", "file": "block-02-autumn-library.svg", "sha256": "bd483243b9f906cc21b67d75e8e0e236566c7e9f1740e5f08003ac2b0ece3a0c", "family": "autumn", "layers": ["background", "shelves", "books", "lamp", "leaves", "label"]},
+    {"block": "03", "file": "block-03-rooftop-dusk.svg", "sha256": "a2a9a8abdae5ab481343a576abc8637129b630087445a89752122f40590a83b0", "family": "summer", "layers": ["background", "skyline", "lights", "curtain", "foreground", "label"]}
+  ],
+  "verification": {
+    "duration": "PENDING_PRIVATE_TIMELINE_READ",
+    "chapter_alignment": "PENDING_PRIVATE_TIMELINE_READ",
+    "legibility": "STATIC_VIEWBOX_1920x1080_READY",
+    "transitions": "SCENE_BOUNDARIES_REQUIRE_PRIVATE_TIMELINE",
+    "audio_modified": false,
+    "audio_opened": false,
+    "rights_authorized": false
+  },
+  "provenance": {
+    "flac_original_count": 30,
+    "status": "PENDING_PRIVATE_DOCUMENTS",
+    "required_fields": ["source_reference", "source_sha256", "original_format", "rights_scope", "derived_wav_sha256", "pcm_receipt", "destination", "status"]
+  }
+}

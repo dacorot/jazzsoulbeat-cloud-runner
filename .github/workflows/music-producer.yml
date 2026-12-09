@@ -4,6 +4,24 @@ on:
     paths:
       - "MUSIC_PRODUCER_START.md"
   workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: "Length of the original audition"
+        type: choice
+        required: true
+        default: "240"
+        options:
+          - "240"
+          - "360"
+      genre:
+        description: "Genre identity of the original audition"
+        type: choice
+        required: true
+        default: "jazz"
+        options:
+          - "jazz"
+          - "soul"
+          - "lofi"
 permissions:
   contents: read
 concurrency:
@@ -12,7 +30,7 @@ concurrency:
 jobs:
   produce:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout cloud controller
         uses: actions/checkout@v4
@@ -39,13 +57,34 @@ jobs:
               handle.write(f"MUSIC_CATEGORY={category}\n")
           print(f"Scheduled original-music audition: {today.isoformat()}, category {category}")
           PY
+      - name: Resolve the production contract
+        id: contract
+        run: |
+          set -euo pipefail
+          duration="${{ inputs.duration_seconds }}"
+          genre="${{ inputs.genre }}"
+          # A scheduled push keeps the historical four-minute audition. Only an
+          # explicit dispatch may ask for the six-minute custody lane.
+          if [ -z "$duration" ]; then duration="240"; fi
+          if [ "$duration" = "360" ]; then
+            if [ -z "$genre" ]; then genre="jazz"; fi
+            echo "MUSIC_DURATION_SECONDS=360" >> "$GITHUB_ENV"
+            echo "MUSIC_GENRE=$genre" >> "$GITHUB_ENV"
+            # The custody lane needs an exact length, so a short master is
+            # refused instead of being padded into a different song.
+            echo "MUSIC_DURATION_TOLERANCE_SECONDS=2" >> "$GITHUB_ENV"
+          else
+            echo "MUSIC_DURATION_SECONDS=240" >> "$GITHUB_ENV"
+          fi
+          echo "duration=$duration" >> "$GITHUB_OUTPUT"
+          echo "genre=$genre" >> "$GITHUB_OUTPUT"
+          echo "Contract: ${duration} seconds, genre ${genre:-rotating category}."
       - name: Generate original instrumental through the free public ACE-Step Space
         id: generate_music
         env:
-          MUSIC_DURATION_SECONDS: "240"
           ACE_STEP_SPACE: "Blursed/Ace-Step-v1.5"
           ACE_STEP_MODEL: "acestep-v15-turbo"
-          MUSIC_MAX_WAIT_SECONDS: "900"
+          MUSIC_MAX_WAIT_SECONDS: "1800"
         run: timeout --signal=TERM --kill-after=15s "${MUSIC_MAX_WAIT_SECONDS}s" python -m scripts.music_producer_agent
       - name: Validate generated audio and attach diagnostics
         if: always()
@@ -88,22 +127,54 @@ jobs:
           data = json.loads(probe.stdout)
           assert any(s.get("codec_type") == "audio" for s in data.get("streams", [])), data
           duration = float(data["format"]["duration"])
-          assert 220 <= duration <= 260, f"Unexpected duration: {duration}"
+          requested = int(report["duration_requested_seconds"])
+          bounds = {240: (220.0, 260.0), 360: (358.0, 362.0)}.get(requested)
+          assert bounds, f"Unexpected requested duration: {requested}"
+          assert bounds[0] <= duration <= bounds[1], f"Unexpected duration: {duration}"
           print(f"PASS: generated audio is readable, {duration:.2f}s; rights remain pending.")
           PY
       - name: Verify loudness, silence and SHA; keep editorial review pending
         if: ${{ steps.generate_music.outcome == 'success' }}
         run: |
           python -m scripts.music_audio_qc --report music-production/production_report.json --output music-production/TECHNICAL_AUDIO_QA.json
-      - name: Upload private audition artifact for direct listening
+      - name: Build the private six-minute custody bundle
+        if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m scripts.music_six_minute_custody \
+            --report music-production/production_report.json \
+            --technical-qa music-production/TECHNICAL_AUDIO_QA.json \
+            --producer-run-id "${{ github.run_id }}" \
+            --output-dir music-production/generated
+          test -s music-production/candidate.wav
+          test -s music-production/technical-qc.json
+          test -s music-production/generation-receipt.json
+          test -s music-production/custody-manifest.json
+      - name: Run the second automated gate before the musical evaluation
+        if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m scripts.music_pre_review_gate \
+            --report music-production/production_report.json \
+            --technical-qa music-production/TECHNICAL_AUDIO_QA.json \
+            --output music-production/PRE_REVIEW_GATE.json
+          test -s music-production/PRE_REVIEW_GATE.json
+      - name: Upload the private audit trail without any public media
         if: ${{ always() && steps.generate_music.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: original-music-audition-${{ github.run_id }}
+          name: original-music-audit-${{ github.run_id }}
+          # This repository is public: the audio itself is never published as
+          # an artifact. Only the evidence leaves the runner, and the media
+          # travels to the private Drive custody below.
           path: |
-            music-production/generated/*
             music-production/production_report.json
             music-production/TECHNICAL_AUDIO_QA.json
+            music-production/PRE_REVIEW_GATE.json
+            music-production/generation-receipt.json
+            music-production/custody-manifest.json
+            music-production/technical-qc.json
+            music-production/PRODUCER_RUN_DIAGNOSTICS.json
           if-no-files-found: error
           retention-days: 14
 

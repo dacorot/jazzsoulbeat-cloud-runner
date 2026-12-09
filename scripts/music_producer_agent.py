@@ -68,6 +68,13 @@ def main():
         if model not in {"acestep-v15-turbo", "acestep-v15-xl-turbo"}:
             raise ValueError("Only vetted free ACE-Step turbo models are permitted.")
         prompt = brief.prompt(duration)
+        # The six-minute custody lane needs an exact length, so the tolerance of
+        # the returned master is configurable. The default stays the wide
+        # audition tolerance and never hides a short generation.
+        raw_tolerance = os.getenv("MUSIC_DURATION_TOLERANCE_SECONDS", "")
+        tolerance = float(raw_tolerance) if raw_tolerance.strip() else float(max(20, duration * 0.15))
+        if not (0 < tolerance <= max(20, duration * 0.15)):
+            raise ValueError("The duration tolerance must stay inside the audited range.")
     except (TypeError, ValueError) as exc:
         return fail(
             "blocked_invalid_brief",
@@ -224,7 +231,7 @@ def main():
             for stream in media_info.get("streams", [])
         )
         if not has_audio or not math.isfinite(actual_duration) or not (
-            0 < actual_duration and abs(actual_duration - duration) <= max(20, duration * 0.15)
+            0 < actual_duration and abs(actual_duration - duration) <= tolerance
         ):
             raise ValueError("No valid audio stream or duration outside expected range.")
         with target.open("rb") as handle:
@@ -245,6 +252,7 @@ def main():
         "status": "generated_audio_pending_agent_evaluation",
         "title": brief.title,
         "category": brief.slug,
+        "producer_run_id": os.getenv("GITHUB_RUN_ID", "").strip(),
         "genre": genre or "jazz_soul",
         "genre_signature": GENRE_SIGNATURES.get(brief.slug, ""),
         "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
@@ -253,6 +261,7 @@ def main():
         "sha256": audio_sha256,
         "duration_actual_seconds": round(actual_duration, 3),
         "duration_requested_seconds": duration,
+        "duration_tolerance_seconds": round(tolerance, 3),
         "prompt": prompt,
         "negative_prompt": NEGATIVE,
         "engine": SPACE,

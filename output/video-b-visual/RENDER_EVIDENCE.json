@@ -1,0 +1,92 @@
+{
+  "source": "assets/video-b/video-b-timeline.json",
+  "audio_opened": false,
+  "audio_modified": false,
+  "fps": 30,
+  "expected_duration_seconds": 7364.508140589569,
+  "rendered_duration_seconds": 7364.5,
+  "full_sha256": "222e719c93dea943f97cd5dceb3d2bf68f7ebca9bd8d92fa45158b9d58303283",
+  "proof_sha256": "e23a981fc9c38a9a9008bedc123d70ca70c1219c2be8196e4938699a44421439",
+  "proof_boundaries": [
+    {
+      "absolute_time_seconds": 0,
+      "clip": "proof-00.mp4"
+    },
+    {
+      "absolute_time_seconds": 794.4545578231292,
+      "clip": "proof-01.mp4"
+    },
+    {
+      "absolute_time_seconds": 1316.3397052154196,
+      "clip": "proof-02.mp4"
+    }
+  ],
+  "segments": [
+    {
+      "scene": 1,
+      "file": "segment-01.mp4",
+      "sha256": "243ba840ebcd998d72c8413c3144868ddad9d3c6569cc07725067ccd27c2d034"
+    },
+    {
+      "scene": 2,
+      "file": "segment-02.mp4",
+      "sha256": "ad2abb868f57cfe99df27a70ec75fd3a30db73bfe619a08e7030978496e0ee02"
+    },
+    {
+      "scene": 3,
+      "file": "segment-03.mp4",
+      "sha256": "a7fb24534cdd88364dd0bd2e6332e76397defbdddc2ad60658da8106d25a3122"
+    },
+    {
+      "scene": 4,
+      "file": "segment-04.mp4",
+      "sha256": "f77b104872e3b3832c34c7d4e872d49a964dfcdbc856f66f45ff4bf857098499"
+    },
+    {
+      "scene": 5,
+      "file": "segment-05.mp4",
+      "sha256": "bdcb1da2c415389b4ecd6a85c3824f42853840d0c27727db43ecedd84339d14d"
+    },
+    {
+      "scene": 6,
+      "file": "segment-06.mp4",
+      "sha256": "c56a94c56a8533ad7e269f1d2b5c7f3bfa82af3e53b8addc3bf57e0d144929f7"
+    },
+    {
+      "scene": 7,
+      "file": "segment-07.mp4",
+      "sha256": "c3dd2efb8d5b02d1bdb41ea8fe2249106c2f1d28d47b5689865185bd14be1bdc"
+    },
+    {
+      "scene": 8,
+      "file": "segment-08.mp4",
+      "sha256": "69686c4fe90ae4aa18733887608420879e0f0632799c4b16595b539958fa8f28"
+    },
+    {
+      "scene": 9,
+      "file": "segment-09.mp4",
+      "sha256": "90e5796201ae1aaedc86ea8af813f0d881de0eaf56d15afbec70ce937c05575a"
+    },
+    {
+      "scene": 10,
+      "file": "segment-10.mp4",
+      "sha256": "75ec36e94ddbf38cac101b6161bd2beb9e1561f7a15b91ebeac4b702c0157e63"
+    },
+    {
+      "scene": 11,
+      "file": "segment-11.mp4",
+      "sha256": "acdf1eaf6ea1370b2f502d3fa0ed040cc67ca8008a3bf71504fc10ed36e13a48"
+    },
+    {
+      "scene": 12,
+      "file": "segment-12.mp4",
+      "sha256": "9eff6112541a65f1b0f9b7871398f76d192cb04a53cb2e89717e0f376cd0e994"
+    },
+    {
+      "scene": 13,
+      "file": "segment-13.mp4",
+      "sha256": "2fbd0f21ba95a7c6a3544ad75e1b1b7fd5a04a963eba282f3534a5353a4711bc"
+    }
+  ],
+  "status": "RENDERED_VISUAL_ONLY_PENDING_AUDIO_AND_RIGHTS"
+}

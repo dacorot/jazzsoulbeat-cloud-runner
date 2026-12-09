@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <title>Video B / Block 03 — Rooftop Dusk</title>
+  <desc data-chapter-id="03" data-chapter-start="TIMELINE_BLOCK_03_START">Editable layered scene. Timing is injected from the private 28-track timeline.</desc>
+  <style>
+    .curtain { animation: sway 8s ease-in-out infinite; transform-origin: top; }
+    .lights { animation: lights 4s ease-in-out infinite; }
+    @keyframes sway { 50% { transform: skewX(-4deg); } }
+    @keyframes lights { 50% { opacity:.55; } }
+  </style>
+  <g id="layer-background"><rect width="1920" height="1080" fill="#18283b"/><rect y="680" width="1920" height="400" fill="#233747"/><circle cx="1520" cy="250" r="130" fill="#f0b46e" opacity=".55"/></g>
+  <g id="layer-skyline" fill="#101b29"><path d="M0 680V520h170v160M210 680V440h240v240M500 680V560h110v120M690 680V390h160v290M930 680V500h250v180M1260 680V430h190v250M1510 680V540h170v140M1740 680V360h180v320"/></g>
+  <g id="layer-lights" class="lights" fill="#f5cf83"><circle cx="280" cy="500" r="9"/><circle cx="330" cy="500" r="9"/><circle cx="740" cy="455" r="9"/><circle cx="790" cy="455" r="9"/><circle cx="1030" cy="555" r="9"/><circle cx="1080" cy="555" r="9"/><circle cx="1580" cy="485" r="9"/><circle cx="1630" cy="485" r="9"/></g>
+  <g id="layer-curtain" class="curtain" fill="#b17b59" opacity=".8"><path d="M0 0h280v730H0zM1640 0h280v730h-280z"/></g>
+  <g id="layer-foreground"><path d="M260 780h1400l-120 300H380z" fill="#17242d"/><path d="M350 820h1220" stroke="#d9a55e" stroke-width="7" opacity=".7"/></g>
+  <g id="layer-label" font-family="sans-serif" fill="#fff"><rect x="90" y="910" width="650" height="92" rx="18" fill="#0e1822" opacity=".82"/><text x="130" y="950" font-size="26" letter-spacing="3">CHAPTER 03 · VIDEO B</text><text x="130" y="982" font-size="20" opacity=".72">ROOFTOP DUSK</text></g>
+</svg>
