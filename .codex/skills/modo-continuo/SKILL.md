@@ -1,6 +1,6 @@
 ---
 name: modo-continuo
-description: Metodología de ejecución autónoma y continua basada en PLAN.md hasta verificar entregables, compilación y pruebas sin pausas intermedias.
+description: Ejecuta proyectos de principio a fin de forma autónoma e ininterrumpida siguiendo un archivo PLAN.md hasta completar el 100 % de las tareas.
 ---
 
 # Modo continuo
