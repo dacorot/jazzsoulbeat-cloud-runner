@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      YOUTUBE_CONFIGURED: ${{ secrets.YOUTUBE_TOKEN_JSON != '' && secrets.DRIVE_TOKEN_JSON != '' && secrets.PRIVATE_REPO_READ_TOKEN != '' }}
+      YOUTUBE_CONFIGURED: ${{ secrets.YOUTUBE_TOKEN_JSON != '' && secrets.DRIVE_TOKEN_JSON != '' && secrets.PRIVATE_REPO_SSH_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Skip safely when YouTube access is not configured
@@ -30,7 +30,8 @@ jobs:
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: fix/real-music-and-cinematic-motion
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           path: agent
           persist-credentials: false
       - uses: actions/setup-python@v5

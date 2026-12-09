@@ -25,16 +25,16 @@ jobs:
         id: secrets
         shell: bash
         env:
-          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          PRIVATE_REPO_SSH_KEY: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
           set -euo pipefail
-          if [[ -n "$PRIVATE_REPO_READ_TOKEN" ]]; then
+          if [[ -n "$PRIVATE_REPO_SSH_KEY" ]]; then
             echo "private_repo_token=PRESENT" >> "$GITHUB_OUTPUT"
-            echo "PRIVATE_REPO_READ_TOKEN: PRESENT"
+            echo "PRIVATE_REPO_SSH_KEY: PRESENT"
           else
             echo "private_repo_token=MISSING" >> "$GITHUB_OUTPUT"
-            echo "PRIVATE_REPO_READ_TOKEN: MISSING"
+            echo "PRIVATE_REPO_SSH_KEY: MISSING"
           fi
           if [[ -n "$DRIVE_TOKEN_JSON" ]]; then
             echo "drive_token=PRESENT" >> "$GITHUB_OUTPUT"
@@ -52,7 +52,8 @@ jobs:
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: master
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           path: private-agent-read-check
           persist-credentials: false
 

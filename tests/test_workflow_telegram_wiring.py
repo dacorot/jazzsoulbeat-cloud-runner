@@ -48,7 +48,6 @@ REQUIRED_SECRETS = (
     "JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID",
     "JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID",
     "DRIVE_TOKEN_JSON",
-    "PRIVATE_REPO_READ_TOKEN",
 )
 REVIEWER_ID = "4242"
 
@@ -68,6 +67,24 @@ def step_text(step: dict) -> str:
     return yaml.safe_dump(step, sort_keys=True)
 
 
+def private_credential_name(data: dict) -> str:
+    """Name of the secret that authenticates the private agent checkout.
+
+    The credential is a read-only deploy key now, but the wiring only has to
+    guarantee that one private credential exists and that it is required
+    before any privileged step runs.
+    """
+    for step in job_steps(data):
+        with_block = step.get("with") or {}
+        if with_block.get("repository") != PRIVATE_REPOSITORY:
+            continue
+        for key in ("ssh-key", "token"):
+            value = str(with_block.get(key, ""))
+            if "secrets." in value:
+                return value.split("secrets.", 1)[1].split(" ", 1)[0].rstrip("}")
+    raise AssertionError("no private agent checkout found")
+
+
 class TelegramWorkflowWiringTests(unittest.TestCase):
     """The YAML wiring of the Telegram review workflows."""
 
@@ -84,7 +101,8 @@ class TelegramWorkflowWiringTests(unittest.TestCase):
             str(job.get("env", {}).get("TELEGRAM_CONFIGURED", ""))
             for job in data.get("jobs", {}).values()
         )
-        for secret in REQUIRED_SECRETS:
+        required = set(REQUIRED_SECRETS) | {private_credential_name(data)}
+        for secret in required:
             with self.subTest(secret=secret):
                 self.assertIn(f"secrets.{secret}", configured)
         for step in job_steps(data):
@@ -134,7 +152,16 @@ class TelegramWorkflowWiringTests(unittest.TestCase):
                 with self.subTest(workflow=name, step=step.get("name")):
                     self.assertFalse(with_block.get("persist-credentials"))
                     self.assertTrue(str(with_block.get("ref", "")).strip())
-                    self.assertIn("secrets.PRIVATE_REPO_READ_TOKEN", str(with_block.get("token", "")))
+                    self.assertTrue(
+                        str(with_block.get("token", "")) or str(with_block.get("ssh-key", "")),
+                        "the private checkout needs an explicit credential",
+                    )
+                    if with_block.get("ssh-key"):
+                        self.assertIn(
+                            "github.com ssh-ed25519",
+                            str(with_block.get("ssh-known-hosts", "")),
+                            "an SSH checkout must pin the GitHub host key",
+                        )
 
     def test_notify_workflows_only_address_hash_bound_requests(self):
         for name in NOTIFY_WORKFLOWS:
