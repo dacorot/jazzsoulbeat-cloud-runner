@@ -1,6 +1,6 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
-Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `9e04811`, documentación posterior al merge de `34a0cb2`). Este plan recoge el estado **verificado en la nube** de cada corrección.
+Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `c3d67ac`, documentación posterior al merge de `34a0cb2`). Este plan recoge el estado **verificado en la nube** de cada corrección.
 
 ## Auditoría verificada (2026-12-09)
 - Compilación y tests en `main`: **117/117 pruebas unitarias pasan**; 56 archivos `.github/workflows/*.yml` válidos en YAML; `scripts/check_release_workflow_safety.py` responde `RELEASE_WORKFLOW_SAFETY_PASS`.
