@@ -118,7 +118,10 @@ jobs:
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: |
-          python main.py drive-push-original-music
+          if ! python main.py drive-push-original-music >/dev/null 2>&1; then
+            echo "::error::Private Drive persistence failed; diagnostics withheld from public logs."
+            exit 1
+          fi
           echo "Private Drive persistence completed; storage details are not logged."
       - name: Confirm human-review and publication gates
         if: always()
