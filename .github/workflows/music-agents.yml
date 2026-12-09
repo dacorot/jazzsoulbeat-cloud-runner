@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout cloud controller
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate read-only research script
         run: python -m py_compile scripts/music_agents.py
       - name: Run metadata-only Hunter and Guardian
@@ -32,7 +32,7 @@ jobs:
           print(json.dumps(summary, indent=2))
           PY
       - name: Checkout private agent for private Drive persistence
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: fix/real-music-and-cinematic-motion

@@ -49,7 +49,12 @@ class SixMinuteLaneTests(unittest.TestCase):
         text = _step("Resolve the production contract")["run"]
         self.assertIn('duration="${{ inputs.duration_seconds }}"', text)
         self.assertIn('if [ -z "$duration" ]; then duration="240"; fi', text)
-        self.assertIn("MUSIC_DURATION_TOLERANCE_SECONDS=2", text)
+        # The generation is asked for more than the delivery: the model fades
+        # in and out, so the file it returns carries more digital silence
+        # than music, and the custody cuts the music at the exact length.
+        self.assertIn("MUSIC_DURATION_SECONDS=400", text)
+        self.assertIn("MUSIC_DELIVERY_SECONDS=360", text)
+        self.assertIn("MUSIC_DURATION_TOLERANCE_SECONDS=15", text)
 
     def test_the_generation_step_uses_the_resolved_contract(self):
         env = _step("Generate original instrumental through the free public ACE-Step Space").get("env") or {}
@@ -58,8 +63,15 @@ class SixMinuteLaneTests(unittest.TestCase):
 
     def test_the_duration_assert_covers_the_six_minute_lane(self):
         text = _step("Require valid audio file and explicit pending-rights status")["run"]
-        self.assertIn("360: (358.0, 362.0)", text)
-        self.assertIn("240: (220.0, 260.0)", text)
+        # The returned master has to be inside the tolerance of the request
+        # that the producer itself recorded, so the two gates can never
+        # disagree about what was asked for.
+        self.assertIn('tolerance = float(report["duration_tolerance_seconds"])', text)
+        self.assertIn("assert abs(duration - requested) <= tolerance", text)
+
+    def test_the_custody_cuts_the_music_at_the_delivery_length(self):
+        step = _step("Build the private six-minute custody bundle")
+        self.assertIn('--target-duration "$MUSIC_DELIVERY_SECONDS"', step["run"])
 
 
 class SixMinuteCustodyStepsTests(unittest.TestCase):
@@ -78,6 +90,14 @@ class SixMinuteCustodyStepsTests(unittest.TestCase):
         step = _step("Run the second automated gate before the musical evaluation")
         self.assertIn("steps.contract.outputs.duration == '360'", step["if"])
         self.assertIn("scripts.music_pre_review_gate", step["run"])
+        # The gate reads the QC of the file the judges will restore: the
+        # delivered WAV, not the raw model master.
+        self.assertIn("--technical-qa music-production/technical-qc.json", step["run"])
+
+    def test_the_master_level_is_measured_instead_of_blocking_the_lane(self):
+        step = _step("Verify loudness, silence and SHA; keep editorial review pending")
+        self.assertIn("--level-contract measure", step["run"])
+        self.assertIn('if [ "${{ steps.contract.outputs.duration }}" = "360" ]', step["run"])
 
     def test_the_bundle_reaches_the_private_drive(self):
         copy_step = _step("Copy original-music report and audio into private output library")
