@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,6 +28,51 @@ from scripts import music_six_minute_custody as custody
 
 FFMPEG = shutil.which("ffmpeg")
 PRODUCER_RUN_ID = "48300000001"
+EVALUATOR_RUN_ID = "evaluator-00000001"
+# The private lane is read-only for this repository. When its checkout is not
+# present the private acceptance test is skipped, never faked.
+PRIVATE_ROOT = Path(os.environ.get(
+    "JSB_PRIVATE_RECONCILE_ROOT",
+    str(Path(__file__).resolve().parents[2] / "jsb-reconcile"),
+))
+
+# The real private verifier, run against the bundle this repository builds.
+PRIVATE_ACCEPTANCE = """
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from pipeline.private_consumer_contract import bind_original_evidence
+from jsb_drive_intake import require_reported_silence_ok
+
+directory = Path(sys.argv[1])
+producer_run_id = sys.argv[2]
+wav_name = sys.argv[3]
+
+receipt_bytes = (directory / "generation-receipt.json").read_bytes()
+qc_bytes = (directory / "technical-qc.json").read_bytes()
+wav = directory / wav_name
+receipt = json.loads(receipt_bytes)
+qc = json.loads(qc_bytes)
+wav_sha = hashlib.sha256(wav.read_bytes()).hexdigest()
+
+require_reported_silence_ok(qc, required=True)
+decision = bind_original_evidence(
+    original_receipt_bytes=receipt_bytes,
+    technical_qc_bytes=qc_bytes,
+    candidate_sha256=wav_sha,
+    producer_run_id=producer_run_id,
+    evaluator_run_id=sys.argv[4],
+    producer_wav_name=wav_name,
+    technical_qc_sha256=hashlib.sha256(qc_bytes).hexdigest(),
+    receipt_sha256=hashlib.sha256(receipt_bytes).hexdigest(),
+    expected_audio_size=wav.stat().st_size,
+)
+assert decision["verified"] is True, decision
+assert receipt["run_id"] == producer_run_id
+print(json.dumps({"verified": True, "schema": decision["decision"]["schema"]}))
+"""
 
 
 def sha256_file(path: Path) -> str:
@@ -411,6 +457,24 @@ class SixMinuteCustodyTests(unittest.TestCase):
     def test_invalid_producer_run_id_fails_closed(self):
         with self.assertRaisesRegex(custody.CustodyError, "producer_run_id_invalid"):
             self.build(producer_run_id="not a run id")
+
+    @unittest.skipUnless(PRIVATE_ROOT.is_dir(),
+                         "requires the private reconcile checkout")
+    def test_the_private_lane_accepts_the_bundle(self):
+        # The real private verifier, not a mirror of it: the receipt and the
+        # QC are bound by the same code the private intake uses.
+        outcome = self.build()
+        directory = Path(outcome["custody_manifest"]).parent
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(PRIVATE_ROOT)
+        result = subprocess.run(
+            [sys.executable, "-c", PRIVATE_ACCEPTANCE, str(directory),
+             PRODUCER_RUN_ID, custody.WAV_NAME, EVALUATOR_RUN_ID],
+            cwd=str(PRIVATE_ROOT), env=environment, capture_output=True, text=True,
+            timeout=300,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr[-800:])
+        self.assertTrue(json.loads(result.stdout)["verified"])
 
 
 class SixMinuteCustodyContractTests(unittest.TestCase):
