@@ -87,5 +87,6 @@ jobs:
           python main.py drive-status
       - name: Confirm gates
         run: |
-          echo "Candidates remain private and PENDING_HUMAN_LISTENING."
+          echo "Candidates remain private and PENDING_AGENT_MUSICAL_EVALUATION."
+          echo "Human listening stays required and belongs to publication and delivery."
           echo "No track is approved, video-ready, monetized or published automatically."

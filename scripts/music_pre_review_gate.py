@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Second automated gate before a human listens to an original candidate."""
+"""Second automated gate before the musical evaluation of an original candidate.
+
+The gate only proves that a candidate is technically sound and that nothing
+about it has been approved: rights stay unverified, creative approval stays
+false, video eligibility stays false and publication stays disabled.
+
+It does not decide the musical merit. The next gate is the agent's musical
+evaluation, which runs while the project is developed; the human listening
+belongs to publication and delivery and is never replaced by this gate.
+"""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +16,18 @@ import json
 from pathlib import Path
 
 REQUIRED_GENRES = {"jazz", "soul", "lofi"}
+
+# The producer state names the gate that comes next. The legacy state stays
+# valid so the candidates already persisted in private custody remain
+# auditable; the canonical definition lives in `scripts/music_audio_qc.py`.
+PENDING_STATES = {
+    "generated_audio_pending_agent_evaluation",
+    "generated_audio_needs_human_review",
+}
+PENDING_VERDICTS = {
+    "PENDING_AGENT_MUSICAL_EVALUATION",
+    "PENDING_HUMAN_LISTENING",
+}
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -24,14 +45,14 @@ def main() -> int:
 
     if technical.get("status") != "PASS_TECHNICAL_AUDIO_ONLY":
         errors.append("technical_gate_not_passed")
-    if report.get("status") != "generated_audio_needs_human_review":
-        errors.append("producer_status_not_pending_review")
+    if report.get("status") not in PENDING_STATES:
+        errors.append("producer_status_not_pending_evaluation")
     if report.get("quality_gate") != "MUST_IMPROVE_APPROVED_BASELINE":
         errors.append("improvement_over_baseline_not_required")
     if report.get("baseline_reference") != "Moonlit Coffeehouse / run 45646476397":
         errors.append("baseline_reference_missing")
-    if report.get("editorial_verdict") != "PENDING_HUMAN_LISTENING":
-        errors.append("editorial_review_not_pending")
+    if report.get("editorial_verdict") not in PENDING_VERDICTS:
+        errors.append("editorial_evaluation_not_pending")
     if report.get("creative_approval") is not False:
         errors.append("creative_approval_must_remain_false")
     if report.get("rights_verified") is not False:
@@ -42,23 +63,26 @@ def main() -> int:
         errors.append("publication_must_remain_disabled")
     if report.get("genre") not in REQUIRED_GENRES:
         errors.append("unsupported_or_missing_genre")
-    if not report.get("genre_signature"):
+    if not str(report.get("genre_signature") or "").strip():
         errors.append("genre_signature_missing")
-    if report.get("genre_authenticity_status") != "PENDING_HUMAN_LISTENING":
-        errors.append("genre_authenticity_must_remain_pending_human_listening")
+    if report.get("genre_authenticity_status") not in PENDING_VERDICTS:
+        errors.append("genre_authenticity_must_remain_pending_evaluation")
 
     outcome = {
-        "status": "PASS_SECOND_AUTOMATED_GATE" if not errors else "BLOCKED_PRE_REVIEW_GATE",
+        "status": "PASS_SECOND_AUTOMATED_GATE" if not errors else "BLOCKED_PRE_EVALUATION_GATE",
         "checks": [
             "technical_audio_gate_passed",
-            "improvement_over_baseline_declared_for_human_comparison",
+            "improvement_over_baseline_declared_for_evaluation",
             "rights_and_publication_safety_lock",
             "genre_and_review_state_validated",
             "genre_authenticity_not_automatically_certified",
         ],
         "errors": errors,
+        "agent_evaluation_required": True,
         "human_review_required": True,
+        "human_review_stage": "PUBLICATION_AND_DELIVERY",
         "creative_approval": False,
+        "rights_verified": False,
         "eligible_for_video_assembly": False,
         "verified_by": "music_pre_review_gate",
     }

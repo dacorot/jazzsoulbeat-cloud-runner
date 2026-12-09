@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run a bounded, persistent queue of original music candidates.
 
-Every candidate remains pending human listening. This script only automates
-generation, technical validation and state tracking; it never approves or
-publishes music.
+Every candidate remains pending musical evaluation. This script only
+automates generation, technical validation and state tracking; it never
+approves or publishes music.
 """
 from __future__ import annotations
 
@@ -16,6 +16,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 GENRES = ("jazz", "soul", "lofi")
+# The producer state names the gate that comes next. The legacy state stays
+# valid so the candidates already persisted in private custody remain
+# auditable; the canonical definition lives in `scripts/music_audio_qc.py`.
+PENDING_STATES = {
+    "generated_audio_pending_agent_evaluation",
+    "generated_audio_needs_human_review",
+}
 FALLBACK_CATEGORY = {"jazz": "work_study", "soul": "coffee_time", "lofi": "chill"}
 FALLBACK_PROMPT = {
     "jazz": "Original soft late-night jazz instrumental, complete professional ensemble with grand piano, Rhodes, upright bass, brushed drums, hollowbody guitar, tenor saxophone, muted trumpet and vibraphone; 70 BPM; lyrical theme, conversational improvisation, contrasting bridge, natural ending; no vocals, funk, disco, bossa, hip-hop, loop or abrupt rhythm change.",
@@ -83,7 +90,7 @@ def main():
         # Stable Audio 3 is not an approved provider; never fall back when ACE-Step is unavailable.
         fallback_policy = "DISABLED_STABLE_AUDIO3_NOT_APPROVED"
         qc_exit = 1
-        if result.returncode == 0 and report.get("status") == "generated_audio_needs_human_review":
+        if result.returncode == 0 and report.get("status") in PENDING_STATES:
             qc_exit = subprocess.run([
                 sys.executable, "-m", "scripts.music_audio_qc",
                 "--report", str(report_path),
@@ -116,7 +123,7 @@ def main():
             result.returncode == 0
             and qc_exit == 0
             and pre_review_exit == 0
-            and report.get("status") == "generated_audio_needs_human_review"
+            and report.get("status") in PENDING_STATES
         )
         if success:
             state["counts"][genre] = slot
@@ -127,7 +134,8 @@ def main():
                  "provider": provider, "primary_provider_status": primary_status,
                  "fallback_policy": fallback_policy,
                  "path": str(run_dir), "created_at_utc": datetime.now(timezone.utc).isoformat(),
-                 "approval": "PENDING_HUMAN_LISTENING"}
+                 "approval": "PENDING_AGENT_MUSICAL_EVALUATION",
+                 "human_review_stage": "PUBLICATION_AND_DELIVERY"}
         state["entries"].append(entry)
         produced.append(entry)
         save(state)

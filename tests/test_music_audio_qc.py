@@ -23,7 +23,7 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.path.write_bytes(b"a valid-shape placeholder" * 12000)
         self.record = Path("music-production/production_report.json")
         self.report = {
-            "status": "generated_audio_needs_human_review",
+            "status": "generated_audio_pending_agent_evaluation",
             "file": str(self.path),
             "sha256": hashlib.sha256(self.path.read_bytes()).hexdigest(),
             "duration_actual_seconds": 180.0,
@@ -33,7 +33,7 @@ class TechnicalAudioQATests(unittest.TestCase):
             "publication_status": "NOT_PUBLISHED",
             "genre": "jazz",
             "genre_signature": "extended harmony, comping, melodic improvisation",
-            "genre_authenticity_status": "PENDING_HUMAN_LISTENING",
+            "genre_authenticity_status": "PENDING_AGENT_MUSICAL_EVALUATION",
         }
         self.save()
 
@@ -72,6 +72,28 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertFalse(report["eligible_for_video_assembly"])
         self.assertFalse(report["creative_approval"])
         self.assertFalse(report["rights_verified"])
+        self.assertEqual(report["editorial_verdict"], "PENDING_AGENT_MUSICAL_EVALUATION")
+        self.assertIs(report["agent_evaluation_required"], True)
+        self.assertIs(report["human_review_required"], True)
+        self.assertEqual(report["human_review_stage"], "PUBLICATION_AND_DELIVERY")
+
+    def test_candidates_persisted_before_the_harmonization_remain_auditable(self):
+        # The originals already in private custody carry the legacy state.
+        # `qa-real-original-audition.yml` recovers one of those reports and
+        # runs this QC over it, so the legacy state must keep passing.
+        self.report["status"] = "generated_audio_needs_human_review"
+        self.report["genre_authenticity_status"] = "PENDING_HUMAN_LISTENING"
+        self.save()
+        with self.fake_media():
+            report = qc.verify_audio(self.record)
+        self.assertEqual(report["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertEqual(report["editorial_verdict"], "PENDING_AGENT_MUSICAL_EVALUATION")
+
+    def test_unknown_state_is_not_accepted(self):
+        self.report["status"] = "generated_audio_approved"
+        self.save()
+        with self.assertRaisesRegex(qc.AudioQualityError, "pending the next evaluation gate"):
+            qc.verify_audio(self.record)
 
     def test_lufs_and_true_peak_out_of_contract_block(self):
         with self.fake_media(lufs="-25.0"):

@@ -14,7 +14,8 @@ The real music producer is `.github/workflows/music-producer.yml`. It requests a
 
 - No paid infrastructure, credits, subscriptions, local computer, third-party samples, public GitHub music artifacts, or automatic rights approval.
 - On a successful external run: require exact media SHA-256, valid MP3 stream and duration, waveform QA, private Google Drive persistence; failed uploads must cause workflow failure.
-- Audio always stays `PENDING_HUMAN_LISTENING`, with `eligible_for_video_assembly: false` and `rights_verified: false`. Technical tests never promote it.
+- A generated candidate is `generated_audio_pending_agent_evaluation`, with `editorial_verdict` and `genre_authenticity_status` set to `PENDING_AGENT_MUSICAL_EVALUATION`: the next gate is the agent's musical evaluation, which runs while the project is developed. The human listening stays **required** and belongs to publication and delivery. Either way `eligible_for_video_assembly` is `false`, `rights_verified` is `false`, `creative_approval` is `false` and `publication_status` is `NOT_PUBLISHED`; technical tests never promote a candidate.
+- Candidates produced before this state existed carry `generated_audio_needs_human_review` and `PENDING_HUMAN_LISTENING`. The technical QC and the second automated gate still accept both states, so the originals already in private custody remain auditable instead of becoming unverifiable.
 - Exact-video human SHA-256 approval is required before **private YouTube upload**. All public/social publication and public scheduling are explicitly disabled.
 - Each individual original song must be independently accepted before it can enter the longform library; looping a short song to simulate two hours is prohibited.
 
