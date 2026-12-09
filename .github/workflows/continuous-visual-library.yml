@@ -45,7 +45,7 @@ jobs:
       PER_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.per_category || '2' }}
     steps:
       - name: Check out controller
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Validate bounded inputs
         run: |
@@ -55,7 +55,7 @@ jobs:
           [[ "${REQUESTED_CATEGORIES}" == "all" || "${REQUESTED_CATEGORIES}" =~ ^[a-z0-9_,-]+$ ]]
 
       - name: Check out private production agent
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: ${{ env.AGENT_REF }}
@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
           cache: pip
@@ -121,7 +121,7 @@ jobs:
 
       - name: Publish run evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: visual-production-${{ github.run_id }}
           path: agent/output/visual-production/

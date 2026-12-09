@@ -20,7 +20,7 @@ jobs:
       TELEGRAM_CONFIGURED: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID != '' && secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID != '' && secrets.DRIVE_TOKEN_JSON != '' && secrets.PRIVATE_REPO_SSH_KEY != '' }}
     steps:
       - name: Checkout cloud controller
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Safely skip when Telegram/Drive secrets are not configured
         if: ${{ env.TELEGRAM_CONFIGURED != 'true' }}
@@ -28,7 +28,7 @@ jobs:
 
       - name: Checkout private agent
         if: ${{ env.TELEGRAM_CONFIGURED == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: fix/real-music-and-cinematic-motion

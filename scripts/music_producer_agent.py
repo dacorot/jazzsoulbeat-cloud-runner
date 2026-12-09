@@ -12,7 +12,7 @@ AUDIO = OUT / "generated"
 OUT.mkdir(exist_ok=True)
 AUDIO.mkdir(exist_ok=True)
 SPACE = os.getenv("ACE_STEP_SPACE", "ACE-Step/Ace-Step-v1.5")
-# An audition must be one song, 3–6 minutes; never stretch a loop to fill a video.
+# An audition must be one song, 2:30–6 minutes; never stretch a loop to fill a video.
 DEFAULT_DURATION_SECONDS = 240
 NEGATIVE = (
     "copyrighted melody, cover, soundalike, artist imitation, childish, chiptune, "
@@ -78,7 +78,7 @@ def main():
     except (TypeError, ValueError) as exc:
         return fail(
             "blocked_invalid_brief",
-            "Category or requested song length is outside the approved 3–6 minute range.",
+            "Category or requested song length is outside the approved 2:30–6 minute range.",
             {"reason": str(exc)[:200]},
         )
     try:
