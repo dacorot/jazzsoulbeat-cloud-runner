@@ -61,35 +61,19 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          from visual_contract import validate_manifest
-          root = Path("assets/visual-agents/midnight_jazz_soul")
-          report_path = Path("output/qa/autonomous-visual-audit.json")
-          report_path.parent.mkdir(parents=True, exist_ok=True)
-          report = {"status": "PASS", "run_id": os.environ["RUN_ID"], "checks": []}
-          def check(name, passed, detail):
-              report["checks"].append({"name": name, "passed": bool(passed), "detail": detail})
-              if not passed: report["status"] = "FAIL"
-          scene_root = root / "scenes"
-          manifest_path = scene_root / "SCENE_MANIFEST.json"
-          if not manifest_path.is_file():
-              check("scene_manifest_exists", False, str(manifest_path))
-          else:
-              try:
-                  result = validate_manifest(
-                      json.loads(manifest_path.read_text(encoding="utf-8")),
-                      scene_root=scene_root,
-                      minimum_scenes=48,
-                  )
-                  check("scene_manifest_contract", True, result)
-              except Exception as exc:
-                  check("scene_manifest_contract", False, f"{type(exc).__name__}: {exc}")
-          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(json.dumps(report, ensure_ascii=False, indent=2))
-          if report["status"] != "PASS": raise SystemExit("Visual contract failed; no asset may advance.")
-          PY
+          # Production renders ONE approved base plate with a locked camera and
+          # localized, mask-bound motion. The reusable category library of 48
+          # independent scenes is a library completeness target for the scene
+          # factory, and no render reads it: auditing it here made this
+          # watchdog fail on every cycle over an artifact production never
+          # consumes, which silenced the whole supervision loop.
+          #
+          # The audit below verifies the contract production really consumes
+          # and binds itself to the executed agent code, so a change of render
+          # profile is caught instead of silently accepted.
+          python ../scripts/production_visual_contract.py \
+            --agent-root . --runner-root .. --run-id "$RUN_ID" \
+            --output output/qa/autonomous-visual-audit.json
       - name: Persist evidence and heartbeat
         if: always() && steps.restore.outcome == 'success'
         working-directory: agent

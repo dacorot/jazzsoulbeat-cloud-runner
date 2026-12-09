@@ -1,0 +1,57 @@
+name: Jazz Soul Beat - Telegram approval durability
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/telegram_approval.py"
+      - "scripts/approval_gate.py"
+      - "tests/test_poll_retry_contract.py"
+      - "tests/test_poll_durable_order.py"
+      - "tests/test_telegram_approval.py"
+      - ".github/workflows/telegram-approval-durability.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jazz-soul-beat-autonomy-regression
+  cancel-in-progress: false
+
+jobs:
+  durability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout cloud controller
+        uses: actions/checkout@v4
+
+      - name: Checkout private agent
+        uses: actions/checkout@v4
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: fix/real-music-and-cinematic-motion
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          path: agent
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Verify the approval survives every persistence boundary
+        env:
+          PYTHONPATH: ".:agent:tests"
+        run: |
+          set -euo pipefail
+          # The private agent provides the approval grant, so these contracts
+          # only mean something against the real module, not a fixture.
+          python -m pytest -q \
+            tests/test_poll_retry_contract.py \
+            tests/test_poll_durable_order.py \
+            tests/test_telegram_approval.py
