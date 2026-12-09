@@ -27,7 +27,8 @@ jobs:
         with:
           repository: dacorot/jazzsoulbeat-agent
           ref: integration/longform-original-qhd-v1
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           persist-credentials: false
           path: agent
       - uses: actions/setup-python@v5

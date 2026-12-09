@@ -16,7 +16,7 @@ on:
         default: "3.11"
         type: string
     secrets:
-      PRIVATE_REPO_READ_TOKEN:
+      PRIVATE_REPO_SSH_KEY:
         required: true
       DRIVE_TOKEN_JSON:
         required: true
@@ -34,7 +34,8 @@ jobs:
         with:
           repository: ${{ inputs.agent_repository }}
           ref: ${{ inputs.agent_ref }}
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           path: agent
           persist-credentials: false
       - name: Set up Python
