@@ -41,6 +41,14 @@ TARGET_DURATION_SECONDS = 360.0
 # The private intake refuses a candidate that reports a silence of five
 # seconds or more, so the custody measurement uses that ceiling.
 MAX_LONG_SILENCE_SECONDS = music_audio_qc.PRIVATE_INTAKE_MAX_LONG_SILENCE_SECONDS
+# The delivery also satisfies the ceilings of the private production
+# contract: the longest silence inside the track and the silence of the
+# tail are measured apart, and both are refused when they are longer than
+# the private contract allows. The technical QC of the delivery is then
+# valid for the private evaluation intake and for the private production
+# contract at the same time.
+MAX_INTERNAL_SILENCE_SECONDS = music_audio_qc.PRIVATE_MAX_INTERNAL_SILENCE_SECONDS
+MAX_TAIL_SILENCE_SECONDS = music_audio_qc.PRIVATE_MAX_TAIL_SILENCE_SECONDS
 ALLOWED_SAMPLE_RATES = (44100, 48000)
 # A model master fades in and fades out, so the file it returns is longer
 # than the music it contains: the digital silence at both edges is measured
@@ -296,7 +304,7 @@ def convert_to_wav(source: Path, target: Path, *, target_duration: float,
 
         source_measurement = music_audio_qc.measure_loudness(
             trimmed, trimmed_probe["duration_seconds"],
-            silence_window_seconds=MAX_LONG_SILENCE_SECONDS,
+            sample_rate=trimmed_probe["sample_rate"],
         )
         gain_db = delivery_gain_db(source_measurement)
 
@@ -334,7 +342,7 @@ def convert_to_wav(source: Path, target: Path, *, target_duration: float,
         raise CustodyError(f"wav_codec_not_pcm_s16le:{measured['codec_name']}")
     delivery_measurement = music_audio_qc.measure_loudness(
         target, measured["duration_seconds"],
-        silence_window_seconds=MAX_LONG_SILENCE_SECONDS,
+        sample_rate=measured["sample_rate"],
     )
     if not -22.0 <= delivery_measurement["integrated_lufs"] <= -14.0:
         target.unlink(missing_ok=True)
@@ -345,6 +353,20 @@ def convert_to_wav(source: Path, target: Path, *, target_duration: float,
         target.unlink(missing_ok=True)
         raise CustodyError(
             f"delivery_true_peak_outside_contract:{delivery_measurement['true_peak_dbtp']:.2f}"
+        )
+    # The silence of the delivery is measured with the resolution of the
+    # private contract, so the numbers of the receipt describe what the
+    # private detector measures for the same bytes. A delivery with a hole
+    # inside it, or with a long tail, is refused instead of being delivered.
+    if delivery_measurement["max_silence_seconds"] > MAX_INTERNAL_SILENCE_SECONDS:
+        target.unlink(missing_ok=True)
+        raise CustodyError(
+            f"delivery_internal_silence_outside_contract:{delivery_measurement['max_silence_seconds']:.3f}"
+        )
+    if delivery_measurement["tail_silence_seconds"] > MAX_TAIL_SILENCE_SECONDS:
+        target.unlink(missing_ok=True)
+        raise CustodyError(
+            f"delivery_tail_silence_outside_contract:{delivery_measurement['tail_silence_seconds']:.3f}"
         )
     version = subprocess.run(
         [require_tool("ffmpeg"), "-version"], check=True, capture_output=True,
@@ -461,6 +483,8 @@ def build_bundle(*, report_path: Path, technical_qa_path: Path, producer_run_id:
     try:
         qc = music_audio_qc.verify_audio(
             wav_report_path, max_silence_seconds=MAX_LONG_SILENCE_SECONDS,
+            max_internal_silence_seconds=MAX_INTERNAL_SILENCE_SECONDS,
+            max_tail_silence_seconds=MAX_TAIL_SILENCE_SECONDS,
         )
     except (music_audio_qc.AudioQualityError, OSError, ValueError, TypeError, KeyError,
             subprocess.SubprocessError) as exc:

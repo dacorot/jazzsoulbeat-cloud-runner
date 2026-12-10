@@ -48,7 +48,7 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.record.write_text(json.dumps(self.report), encoding="utf-8")
 
     def fake_media(self, valid=True, silence=False, lufs="-18.0", true_peak="-2.0",
-                   duration="180.0"):
+                   duration="180.0", silence_events=""):
         probe = {
             "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
             "format": {"duration": duration},
@@ -61,6 +61,8 @@ class TechnicalAudioQATests(unittest.TestCase):
         )
         if silence:
             measurements += "\nsilence_start: 13.5\nsilence_end: 38.5"
+        if silence_events:
+            measurements += "\n" + silence_events
         calls = [
             subprocess.CompletedProcess([], 0, stdout=json.dumps(probe), stderr=""),
             subprocess.CompletedProcess([], 0, stdout="", stderr=measurements),
@@ -148,7 +150,11 @@ class TechnicalAudioQATests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS_TECHNICAL_AUDIO_ONLY")
         self.assertEqual(report["duration_seconds"], 400.0)
 
-    def test_the_silence_window_never_exceeds_the_ceiling_under_test(self):
+    def test_the_silence_is_measured_with_the_resolution_of_the_private_contract(self):
+        # The measurement never depends on the ceiling under test. The
+        # historical detector reported only the silences that were at least
+        # as long as the ceiling, so a hole shorter than the ceiling was
+        # invisible and the report said that the file had no silence.
         captured = []
 
         def fake(command, timeout=120):
@@ -160,10 +166,46 @@ class TechnicalAudioQATests(unittest.TestCase):
             )
 
         with patch.object(qc, "run_media_command", side_effect=fake):
-            qc.measure_loudness(self.path, 180.0, silence_window_seconds=5.0)
-            qc.measure_loudness(self.path, 180.0, silence_window_seconds=15.0)
-        self.assertIn("silencedetect=noise=-42dB:d=5", " ".join(captured[0]))
-        self.assertIn("silencedetect=noise=-42dB:d=8", " ".join(captured[1]))
+            qc.measure_loudness(self.path, 180.0)
+            qc.measure_loudness(self.path, 180.0)
+        self.assertIn("silencedetect=noise=-50dB:d=0.15", " ".join(captured[0]))
+        self.assertEqual(" ".join(captured[0]), " ".join(captured[1]))
+
+    def test_a_hole_shorter_than_the_ceiling_is_measured_and_not_hidden(self):
+        # A four second hole inside a track is shorter than the five second
+        # ceiling of the private intake, so it is not refused by that
+        # ceiling, but the report has to say that it exists.
+        with self.fake_media(silence_events="silence_start: 40.0\nsilence_end: 44.0"):
+            report = qc.verify_audio(self.record, max_silence_seconds=5.0)
+        self.assertEqual(report["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertEqual(report["max_silence_seconds"], 4.0)
+        self.assertEqual(report["max_long_silence_seconds"], 4.0)
+        self.assertEqual(report["tail_silence_seconds"], 0.0)
+        self.assertEqual(report["leading_silence_seconds"], 0.0)
+        self.assertEqual(report["silence_threshold_dbfs"], -50.0)
+
+    def test_the_position_of_every_silence_is_reported_apart(self):
+        with self.fake_media(silence_events=(
+                "silence_start: 0.0\nsilence_end: 0.4\n"
+                "silence_start: 40.0\nsilence_end: 41.5\n"
+                "silence_start: 179.0\nsilence_end: 180.0")):
+            report = qc.verify_audio(self.record, max_silence_seconds=5.0)
+        self.assertEqual(report["leading_silence_seconds"], 0.4)
+        self.assertEqual(report["max_silence_seconds"], 1.5)
+        self.assertEqual(report["tail_silence_seconds"], 1.0)
+        self.assertEqual(report["max_long_silence_seconds"], 1.5)
+
+    def test_the_private_ceiling_refuses_a_hole_inside_the_track(self):
+        with self.fake_media(silence_events="silence_start: 40.0\nsilence_end: 43.5"):
+            with self.assertRaisesRegex(qc.AudioQualityError, "silence inside the track"):
+                qc.verify_audio(self.record, max_silence_seconds=5.0,
+                                max_internal_silence_seconds=2.0)
+
+    def test_the_private_ceiling_refuses_a_long_tail(self):
+        with self.fake_media(silence_events="silence_start: 178.0\nsilence_end: 180.0"):
+            with self.assertRaisesRegex(qc.AudioQualityError, "tail silence"):
+                qc.verify_audio(self.record, max_silence_seconds=5.0,
+                                max_tail_silence_seconds=1.0)
 
     def test_missing_true_peak_blocks(self):
         probe = {

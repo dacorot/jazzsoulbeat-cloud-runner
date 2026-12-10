@@ -16,15 +16,15 @@ jobs:
   readiness:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - run: python -m pip install -r requirements-dev.txt
       - run: PYTHONPATH=. pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_visual_motion_agent.py
       - run: python scripts/agent_readiness.py --output agent-readiness.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: jazz-soul-beat-agent-readiness
           path: agent-readiness.json
