@@ -79,7 +79,11 @@ jobs:
             echo "MUSIC_GENRE=$genre" >> "$GITHUB_ENV"
             echo "MUSIC_DURATION_TOLERANCE_SECONDS=15" >> "$GITHUB_ENV"
           else
-            echo "MUSIC_DURATION_SECONDS=240" >> "$GITHUB_ENV"
+            # ACE-Step commonly includes several seconds of digital silence
+            # at both edges. Generate a longer private master so custody can
+            # remove those edges and still deliver exactly 240 seconds of
+            # music, never padding or looping a short take.
+            echo "MUSIC_DURATION_SECONDS=300" >> "$GITHUB_ENV"
             echo "MUSIC_DELIVERY_SECONDS=240" >> "$GITHUB_ENV"
             echo "MUSIC_DURATION_TOLERANCE_SECONDS=36" >> "$GITHUB_ENV"
           fi
