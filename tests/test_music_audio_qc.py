@@ -47,10 +47,11 @@ class TechnicalAudioQATests(unittest.TestCase):
     def save(self):
         self.record.write_text(json.dumps(self.report), encoding="utf-8")
 
-    def fake_media(self, valid=True, silence=False, lufs="-18.0", true_peak="-2.0"):
+    def fake_media(self, valid=True, silence=False, lufs="-18.0", true_peak="-2.0",
+                   duration="180.0"):
         probe = {
             "streams": [{"codec_type": "audio", "sample_rate": "44100", "channels": 2}],
-            "format": {"duration": "180.0"},
+            "format": {"duration": duration},
         }
         measurements = (
             "mean_volume: -17.0 dB\n"
@@ -133,6 +134,19 @@ class TechnicalAudioQATests(unittest.TestCase):
             report = qc.verify_audio(self.record, level_contract="measure")
         self.assertEqual(report["status"], qc.PASS_STATUS)
         self.assertNotIn("level_exception", report)
+
+    def test_the_duration_window_belongs_to_the_lane(self):
+        # The auditions keep the historical window. The six-minute lane
+        # measures a longer master, because the delivery is cut out of it.
+        self.report["duration_actual_seconds"] = 400.0
+        self.save()
+        with self.fake_media(duration="400.0"):
+            with self.assertRaisesRegex(qc.AudioQualityError, "Invalid song duration"):
+                qc.verify_audio(self.record)
+        with self.fake_media(duration="400.0"):
+            report = qc.verify_audio(self.record, max_duration_seconds=415.0)
+        self.assertEqual(report["status"], "PASS_TECHNICAL_AUDIO_ONLY")
+        self.assertEqual(report["duration_seconds"], 400.0)
 
     def test_the_silence_window_never_exceeds_the_ceiling_under_test(self):
         captured = []

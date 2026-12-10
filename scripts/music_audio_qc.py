@@ -121,7 +121,9 @@ def measure_loudness(path: Path, duration: float = 0.0,
 
 
 def verify_audio(report_path: Path, *, max_silence_seconds: float = DEFAULT_MAX_LONG_SILENCE_SECONDS,
-                 level_contract: str = "enforce") -> dict:
+                 level_contract: str = "enforce",
+                 min_duration_seconds: float = MIN_SONG_DURATION,
+                 max_duration_seconds: float = MAX_SONG_DURATION) -> dict:
     """Measure one production report against the technical contract.
 
     ``level_contract="enforce"`` refuses a file whose level is outside the
@@ -130,6 +132,10 @@ def verify_audio(report_path: Path, *, max_silence_seconds: float = DEFAULT_MAX_
     file was measured, it did not pass the level contract, and it still has
     to be brought into the contract before it is delivered. Every other
     technical problem is refused in both modes.
+
+    The duration window belongs to the lane that asks for the measurement:
+    the auditions keep the historical window, and the six-minute lane
+    measures a longer master because the delivery is cut out of it.
     """
     report_path = Path(report_path)
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -174,7 +180,7 @@ def verify_audio(report_path: Path, *, max_silence_seconds: float = DEFAULT_MAX_
     sample_rate = int(audio_streams[0].get("sample_rate", 0))
     channels = int(audio_streams[0].get("channels", 0))
     duration = float(media.get("format", {}).get("duration", 0))
-    if not math.isfinite(duration) or not MIN_SONG_DURATION <= duration <= MAX_SONG_DURATION:
+    if not math.isfinite(duration) or not min_duration_seconds <= duration <= max_duration_seconds:
         raise AudioQualityError(f"Invalid song duration: {duration!r}")
     if sample_rate < 22050 or channels not in (1, 2):
         raise AudioQualityError("Invalid sample rate or channel layout.")
@@ -260,12 +266,26 @@ def main() -> int:
             "measure records that deviation instead, with its own status."
         ),
     )
+    parser.add_argument(
+        "--min-duration-seconds",
+        type=float,
+        default=MIN_SONG_DURATION,
+        help="Refuse a file shorter than this. The window belongs to the lane.",
+    )
+    parser.add_argument(
+        "--max-duration-seconds",
+        type=float,
+        default=MAX_SONG_DURATION,
+        help="Refuse a file longer than this. The window belongs to the lane.",
+    )
     args = parser.parse_args()
     try:
         outcome = verify_audio(
             args.report,
             max_silence_seconds=args.max_silence_seconds,
             level_contract=args.level_contract,
+            min_duration_seconds=args.min_duration_seconds,
+            max_duration_seconds=args.max_duration_seconds,
         )
         success = True
     except (AudioQualityError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:

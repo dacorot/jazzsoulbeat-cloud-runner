@@ -98,6 +98,9 @@ class SixMinuteCustodyStepsTests(unittest.TestCase):
         step = _step("Verify loudness, silence and SHA; keep editorial review pending")
         self.assertIn("--level-contract measure", step["run"])
         self.assertIn('if [ "${{ steps.contract.outputs.duration }}" = "360" ]', step["run"])
+        # The master of the six-minute lane is longer than the delivery, so
+        # the window of the duration belongs to the lane.
+        self.assertIn("--max-duration-seconds", step["run"])
 
     def test_the_bundle_reaches_the_private_drive(self):
         copy_step = _step("Copy original-music report and audio into private output library")
