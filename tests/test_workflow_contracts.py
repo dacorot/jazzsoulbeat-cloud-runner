@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import unittest
 import yaml
 
 
 WORKFLOWS_DIR = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 PRIVATE_REPOSITORY = "dacorot/jazzsoulbeat-agent"
+# Every external action is referenced by its complete commit SHA. A floating
+# tag can be moved by whoever owns it, and these workflows hold the Drive
+# token, the Hugging Face token and the deploy key of the private agent.
+PINNED_ACTION = re.compile(r"^uses:\s*([^\s@]+)@([0-9a-f]{40})(?:\s+#.*)?$")
+EXTERNAL_ACTION = re.compile(r"^uses:\s*([^\s@]+)@([^\s#]+)")
 
 
 class WorkflowContractTests(unittest.TestCase):
@@ -17,6 +23,35 @@ class WorkflowContractTests(unittest.TestCase):
             with self.subTest(workflow=path.name):
                 data = yaml.safe_load(path.read_text(encoding="utf-8"))
                 self.assertIsInstance(data, dict)
+
+    def test_every_external_action_is_pinned_to_a_complete_sha(self):
+        """No workflow of this repository may use a floating action tag.
+
+        The workflows of the runner hold the Drive token, the Hugging Face
+        token, the Telegram bot token and the deploy key of the private
+        agent. An action referenced by a tag can be moved by whoever owns
+        that tag, so every reference is a complete commit SHA.
+        """
+        checked = 0
+        for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped.startswith("uses:"):
+                    continue
+                match = EXTERNAL_ACTION.match(stripped)
+                if match is None:
+                    continue
+                if match.group(1).startswith("./") or match.group(1).startswith("../"):
+                    # A local workflow or action of this repository is part
+                    # of the revision that is being checked out.
+                    continue
+                checked += 1
+                with self.subTest(workflow=path.name, uses=stripped):
+                    self.assertIsNotNone(
+                        PINNED_ACTION.match(stripped),
+                        f"{path.name} must pin {stripped} to a complete commit SHA",
+                    )
+        self.assertGreater(checked, 0)
 
     def test_reusable_workflows_do_not_declare_duplicate_top_level_concurrency(self):
         for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
