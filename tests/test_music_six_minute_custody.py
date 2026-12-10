@@ -45,6 +45,7 @@ from pathlib import Path
 
 from pipeline.private_consumer_contract import bind_original_evidence
 from jsb_drive_intake import require_reported_silence_ok
+from pipeline.production_qc_contract import validate_qc
 
 directory = Path(sys.argv[1])
 producer_run_id = sys.argv[2]
@@ -71,7 +72,12 @@ decision = bind_original_evidence(
 )
 assert decision["verified"] is True, decision
 assert receipt["run_id"] == producer_run_id
-print(json.dumps({"verified": True, "schema": decision["decision"]["schema"]}))
+# The same technical QC is valid for the private production contract, so the
+# delivery does not need a second, different measurement.
+production = validate_qc(qc, expected_sha256=wav_sha)
+assert production["verified"] is True, production
+print(json.dumps({"verified": True, "schema": decision["decision"]["schema"],
+                  "production_contract": production["verified"]}))
 """
 
 
@@ -215,6 +221,49 @@ class SixMinuteCustodyTests(unittest.TestCase):
         self.assertLessEqual(qc["true_peak_dbtp"], -1.0)
         self.assertLess(qc["max_long_silence_seconds"], 5)
         self.assertEqual(qc["duration_seconds"], 360.0)
+
+    def test_the_delivery_satisfies_the_ceilings_of_the_private_contract(self):
+        # The delivery is measured with the resolution of the private
+        # contract, and it satisfies its ceilings: the longest silence
+        # inside the track and the silence of the tail are reported apart,
+        # so the same technical QC is valid for the private evaluation
+        # intake and for the private production contract.
+        outcome = self.build()
+        qc = json.loads(Path(outcome["technical_qc"]).read_text(encoding="utf-8"))
+        self.assertLessEqual(qc["max_silence_seconds"], 2.0)
+        self.assertLessEqual(qc["tail_silence_seconds"], 1.0)
+        self.assertEqual(qc["silence_threshold_dbfs"], -50.0)
+        self.assertEqual(qc["max_long_silence_seconds"],
+                         max(qc["max_silence_seconds"], qc["tail_silence_seconds"],
+                             qc["leading_silence_seconds"]))
+
+    def test_a_hole_inside_the_music_is_refused_before_the_delivery(self):
+        # A master with a hole inside the delivered region is refused: the
+        # delivery would carry that hole, and the private contract refuses
+        # a silence inside the track that is longer than two seconds.
+        holed = self.staged / "holed_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=180",
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=6",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=174",
+             "-filter_complex", "[0:a][1:a][2:a]concat=n=3:v=0:a=1",
+             "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", str(holed)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(holed)
+        report["sha256"] = sha256_file(holed)
+        report["duration_actual_seconds"] = 360.0
+        report_path = self.root / "music-production" / "holed_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "holed_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.PASS_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(custody.CustodyError, "silence_outside_contract"):
+            self.build(report_path=report_path, technical_qa_path=qa_path)
 
     def test_receipt_binds_the_wav_and_the_qc_without_approving_anything(self):
         outcome = self.build()
