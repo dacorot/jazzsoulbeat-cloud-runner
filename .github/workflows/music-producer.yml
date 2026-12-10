@@ -152,15 +152,16 @@ jobs:
             #
             # The silence of the master is measured with the resolution of
             # the private contract, so the number describes what the private
-            # detector measures. Its edges are allowed to fade out, because
-            # the custody removes that silence, but a hole inside the music
-            # is refused here, before anything is derived from it.
+            # detector measures for the same bytes. The master is a source,
+            # not a delivery: it may fade out at its edges and it may carry
+            # a hole that falls outside the six minutes that are delivered.
+            # The custody applies the private ceilings to the delivery
+            # itself, and refuses it when the hole reaches the music.
             python -m scripts.music_audio_qc \
               --report music-production/production_report.json \
               --output music-production/TECHNICAL_AUDIO_QA.json \
               --level-contract measure \
-              --max-duration-seconds "$(( MUSIC_DURATION_SECONDS + MUSIC_DURATION_TOLERANCE_SECONDS ))" \
-              --max-internal-silence-seconds 2.0
+              --max-duration-seconds "$(( MUSIC_DURATION_SECONDS + MUSIC_DURATION_TOLERANCE_SECONDS ))"
           else
             python -m scripts.music_audio_qc \
               --report music-production/production_report.json \

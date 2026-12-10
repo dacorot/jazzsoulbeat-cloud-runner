@@ -237,6 +237,38 @@ class SixMinuteCustodyTests(unittest.TestCase):
                          max(qc["max_silence_seconds"], qc["tail_silence_seconds"],
                              qc["leading_silence_seconds"]))
 
+    def test_a_hole_in_the_tail_of_a_longer_master_does_not_reach_the_delivery(self):
+        # A model master fades out at its tail, and the fade can be longer
+        # than the private ceiling of an internal silence. That fade is not
+        # music and it is not delivered: the master is a source, and the
+        # delivery is cut out of the music that is left. The delivery of
+        # this master is clean, so the bundle is produced.
+        fading = self.staged / "fading_master.mp3"
+        subprocess.run(
+            [FFMPEG, "-nostdin", "-v", "error", "-y",
+             "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=44100:duration=397.2",
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=2.8",
+             "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1",
+             "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", str(fading)],
+            check=True, capture_output=True, timeout=900,
+        )
+        report = dict(self.report)
+        report["file"] = str(fading)
+        report["sha256"] = sha256_file(fading)
+        report["duration_actual_seconds"] = 400.0
+        report_path = self.root / "music-production" / "fading_report.json"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        qa_path = self.root / "music-production" / "fading_qa.json"
+        qa_path.write_text(json.dumps({
+            "status": music_audio_qc.PASS_STATUS,
+            "sha256": report["sha256"],
+        }), encoding="utf-8")
+        outcome = self.build(report_path=report_path, technical_qa_path=qa_path)
+        qc = json.loads(Path(outcome["technical_qc"]).read_text(encoding="utf-8"))
+        self.assertEqual(qc["duration_seconds"], 360.0)
+        self.assertLessEqual(qc["max_silence_seconds"], 2.0)
+        self.assertLessEqual(qc["tail_silence_seconds"], 1.0)
+
     def test_a_hole_inside_the_music_is_refused_before_the_delivery(self):
         # A master with a hole inside the delivered region is refused: the
         # delivery would carry that hole, and the private contract refuses
