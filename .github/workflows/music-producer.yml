@@ -80,6 +80,8 @@ jobs:
             echo "MUSIC_DURATION_TOLERANCE_SECONDS=15" >> "$GITHUB_ENV"
           else
             echo "MUSIC_DURATION_SECONDS=240" >> "$GITHUB_ENV"
+            echo "MUSIC_DELIVERY_SECONDS=240" >> "$GITHUB_ENV"
+            echo "MUSIC_DURATION_TOLERANCE_SECONDS=36" >> "$GITHUB_ENV"
           fi
           echo "duration=$duration" >> "$GITHUB_OUTPUT"
           echo "genre=$genre" >> "$GITHUB_OUTPUT"
@@ -142,53 +144,36 @@ jobs:
         if: ${{ steps.generate_music.outcome == 'success' }}
         run: |
           set -euo pipefail
-          if [ "${{ steps.contract.outputs.duration }}" = "360" ]; then
-            # The six-minute lane delivers a gain staged WAV, so the level of
-            # the raw master is measured and recorded instead of blocking the
-            # lane. The record keeps its own status, so the deviation is
-            # visible. A structural problem still blocks the lane. The master
-            # is longer than the delivery, so the window of the duration
-            # belongs to this lane and not to the auditions.
-            #
-            # The silence of the master is measured with the resolution of
-            # the private contract, so the number describes what the private
-            # detector measures for the same bytes. The master is a source,
-            # not a delivery: it may fade out at its edges and it may carry
-            # a hole that falls outside the six minutes that are delivered.
-            # The custody applies the private ceilings to the delivery
-            # itself, and refuses it when the hole reaches the music.
-            python -m scripts.music_audio_qc \
-              --report music-production/production_report.json \
-              --output music-production/TECHNICAL_AUDIO_QA.json \
-              --level-contract measure \
-              --max-duration-seconds "$(( MUSIC_DURATION_SECONDS + MUSIC_DURATION_TOLERANCE_SECONDS ))"
-          else
-            python -m scripts.music_audio_qc \
-              --report music-production/production_report.json \
-              --output music-production/TECHNICAL_AUDIO_QA.json
-          fi
-      - name: Build the private six-minute custody bundle
-        if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
+          # The raw model master is measured, never silently rewritten. The
+          # private custody step applies one auditable linear attenuation to
+          # the delivery WAV and verifies the final bytes against strict QC.
+          python -m scripts.music_audio_qc \
+            --report music-production/production_report.json \
+            --output music-production/TECHNICAL_AUDIO_QA.json \
+            --level-contract measure \
+            --max-duration-seconds "$(( MUSIC_DURATION_SECONDS + ${MUSIC_DURATION_TOLERANCE_SECONDS:-0} ))"
+      - name: Build the private delivery custody bundle
+        if: ${{ steps.generate_music.outcome == 'success' }}
         run: |
           set -euo pipefail
           python -m scripts.music_six_minute_custody \
             --report music-production/production_report.json \
             --technical-qa music-production/TECHNICAL_AUDIO_QA.json \
             --producer-run-id "${{ github.run_id }}" \
-            --target-duration "$MUSIC_DELIVERY_SECONDS" \
+            --target-duration "${MUSIC_DELIVERY_SECONDS:-240}" \
             --output-dir music-production/generated
           test -s music-production/candidate.wav
           test -s music-production/technical-qc.json
           test -s music-production/generation-receipt.json
           test -s music-production/custody-manifest.json
       - name: Run the second automated gate before the musical evaluation
-        if: ${{ steps.contract.outputs.duration == '360' && steps.generate_music.outcome == 'success' }}
+        if: ${{ steps.generate_music.outcome == 'success' }}
         run: |
           set -euo pipefail
           # The gate reads the QC of the file the judges will restore: the
           # delivered WAV, not the raw model master.
           python -m scripts.music_pre_review_gate \
-            --report music-production/production_report.json \
+            --report music-production/wav_production_report.json \
             --technical-qa music-production/technical-qc.json \
             --output music-production/PRE_REVIEW_GATE.json
           test -s music-production/PRE_REVIEW_GATE.json

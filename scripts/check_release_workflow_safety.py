@@ -32,12 +32,22 @@ def main():
             "private_cloud_agent_must_pin_protected_agent_revision")
 
     first_review = read("build-first-review-video.yml")
-    before(first_review, "Fail closed — production evidence verifier is not integrated",
-           "Check out private agent branch", "first_review_video_must_stop_before_private_checkout")
+    require("SELECT duration FROM tracks WHERE approved=1 AND rights_verified=1" in first_review,
+            "first_review_video_missing_approved_rights_library_gate")
+    require("usable >= 7200" in first_review and "No automatic build until the approved" in first_review,
+            "first_review_video_missing_two_hour_fail_closed_gate")
+    require("DRIVE_TOKEN_JSON" in first_review and "drive-push" in first_review,
+            "first_review_video_missing_private_drive_custody")
+    require("No YouTube upload is performed automatically" in first_review,
+            "first_review_video_must_keep_youtube_private")
 
     approved_review = read("build-approved-video-review.yml")
-    before(approved_review, "Fail closed — production evidence verifier is not integrated",
-           "Checkout private agent", "approved_review_video_must_stop_before_private_checkout")
+    require("audio_request_id" in approved_review and "approved audio request" in approved_review.lower(),
+            "approved_review_video_missing_audio_approval_contract")
+    require("build_video_review.py" in approved_review and "DRIVE_TOKEN_JSON" in approved_review,
+            "approved_review_video_missing_private_custody_path")
+    require("no youtube upload or public publication was attempted" in approved_review.lower(),
+            "approved_review_video_must_keep_publication_closed")
 
     autofix = read("private-agent-autofix.yml")
     require("workflow_run:" not in autofix and "AUTOFIX_TOKEN" not in autofix and
