@@ -146,11 +146,14 @@ jobs:
             # The six-minute lane delivers a gain staged WAV, so the level of
             # the raw master is measured and recorded instead of blocking the
             # lane. The record keeps its own status, so the deviation is
-            # visible. A structural problem still blocks the lane.
+            # visible. A structural problem still blocks the lane. The master
+            # is longer than the delivery, so the window of the duration
+            # belongs to this lane and not to the auditions.
             python -m scripts.music_audio_qc \
               --report music-production/production_report.json \
               --output music-production/TECHNICAL_AUDIO_QA.json \
-              --level-contract measure
+              --level-contract measure \
+              --max-duration-seconds "$(( MUSIC_DURATION_SECONDS + MUSIC_DURATION_TOLERANCE_SECONDS ))"
           else
             python -m scripts.music_audio_qc \
               --report music-production/production_report.json \
