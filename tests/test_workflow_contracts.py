@@ -98,6 +98,23 @@ class WorkflowContractTests(unittest.TestCase):
                             )
         self.assertGreater(checked, 0)
 
+    def test_the_visual_watchdog_never_dispatches_into_a_disabled_workflow(self):
+        path = WORKFLOWS_DIR / "production-watchdog.yml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        steps = (data.get("jobs") or {}).get("watchdog", {}).get("steps", [])
+        dispatch = next(step for step in steps
+                        if step.get("name") == "Dispatch due private visual cycle")
+        script = str(dispatch.get("run", ""))
+        # The visual batch workflow was disabled by the operator, so a dispatch
+        # attempt answers 422 and fails the watchdog every cycle. The watchdog
+        # must read the state first, report it and skip the dispatch.
+        self.assertIn("actions/workflows/visual-production-batch.yml\"", script)
+        self.assertIn(".state // \"unknown\"", script)
+        self.assertIn('if [[ "$workflow_state" != "active" ]]', script)
+        self.assertIn("no dispatch attempted", script)
+        self.assertLess(script.index('workflow_state" != "active"'),
+                        script.index("/dispatches"))
+
     def test_visual_batches_persist_partial_results_before_failing_closed(self):
         path = WORKFLOWS_DIR / "visual-production-batch.yml"
         data = yaml.safe_load(path.read_text(encoding="utf-8"))

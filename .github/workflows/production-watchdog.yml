@@ -51,6 +51,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # A workflow that the operator disabled stays disabled: the watchdog
+          # reports the truth instead of dispatching into a 422 and failing
+          # every cycle. Enabling it is an explicit human decision, not a
+          # side effect of monitoring.
+          workflow_state="$(gh api -H "Accept: application/vnd.github+json" \
+            "/repos/${{ github.repository }}/actions/workflows/visual-production-batch.yml" \
+            | jq -r '.state // "unknown"')"
+          if [[ "$workflow_state" != "active" ]]; then
+            echo "Visual production workflow is ${workflow_state}; no dispatch attempted." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           runs="$(gh api -H "Accept: application/vnd.github+json" "/repos/${{ github.repository }}/actions/workflows/visual-production-batch.yml/runs?per_page=10")"
           latest="$(printf '%s' "$runs" | jq -c '[.workflow_runs[]] | sort_by(.created_at) | reverse | .[0] // {}')"
           latest_status="$(printf '%s' "$latest" | jq -r '.status // "none"')"
