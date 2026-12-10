@@ -240,4 +240,5 @@ jobs:
         if: always()
         run: |
           echo "Generated music remains unapproved until the user listens and approves it."
-          echo "No public workflow artifact, YouTube upload, or public publication is created."
+          echo "No public media artifact, YouTube upload, or public publication is created."
+          echo "The audit trail artifact carries JSON evidence only; the audio stays in private Drive custody."

@@ -136,7 +136,11 @@ class PublicExposureTests(unittest.TestCase):
 
     def test_the_lane_keeps_the_publication_gates_closed(self):
         text = "\n".join(str(step.get("run") or "") for step in _steps())
-        self.assertIn("No public workflow artifact", text)
+        # The lane does publish an audit artifact, but only JSON evidence: the
+        # wording must not claim that no artifact exists at all.
+        self.assertIn("No public media artifact", text)
+        self.assertIn("JSON evidence only", text)
+        self.assertNotIn("No public workflow artifact", text)
 
 
 if __name__ == "__main__":
