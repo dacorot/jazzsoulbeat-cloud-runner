@@ -272,8 +272,11 @@ def main():
         "endpoint": "/generation_wrapper",
         "parameters": mapped,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Step/Ace-Step1.5 model weights are MIT. The official model card explicitly permits commercial use of generated music. It does not provide a separate, explicit Spotify/Apple Music distribution clause or guarantee copyrightability/uniqueness. Human listening and similarity review remain mandatory.",
-        "model_card_url": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+        "rights_note": "ACE-Step repository code is Apache-2.0; ACE-Music/Ace-Step1.5 model weights are MIT. The official model card explicitly permits commercial use of generated music. It does not provide a separate, explicit Spotify/Apple Music distribution clause or guarantee copyrightability/uniqueness. Human listening and similarity review remain mandatory.",
+        # The canonical model repository is ACE-Music/Ace-Step1.5. The former
+        # ACE-Step/Ace-Step1.5 alias redirects to it, but the receipt must cite
+        # the canonical identity so a reviewer never has to resolve a redirect.
+        "model_card_url": "https://huggingface.co/ACE-Music/Ace-Step1.5",
         "code_license_url": "https://github.com/ace-step/ACE-Step/blob/main/LICENSE",
         "commercial_use_statement": "explicitly_allowed_by_model_card",
         "streaming_distribution_status": "not_explicitly_addressed",

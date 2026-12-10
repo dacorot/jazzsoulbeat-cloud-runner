@@ -70,25 +70,25 @@ class SixMinuteLaneTests(unittest.TestCase):
         self.assertIn("assert abs(duration - requested) <= tolerance", text)
 
     def test_the_custody_cuts_the_music_at_the_delivery_length(self):
-        step = _step("Build the private six-minute custody bundle")
-        self.assertIn('--target-duration "$MUSIC_DELIVERY_SECONDS"', step["run"])
+        step = _step("Build the private delivery custody bundle")
+        self.assertIn('--target-duration "${MUSIC_DELIVERY_SECONDS:-240}"', step["run"])
 
 
 class SixMinuteCustodyStepsTests(unittest.TestCase):
     """The custody bundle and the second gate."""
 
-    def test_the_custody_bundle_is_built_only_for_the_six_minute_lane(self):
-        step = _step("Build the private six-minute custody bundle")
-        self.assertIn("steps.contract.outputs.duration == '360'", step["if"])
+    def test_the_custody_bundle_is_built_for_both_delivery_lanes(self):
+        step = _step("Build the private delivery custody bundle")
+        self.assertNotIn("steps.contract.outputs.duration == '360'", step["if"])
         self.assertIn("scripts.music_six_minute_custody", step["run"])
         self.assertIn("--producer-run-id", step["run"])
         for artefact in ("candidate.wav", "technical-qc.json",
                          "generation-receipt.json", "custody-manifest.json"):
             self.assertIn(f"test -s music-production/{artefact}", step["run"])
 
-    def test_the_second_gate_runs_for_the_six_minute_lane(self):
+    def test_the_second_gate_runs_for_both_delivery_lanes(self):
         step = _step("Run the second automated gate before the musical evaluation")
-        self.assertIn("steps.contract.outputs.duration == '360'", step["if"])
+        self.assertNotIn("steps.contract.outputs.duration == '360'", step["if"])
         self.assertIn("scripts.music_pre_review_gate", step["run"])
         # The gate reads the QC of the file the judges will restore: the
         # delivered WAV, not the raw model master.
@@ -97,9 +97,7 @@ class SixMinuteCustodyStepsTests(unittest.TestCase):
     def test_the_master_level_is_measured_instead_of_blocking_the_lane(self):
         step = _step("Verify loudness, silence and SHA; keep editorial review pending")
         self.assertIn("--level-contract measure", step["run"])
-        self.assertIn('if [ "${{ steps.contract.outputs.duration }}" = "360" ]', step["run"])
-        # The master of the six-minute lane is longer than the delivery, so
-        # the window of the duration belongs to the lane.
+        self.assertNotIn('if [ "${{ steps.contract.outputs.duration }}" = "360" ]', step["run"])
         self.assertIn("--max-duration-seconds", step["run"])
 
     def test_the_bundle_reaches_the_private_drive(self):
@@ -136,7 +134,11 @@ class PublicExposureTests(unittest.TestCase):
 
     def test_the_lane_keeps_the_publication_gates_closed(self):
         text = "\n".join(str(step.get("run") or "") for step in _steps())
-        self.assertIn("No public workflow artifact", text)
+        # The lane does publish an audit artifact, but only JSON evidence: the
+        # wording must not claim that no artifact exists at all.
+        self.assertIn("No public media artifact", text)
+        self.assertIn("JSON evidence only", text)
+        self.assertNotIn("No public workflow artifact", text)
 
 
 if __name__ == "__main__":

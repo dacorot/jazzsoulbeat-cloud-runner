@@ -89,6 +89,31 @@ class ProducerTests(unittest.TestCase):
             hashlib.sha256((self.producer.AUDIO / "candidate.mp3").read_bytes()).hexdigest(),
         )
 
+    def test_the_receipt_cites_the_canonical_model_repository(self):
+        source = Path(self.temp.name) / "external-output.mp3"
+        source.write_bytes(b"faked audio bytes" * 9000)
+        probe = {
+            "format": {"duration": "240.02"},
+            "streams": [{"codec_type": "audio"}],
+        }
+        with self.fake_client(result=source), patch.object(
+            self.producer.subprocess, "run",
+            return_value=subprocess.CompletedProcess(
+                args=["ffprobe"], returncode=0, stdout=json.dumps(probe),
+            ),
+        ):
+            self.assertEqual(self.producer.main(), 0)
+        report = json.loads((self.producer.OUT / "production_report.json").read_text())
+        # The canonical repository is ACE-Music/Ace-Step1.5. The former
+        # ACE-Step/Ace-Step1.5 alias only resolves by redirect, so the receipt
+        # must not force a reviewer to follow one.
+        self.assertEqual(
+            report["model_card_url"],
+            "https://huggingface.co/ACE-Music/Ace-Step1.5",
+        )
+        self.assertIn("ACE-Music/Ace-Step1.5 model weights are MIT", report["rights_note"])
+        self.assertNotIn("ACE-Step/Ace-Step1.5 model weights", report["rights_note"])
+
     def test_corrupt_audio_fails_closed_and_removes_candidate(self):
         source = Path(self.temp.name) / "fake.mp3"
         source.write_bytes(b"not audio" * 20000)

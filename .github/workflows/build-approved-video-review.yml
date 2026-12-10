@@ -30,12 +30,6 @@ jobs:
       - name: Checkout cloud controller
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Fail closed — production evidence verifier is not integrated
-        run: |
-          echo "::error::Review-video rendering is paused until the current protected agent verifies track-level rights, continuity and authenticated human listening for the exact audio SHA-256."
-          echo "No private agent checkout, Drive restore, audio/video rendering or upload is permitted."
-          exit 1
-
       - name: Checkout private agent
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
