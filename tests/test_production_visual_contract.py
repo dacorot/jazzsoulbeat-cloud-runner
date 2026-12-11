@@ -33,10 +33,14 @@ def make():
 
 
 def _write_image(path: Path, size=(1672, 941)) -> None:
-    from PIL import Image
-
+    # Identity fixture, not generated media. Image decoding is stubbed below.
     path.parent.mkdir(parents=True, exist_ok=True)
-    Image.new("RGB", size, (12, 20, 30)).save(path)
+    path.write_bytes(("non-media fixture: " + path.name).encode())
+
+
+@pytest.fixture(autouse=True)
+def fixture_dimensions(monkeypatch):
+    monkeypatch.setattr("scripts.production_visual_contract._image_size", lambda _path: (1672, 941))
 
 
 def _agent(tmp_path: Path, *, plate=True, cover=True, main_source=AGENT_MAIN) -> Path:
@@ -46,6 +50,12 @@ def _agent(tmp_path: Path, *, plate=True, cover=True, main_source=AGENT_MAIN) ->
         _write_image(samples / "late_night_jazz_lounge_v1.png")
     if cover:
         _write_image(samples / "channel_cover_v1.png")
+    if plate:
+        approved = samples / "late_night_jazz_lounge_v1.png"
+        (samples / "README.md").write_text(
+            f"- Asset: `{approved.name}`\n- SHA-256: `{_digest(approved)}`\n",
+            encoding="utf-8",
+        )
     (agent / "main.py").write_text(main_source, encoding="utf-8")
     return agent
 
@@ -223,3 +233,25 @@ def test_missing_visual_motion_config_is_reported_as_an_error(tmp_path):
     agent = _agent(tmp_path)
     with pytest.raises(VisualContractAuditError):
         audit(agent, tmp_path / "empty-runner", run_id="1")
+
+
+def test_missing_approval_digest_is_not_approval(tmp_path):
+    agent = _agent(tmp_path)
+    readme = next(agent.glob("assets/**/modernized_scenes/README.md"))
+    readme.unlink()
+    report = audit(agent, RUNNER_ROOT, run_id="1")
+    assert report["status"] == "FAIL"
+    assert any(item["name"] == "approved_base_plate_integrity" and not item["passed"]
+               for item in report["checks"])
+
+
+def test_another_assets_digest_cannot_fill_a_missing_approval(tmp_path):
+    agent = _agent(tmp_path)
+    plate = next(agent.glob("assets/**/late_night_jazz_lounge_v1.png"))
+    (plate.parent / "README.md").write_text(
+        f"- Asset: `{plate.name}`\nNo approval digest yet.\n"
+        f"- Asset: `channel_cover_v1.png`\n- SHA-256: `{_digest(plate)}`\n",
+        encoding="utf-8",
+    )
+    report = audit(agent, RUNNER_ROOT, run_id="1")
+    assert report["status"] == "FAIL"

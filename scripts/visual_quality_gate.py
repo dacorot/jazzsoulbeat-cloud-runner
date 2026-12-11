@@ -8,10 +8,14 @@ human publication decision.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
+
+if __package__ in (None, ""):
+    from visual_media_evidence import SHA256, media_evidence
+else:
+    from scripts.visual_media_evidence import SHA256, media_evidence
 
 
 def _ratio(width: int, height: int) -> float:
@@ -27,17 +31,20 @@ def inspect(
     config: dict[str, Any],
 ) -> dict[str, Any]:
     failures: list[str] = []
+    observed, media_failures = media_evidence(video, provenance.get("video_sha256"))
+    failures.extend(media_failures)
+    if "width" in observed:
+        if (width, height) != (observed["width"], observed["height"]):
+            failures.append("declared_dimensions_mismatch")
+        width, height = observed["width"], observed["height"]
+    image_digest = provenance.get("approved_image_sha256")
+    if not isinstance(image_digest, str) or not SHA256.fullmatch(image_digest):
+        failures.append("approved_image_digest_invalid")
     minimum_width, minimum_height = config["minimum_resolution"]
     if width < minimum_width or height < minimum_height:
         failures.append("resolution_below_professional_minimum")
     if abs(_ratio(width, height) - 16 / 9) > 0.01:
         failures.append("aspect_ratio_not_16_9")
-    if not video.is_file() or video.stat().st_size == 0:
-        failures.append("video_missing_or_empty")
-    else:
-        actual_hash = hashlib.sha256(video.read_bytes()).hexdigest()
-        if provenance.get("video_sha256") != actual_hash:
-            failures.append("video_hash_mismatch")
     for field in config["required_provenance"]:
         if not provenance.get(field):
             failures.append(f"missing_provenance:{field}")
@@ -59,7 +66,11 @@ def inspect(
     return {
         "status": "PASS" if not failures else "FAIL",
         "failures": failures,
-        "professional_effects": failures == [],
+        # A matching media contract is not a creative or motion review.
+        "professional_effects": False,
+        "technical_contract_verified": not failures,
+        "visual_review_status": "PENDING_INDEPENDENT_REVIEW",
+        "observed": observed,
         "publication": "DISABLED",
     }
 
