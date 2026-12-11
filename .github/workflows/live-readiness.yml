@@ -59,3 +59,4 @@ jobs:
         run: |
           echo "This workflow only checks readiness and writes a private plan."
           echo "It does not create, start, stop, or publish a live broadcast."
+          echo "Planner success does not verify a live source, ingest signal, playback, write permissions or reserved capacity." >> "$GITHUB_STEP_SUMMARY"
