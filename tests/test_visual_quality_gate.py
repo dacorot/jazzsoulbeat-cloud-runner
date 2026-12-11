@@ -1,5 +1,8 @@
 import hashlib
 import json
+from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
 from scripts.visual_quality_gate import inspect
@@ -72,3 +75,21 @@ def test_image_digest_must_be_a_real_sha256(tmp_path):
     provenance = {**_provenance(video), "approved_image_sha256": "image-hash"}
     result = inspect(video, provenance, width=2560, height=1440, config=_config())
     assert "approved_image_digest_invalid" in result["failures"]
+
+
+def test_direct_cli_from_another_directory_rejects_invalid_media(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    video = tmp_path / "not_media.mp4"
+    video.write_text("negative non-media fixture")
+    provenance = tmp_path / "provenance.json"
+    provenance.write_text(json.dumps(_provenance(video)))
+    result = subprocess.run(
+        [sys.executable, str(root / "scripts/visual_quality_gate.py"),
+         "--video", str(video), "--provenance", str(provenance),
+         "--config", str(root / "config/visual_quality_gate.json"),
+         "--width", "1920", "--height", "1080"],
+        cwd=tmp_path, capture_output=True, text=True,
+    )
+    assert result.returncode == 1
+    assert "video_probe_failed" in json.loads(result.stdout)["failures"]
+    assert "Traceback" not in result.stderr

@@ -13,7 +13,7 @@ Dirección contrastada con la rama privada `dot/production-skills-december` en `
 - [ ] Revisar/corregir los medios reales II–IV y miniaturas/rótulos mediante su relevo cloud privado. Los archivos actuales y recibos por SHA no están disponibles en estos árboles Git; no se escanea Drive ni se inventa QA desde los reportes.
 - [ ] QA final independiente por SHA de cada corte. No se toca Studio, audio, permisos ni publicación.
 
-Pruebas locales sin generación: `pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_music_six_minute_custody.py` → **204 passed, 5 skipped**; `compileall` y `git diff --check` sin errores. Se excluyen los módulos que sintetizan audio. Las fixtures de `test_production_visual_contract.py` ya no crean imágenes: stub explícito de dimensiones y bytes no multimedia. CI pendiente; esto no certifica los másteres.
+Pruebas locales sin generación: `pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_music_six_minute_custody.py` → **205 passed, 5 skipped**; `compileall` y `git diff --check` sin errores. Se excluyen los módulos que sintetizan audio. Las fixtures de `test_production_visual_contract.py` ya no crean imágenes: stub explícito de dimensiones y bytes no multimedia. Primer corte CI del PR #103: readiness `48789929168`, **202 passed, 5 skipped**, y ocho jobs de desarrollo `48789929176` en verde. La revisión posterior añade una prueba de CLI desde otro directorio. Esto no certifica los másteres.
 
 ## Ajuste encadenado · 2026-12-11
 
