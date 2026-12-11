@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the private Video B visual-only montage from the approved timing handoff.
+"""Archived Rainy Café prototype. Not an authorized production entry point.
 
 This never opens, downloads, mixes, or attaches audio. It consumes the 13-block
 sample timeline and editable SVG sources, then emits a silent visual review
@@ -65,7 +65,8 @@ def render_block(block: list[int], starts: list[int], source_dir: Path, out_dir:
     scene_png(svg, png)
     local_starts = [round(starts[i - 1] / 44100 * FPS) - start_frame for i in range(first_track, last_track + 1)]
     filters = [
-        "scale=1320:740:force_original_aspect_ratio=increase,crop=1280:720:x='(iw-ow)*abs(sin(2*PI*t/12))':y='(ih-oh)*abs(sin(2*PI*t/17))'",
+        # Even archived helpers must never reintroduce camera motion.
+        "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
         drawtext(f"BLOQUE {scene:02d}  •  VIDEO B", 34, "1"),
     ]
     for offset, track in zip(local_starts, range(first_track, last_track + 1)):
@@ -107,6 +108,11 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
+    parser.error(
+        "archived_visual_prototype_not_authorized: use the current four-image "
+        "direction, locked camera and independently reviewed weather masks; "
+        "this 13-scene SVG prototype must not render a new master"
+    )
     root = args.root
     timeline = json.loads((root / "assets/video-b/video-b-timeline.json").read_text())
     out = args.output or root / "output/video-b-visual"

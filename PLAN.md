@@ -1,5 +1,20 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
+## Ciclo visual · 2026-12-11
+
+Dirección contrastada con la rama privada `dot/production-skills-december` en `c7c0e86`: cuatro imágenes, cámara fija y únicamente nieve/lluvia/niebla/viento natural animados. Los apartados de placa única inferiores son historial y describen consumidores antiguos, no la dirección editorial vigente.
+
+- [x] Bloquear la CLI del render Rainy Café archivado antes de abrir el timeline o escribir medios y retirar su crop sinusoidal. Fuentes y evidencia histórica intactas; dos pruebas sin render.
+- [x] Rechazar textos disfrazados de video, dimensiones declaradas distintas del stream real y reutilización de SHA tras cambiar bytes. Hash por bloques y ffprobe del archivo actual; no se interpreta como aprobación creativa.
+- [x] Exigir archivo/digest de máscara ligado a la placa y recibo de revisión separado del productor, ligado al render actual y con cobertura temporal completa. Solo nieve/lluvia/niebla/viento; no vapor ni reflejos animados. Se verifica vinculación documental, no identidad autenticada del revisor.
+- [x] No convertir el PASS de un checklist en etiquetas positivas de entrenamiento visual: el feedback conserva SHA y etiqueta nula hasta una fuente independiente.
+- [x] Rechazar aprobación de placa sin digest registrado y evitar que el digest de otra sección del README certifique la imagen.
+- [ ] Integrar el perfil de cuatro bloques con el consumidor privado real. Sus contratos existentes aún exigen placa única y máscaras por carpeta; no se declara corregido ese productor en una rama que no lo modifica.
+- [ ] Revisar/corregir los medios reales II–IV y miniaturas/rótulos mediante su relevo cloud privado. Los archivos actuales y recibos por SHA no están disponibles en estos árboles Git; no se escanea Drive ni se inventa QA desde los reportes.
+- [ ] QA final independiente por SHA de cada corte. No se toca Studio, audio, permisos ni publicación.
+
+Pruebas locales sin generación: `pytest -q --ignore=tests/test_music_audio_qc.py --ignore=tests/test_music_six_minute_custody.py` → **205 passed, 5 skipped**; `compileall` y `git diff --check` sin errores. Se excluyen los módulos que sintetizan audio. Las fixtures de `test_production_visual_contract.py` ya no crean imágenes: stub explícito de dimensiones y bytes no multimedia. Primer corte CI del PR #103: readiness `48789929168`, **202 passed, 5 skipped**, y ocho jobs de desarrollo `48789929176` en verde. La revisión posterior añade una prueba de CLI desde otro directorio. Esto no certifica los másteres.
+
 ## Ajuste encadenado · 2026-12-11
 
 Los apartados inferiores son cortes históricos, no mediciones actuales.

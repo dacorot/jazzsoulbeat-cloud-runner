@@ -130,7 +130,7 @@ def _recorded_digest(agent_root: Path, plate: Path) -> str | None:
             match = SHA_RECORD.search(section)
             if match:
                 return match.group(1).casefold()
-        if plate.name in text:
+        if not headings and plate.name in text:
             match = SHA_RECORD.search(text.split(plate.name, 1)[1])
             if match:
                 return match.group(1).casefold()
@@ -295,11 +295,11 @@ def audit(
         recorded = _recorded_digest(agent_root, plate)
         check(
             "approved_base_plate_integrity",
-            recorded is None or recorded == digest,
+            recorded is not None and recorded == digest,
             {
                 "sha256": digest,
                 "recorded_sha256": recorded,
-                "match": recorded is None or recorded == digest,
+                "match": recorded is not None and recorded == digest,
             },
         )
         size = _image_size(plate)
