@@ -81,6 +81,30 @@ class MusicWorkflowPrivacyTests(unittest.TestCase):
         for module in ("music_audio_qc", "visual_motion_agent", "music_six_minute_custody"):
             self.assertIn(f"--ignore=tests/test_{module}.py", scripts)
 
+    def test_private_adapter_qa_never_claims_real_media_validation(self):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/qa-music-producer.yml").read_text()
+        )
+        scripts = "\n".join(
+            step.get("run", "")
+            for step in workflow["jobs"]["private-contract"]["steps"]
+        )
+        self.assertIn("tests.test_private_metadata_contract", scripts)
+        self.assertNotIn("SixMinuteCustodyTests", scripts)
+        self.assertIn("not a PASS", scripts)
+
+    def test_development_review_filters_synthetic_scene_tests(self):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/development-agents-supervisor.yml").read_text()
+        )
+        script = next(
+            step["run"] for step in workflow["jobs"]["review"]["steps"]
+            if step.get("name") == "Run bounded development-agent review"
+        )
+        self.assertIn("tests/test_scene_factory.py|", script)
+        self.assertIn('safe_tests+=("$test_path")', script)
+        self.assertIn('python -m pytest -q "${safe_tests[@]}"', script)
+
 
 if __name__ == "__main__":
     unittest.main()

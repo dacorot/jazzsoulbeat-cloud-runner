@@ -121,7 +121,7 @@ def private_intake_accepts(directory: Path, producer_run_id: str = PRODUCER_RUN_
     assert qc.get("duration_seconds") == 360
 
 
-@unittest.skipUnless(FFMPEG, "ffmpeg is required for the custody conversion tests")
+@unittest.skip("Synthetic media fixtures are prohibited in CI/local; real custody requires authorized cloud media.")
 class SixMinuteCustodyTests(unittest.TestCase):
     """The six-minute bundle must be reproducible and acceptable."""
 

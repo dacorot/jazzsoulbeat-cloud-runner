@@ -11,9 +11,14 @@ Los apartados inferiores son cortes históricos, no mediciones actuales.
   - [x] Evitar síntesis de fixtures en readiness: excluir también `test_music_six_minute_custody.py`; los contratos sin medios siguen activos.
 - [ ] **A2 Inventario:** contrastar `master` y rama operativa por SHA, separar declaraciones CSV de admisiones verificadas y minutos certificados. No extrapolar el inventario vacío de una rama.
 - [ ] **A3 Integración:** mapear dependencias y conflictos de PR; integrar solo unidades verificadas sin cambiar políticas por inferencia.
+  - [x] Mapa privado y auditores integrados en Agent #173; mínimo privado 170 s reconciliado con la skill de audio vigente en #174 (incluye #159), con 452 pruebas sin medios OK y CI de plataforma/pipeline verde.
+  - [x] Cambio local del controlador a 170 s en QC, búsqueda y aprendizaje; máximos y permisos intactos. Prueba de frontera con ffprobe/FFmpeg simulados, sin sintetizar audio.
+  - [x] Corregir QA para que no fabrique seno de seis minutos: la clase física queda explícitamente omitida por política; el job privado prueba compatibilidad de metadatos contra el verificador real y no afirma custodia ni medida de audio. Filtrar fixtures visuales sintéticos en el supervisor de desarrollo.
+  - [ ] Completar CI e integración del controlador y alinear la rama operativa.
 - [ ] **A4 Evaluación:** verificar requisitos del emisor USD 0, autoridades e identidades auténticas; mantener pendiente cualquier despliegue sin capacidad o credenciales acreditadas.
 - [ ] **A5 Entrega:** montaje cloud privado con minutos admitidos, QC y revisión humana en publicación/entrega. Sin publicación pública.
 - [ ] **A6 Cierre:** contratos sin medios, compilación, CI y evidencia reproducible; no declarar 100 % con bloqueos abiertos.
+  - [x] Unidad de duración/QA: **196 passed, 28 skipped, 279 subtests passed**, excluyendo `test_visual_motion_agent.py`; las 21 pruebas físicas de custodia quedan omitidas explícitamente, no verificadas. Dos pruebas de compatibilidad con el módulo privado real pasan con checkout presente. `RELEASE_WORKFLOW_SAFETY_PASS`.
 
 Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `51a736f`). Este plan recoge el estado **verificado en la nube** de cada corrección.
 

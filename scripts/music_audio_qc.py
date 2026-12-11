@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-MIN_SONG_DURATION = 150.0  # Owner-approved inclusive minimum: 2:30 per song.
+MIN_SONG_DURATION = 170.0  # Current production skill: inclusive 2:50 per song.
 MAX_SONG_DURATION = 370.0
 # The private evaluation intake rejects a candidate that reports a silence of
 # five seconds or more, so the custody lane measures with a stricter ceiling.

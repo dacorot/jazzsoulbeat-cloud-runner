@@ -84,7 +84,23 @@ jobs:
             echo "run_id=${{ github.run_id }}"
             echo "started_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "tests=$TESTS"
-            python -m pytest -q $TESTS
+            # Contracts only: these legacy modules manufacture media fixtures.
+            # A passing review must not rely on local/CI synthetic production.
+            read -ra requested_tests <<< "$TESTS"
+            safe_tests=()
+            for test_path in "${requested_tests[@]}"; do
+              case "$test_path" in
+                tests/test_scene_factory.py|tests/test_backgrounds.py|tests/test_original_music.py|tests/test_private_production_qc_cli.py|tests/test_animation_agent.py)
+                  echo "excluded_synthetic_fixture_module=$test_path"
+                  ;;
+                *) safe_tests+=("$test_path") ;;
+              esac
+            done
+            if [ "${#safe_tests[@]}" -eq 0 ]; then
+              echo "No media-free contracts selected."
+              exit 1
+            fi
+            python -m pytest -q "${safe_tests[@]}"
             code=$?
             echo "exit_code=$code"
             echo "completed_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
