@@ -1,5 +1,15 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
+## Prioridad actual · directo
+
+- [x] Revisar `live-readiness.yml` y run `48719191799`: existe consulta API y calendario privado, no transmisor. Checklist: `LIVE_STREAM_READINESS.md`.
+- [ ] Integrar aviso explícito de alcance y regresión del cron sin creación/transmisión; verificar CI.
+- [x] Integrado diagnóstico corregido del agente #180 en su rama operativa; 282 pruebas sin medios OK y CI `48847601931` en verde. Tests/CI no sustituyen señal real.
+- [x] Validación local del controlador: **197 passed, 28 skipped, 287 subtests passed**, excluyendo el módulo visual sintético; `RELEASE_WORKFLOW_SAFETY_PASS` y diff limpios.
+- [ ] Fuente privada y derechos para directo, permisos de escritura comprobados y capacidad USD 0. Flow no requiere juez musical.
+- [ ] Controlador privado idempotente, transmisor RTMPS, salud/reconexión/cierre y recibo durable: pendientes de implementación.
+- [ ] Prueba privada sostenida de 4 h con margen de ejecución; revisión de entrega y autorización separada antes de público.
+
 ## Regla vigente del titular · Flow Music
 
 Flow Music no necesita juez musical ni nueva aprobación editorial. Un juez auxiliar solo puede funcionar fuera del camino crítico, sin esperar resultado ni bloquear/retrasar producción por ausencia, fallo o timeout; si no es fluido, se omite. Se mantienen procedencia auténtica, derechos, SHA/PCM, QC técnica, exclusión de duplicados, custodia y USD 0. Los bloqueos MOSS/Qwen que figuran en cortes históricos **no** son bloqueos de Flow.
