@@ -1,5 +1,20 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
+## Ajuste encadenado · 2026-12-11
+
+Los apartados inferiores son cortes históricos, no mediciones actuales.
+
+- [ ] **A1 Privacidad:** reconciliar #89 sobre `bfa9f5c`, conservar custodia/QC y probar supresión de stdout/stderr y códigos de error. Revisar exposición histórica sin publicar identificadores.
+  - [x] Corrección sobre workflow vigente: sin `drive-status`, persistencia privada con stdout/stderr descartados y estado original preservado. Pruebas ejecutan el shell real con centinela y estados 0/1/23/127; no se usa Drive.
+  - [x] Revisar los cinco últimos runs del productor: `48633972395`, `48632966409`, `48631642644`, `48560547853`, `48558473035`. Todos contienen URLs de Drive y claves `folder_id` / `review_artifacts`; solo se contaron coincidencias en memoria, sin reproducir enlaces. No prueba acceso público al contenido.
+  - [ ] Remediar logs históricos: retirada irreversible de evidencia pendiente de decisión explícita; no se borraron runs, logs ni artefactos ni se modificaron permisos de Drive.
+  - [x] Evitar síntesis de fixtures en readiness: excluir también `test_music_six_minute_custody.py`; los contratos sin medios siguen activos.
+- [ ] **A2 Inventario:** contrastar `master` y rama operativa por SHA, separar declaraciones CSV de admisiones verificadas y minutos certificados. No extrapolar el inventario vacío de una rama.
+- [ ] **A3 Integración:** mapear dependencias y conflictos de PR; integrar solo unidades verificadas sin cambiar políticas por inferencia.
+- [ ] **A4 Evaluación:** verificar requisitos del emisor USD 0, autoridades e identidades auténticas; mantener pendiente cualquier despliegue sin capacidad o credenciales acreditadas.
+- [ ] **A5 Entrega:** montaje cloud privado con minutos admitidos, QC y revisión humana en publicación/entrega. Sin publicación pública.
+- [ ] **A6 Cierre:** contratos sin medios, compilación, CI y evidencia reproducible; no declarar 100 % con bloqueos abiertos.
+
 Base auditada: `dacorot/jazzsoulbeat-cloud-runner` (`main` en `51a736f`). Este plan recoge el estado **verificado en la nube** de cada corrección.
 
 ## Auditoría verificada (2026-12-09)
