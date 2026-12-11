@@ -13,8 +13,19 @@ from scripts import music_audio_qc as qc
 
 
 class TechnicalAudioQATests(unittest.TestCase):
-    def test_song_minimum_is_two_minutes_thirty_seconds(self):
-        self.assertEqual(qc.MIN_SONG_DURATION, 150.0)
+    def test_song_minimum_is_two_minutes_fifty_seconds(self):
+        self.assertEqual(qc.MIN_SONG_DURATION, 170.0)
+
+    def test_duration_floor_is_inclusive_without_rounding(self):
+        for duration, accepted in (("169.999", False), ("170.0", True), ("172.0", True)):
+            self.report["duration_actual_seconds"] = float(duration)
+            self.save()
+            with self.subTest(duration=duration), self.fake_media(duration=duration):
+                if accepted:
+                    self.assertEqual(qc.verify_audio(self.record)["duration_seconds"], float(duration))
+                else:
+                    with self.assertRaises(qc.AudioQualityError):
+                        qc.verify_audio(self.record)
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
