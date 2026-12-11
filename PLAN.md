@@ -1,5 +1,12 @@
 # Plan de ejecución · Jazz Soul Beat Cloud Runner
 
+## Regla vigente del titular · Flow Music
+
+Flow Music no necesita juez musical ni nueva aprobación editorial. Un juez auxiliar solo puede funcionar fuera del camino crítico, sin esperar resultado ni bloquear/retrasar producción por ausencia, fallo o timeout; si no es fluido, se omite. Se mantienen procedencia auténtica, derechos, SHA/PCM, QC técnica, exclusión de duplicados, custodia y USD 0. Los bloqueos MOSS/Qwen que figuran en cortes históricos **no** son bloqueos de Flow.
+
+- [ ] Integrar esta regla en las instrucciones del controlador y contrastarla con la skill de audio del agente. Esta unidad no modifica producción ni acredita por sí sola una admisión.
+- [ ] Conciliar el consumidor Flow real sin juez ni aprobación musical previa obligatorios; conservar controles técnicos y de derechos. No marcar operativo con documentación.
+
 ## Ajuste encadenado · 2026-12-11
 
 Los apartados inferiores son cortes históricos, no mediciones actuales.

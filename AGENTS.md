@@ -1,5 +1,11 @@
 # Instrucciones del proyecto (Cloud Runner)
 
+## Flow Music: producción sin juez musical obligatorio
+
+Lo procedente de Flow Music no requiere MOSS, Qwen, otro juez musical, adjudicación, nueva aprobación editorial ni recibo de aprobación musical previa. Un juez solo puede ser auxiliar opcional fuera del camino crítico: ausencia, fallo o timeout no bloquean ni retrasan producción; si no funciona fluidamente, se omite. No presentar el despliegue de jueces como requisito de la ruta Flow.
+
+Mantener autenticidad de origen, derechos de uso, integridad SHA/PCM, QC técnica, exclusión de duplicados, custodia privada y USD 0. No son una reevaluación musical. La revisión humana de publicación/entrega y la autorización pública permanecen separadas.
+
 Estas reglas son obligatorias para esta y futuras sesiones sobre `jazzsoulbeat-cloud-runner`:
 
 1. Lee `PLAN.md` al empezar. Trabaja de forma continua e ininterrumpida hasta completar todas las tareas pendientes siguiendo el orden de prioridades.
