@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "image",
+  "artifact": "music-production/visual-review/cafe-library-clean-window-v2-candidate.png",
+  "artifact_sha256": "0ad47a1612c1735867c126caba78d3a12f4ea8945458af0e386d9d164d7895fe",
+  "status": "APPROVED_AS_ANIMATION_BASE",
+  "creative_approval": true,
+  "rights_verified": false,
+  "eligible_for_final_video": false,
+  "animation_approval": false,
+  "private_upload_approval": false,
+  "publication": "DISABLED",
+  "notes": "Owner approved the clean-window base plate for masked animation only. The animated visual and final video remain pending review."
+}

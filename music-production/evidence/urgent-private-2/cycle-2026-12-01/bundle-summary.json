@@ -1,0 +1,30 @@
+{
+  "cycle_id": "urgent-private-2-2026-12-01",
+  "output": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/evidence/urgent-private-2/cycle-2026-12-01",
+  "pillars": {
+    "feedback_loop": {
+      "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/evidence/urgent-private-2/cycle-2026-12-01/feedback_loop.json",
+      "sha256": "24ad02c7f021d14b985ab71c6c4ce4cae944be1fc5dfb1a4464cbed12af1a352",
+      "status": "PASS"
+    },
+    "agent_evals": {
+      "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/evidence/urgent-private-2/cycle-2026-12-01/agent_evals.json",
+      "sha256": "55155b2e55e4a1592fa5e83b4b0b214064b387def7a625a28ce56ee18bd087c5",
+      "status": "PASS"
+    },
+    "guardrails": {
+      "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/evidence/urgent-private-2/cycle-2026-12-01/guardrails.json",
+      "sha256": "fe7483a3ed4cc3f4499401bfa100d3442f73e145856271ef9e13fe30f6dee7d1",
+      "status": "PASS"
+    },
+    "skill_enforcement": {
+      "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/evidence/urgent-private-2/cycle-2026-12-01/skill_enforcement.json",
+      "sha256": "4982b47252a078018765582173350e880d400aadaf83936ea22bbb557d9ae313",
+      "status": "PASS"
+    }
+  },
+  "status": "PASS",
+  "schema_version": 1,
+  "project": "Jazz Soul Beat",
+  "publication": "DISABLED"
+}

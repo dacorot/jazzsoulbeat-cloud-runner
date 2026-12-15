@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "autonomous_pipeline_pilot",
+  "pilot_id": "pilot-YYYYMMDD-001",
+  "agent_sha256": "<40-character-agent-commit-sha>",
+  "session_id": "pilot-session-YYYYMMDD-001",
+  "continuity_manifest_path": "output/continuity/session.json",
+  "metadata_path": "output/pilot/metadata.json",
+  "approval_path": "output/pilot/private-upload-approval.json",
+  "collection": "evergreen",
+  "tracks": [
+    {
+      "order": 0,
+      "drive_file_id": "<Google-Drive-file-id-1>",
+      "file": "tracks/pilot/track-01.flac",
+      "title": "<title>",
+      "artist": "<artist>",
+      "sha256": "<64-lowercase-hex>",
+      "duration_seconds": 180.0,
+      "rights_verified": true,
+      "license_url": "https://<official-license>",
+      "source_url": "https://<official-source>",
+      "rights_evidence_url": "https://<external-rights-evidence>",
+      "rights_evidence": {
+        "verification_status": "EXTERNAL_VERIFIED",
+        "sha256": "<same-64-lowercase-hex>",
+        "composition": "<evidence-id-or-receipt>",
+        "recording": "<evidence-id-or-receipt>",
+        "provenance": "<evidence-id-or-receipt>",
+        "licensor_authority": "<evidence-id-or-receipt>",
+        "commercial_use": "<evidence-id-or-receipt>",
+        "youtube_monetization": "<evidence-id-or-receipt>",
+        "attribution": "<evidence-id-or-receipt>",
+        "content_id_restrictions": "<evidence-id-or-receipt>",
+        "claims_reviewed": "<evidence-id-or-receipt>"
+      },
+      "continuity_manifest": "output/continuity/session.json"
+    },
+    {
+      "order": 1,
+      "drive_file_id": "<Google-Drive-file-id-2>",
+      "file": "tracks/pilot/track-02.flac",
+      "title": "<title>",
+      "artist": "<artist>",
+      "sha256": "<64-lowercase-hex>",
+      "duration_seconds": 180.0,
+      "rights_verified": true,
+      "license_url": "https://<official-license>",
+      "source_url": "https://<official-source>",
+      "rights_evidence_url": "https://<external-rights-evidence>",
+      "rights_evidence": {
+        "verification_status": "EXTERNAL_VERIFIED", "sha256": "<same-64-lowercase-hex>",
+        "composition": "<evidence-id>", "recording": "<evidence-id>", "provenance": "<evidence-id>",
+        "licensor_authority": "<evidence-id>", "commercial_use": "<evidence-id>", "youtube_monetization": "<evidence-id>",
+        "attribution": "<evidence-id>", "content_id_restrictions": "<evidence-id>", "claims_reviewed": "<evidence-id>"
+      }
+    },
+    {
+      "order": 2,
+      "drive_file_id": "<Google-Drive-file-id-3>",
+      "file": "tracks/pilot/track-03.flac",
+      "title": "<title>",
+      "artist": "<artist>",
+      "sha256": "<64-lowercase-hex>",
+      "duration_seconds": 180.0,
+      "rights_verified": true,
+      "license_url": "https://<official-license>",
+      "source_url": "https://<official-source>",
+      "rights_evidence_url": "https://<external-rights-evidence>",
+      "rights_evidence": {
+        "verification_status": "EXTERNAL_VERIFIED", "sha256": "<same-64-lowercase-hex>",
+        "composition": "<evidence-id>", "recording": "<evidence-id>", "provenance": "<evidence-id>",
+        "licensor_authority": "<evidence-id>", "commercial_use": "<evidence-id>", "youtube_monetization": "<evidence-id>",
+        "attribution": "<evidence-id>", "content_id_restrictions": "<evidence-id>", "claims_reviewed": "<evidence-id>"
+      }
+    }
+  ],
+  "transitions": [
+    { "from_order": 0, "to_order": 1, "crossfade_seconds": 3.0, "curve": "tri", "plan_sha256": "<64-lowercase-hex>" },
+    { "from_order": 1, "to_order": 2, "crossfade_seconds": 3.0, "curve": "tri", "plan_sha256": "<64-lowercase-hex>" }
+  ],
+  "visual": {
+    "drive_file_id": "<Google-Drive-image-id>",
+    "file": "assets/visual-agents/pilot/approved-scene.jpg",
+    "sha256": "<64-lowercase-hex>",
+    "rights_verified": true,
+    "rights_evidence_url": "https://<visual-rights-evidence>",
+    "approval_status": "APPROVED",
+    "framing": "medium_shot",
+    "face_legibility": true,
+    "face_complete": true,
+    "close_up": false,
+    "identity_match": true,
+    "camera": "locked",
+    "motion_file": "assets/visual-agents/pilot/approved-motion.mp4",
+    "motion_sha256": "<64-lowercase-hex>"
+  },
+  "publication": { "youtube_visibility": "private", "public_upload_approval": false }
+}

@@ -1,0 +1,71 @@
+{
+  "skill_id": "jsb-four-pillar-contract",
+  "instruction_hash": "61dd1e6351d5024554ce1bb0ec350521dc873f0385f1adddf7c5c7c9b00e720d",
+  "contract_version": "2026-11-23",
+  "compliance_status": "PASS",
+  "instruction_hashes": {
+    "agent-template/README.md": "8d9388323f71630192345c0715c0f58c24b0f76f78853edbd9e4e8c6bb604110",
+    "config/active_contract.json": "f2f3456d7532ee8332c3df7a3badffae0c4a1b25a1beed5b6031c61065b9e172",
+    "config/channel_agents.json": "939efa164fa56778c3c037030c4779d57e37d99ca9a979629b20e81d2d52a1ca",
+    "config/pillar_contract.json": "61dd1e6351d5024554ce1bb0ec350521dc873f0385f1adddf7c5c7c9b00e720d",
+    "config/music_quality_baseline.json": "4d1610beb6eb4ac25852ea758ec1d838060aad6f7c93cd84fdd8bbe369094369"
+  },
+  "agent_contracts": [
+    {
+      "module": "scripts.orchestrator_agent",
+      "contract": {
+        "id": "orchestrator_agent",
+        "pdca": true,
+        "sequential_videos": true,
+        "resumable": true,
+        "public_upload": false,
+        "never_publish": true,
+        "human_gate": "final_video_approval"
+      }
+    },
+    {
+      "module": "scripts.rights_decision_agent",
+      "contract": {
+        "id": "rights_decision_agent",
+        "pdca": true,
+        "auto_accept_only_complete_evidence": true,
+        "auto_reject_ambiguous": true,
+        "human_rights_review_required": false,
+        "on_ambiguity": "REJECT_AND_CONTINUE_SEARCH",
+        "never_publish": true
+      }
+    },
+    {
+      "module": "scripts.library_promotion_agent",
+      "contract": {
+        "id": "library_promotion_agent",
+        "pdca": true,
+        "requires_rights_decision": true,
+        "deduplicates_by_hash": true,
+        "private_library_only": true,
+        "never_publish": true
+      }
+    },
+    {
+      "module": "scripts.release_qa_agent",
+      "contract": {
+        "id": "release_qa_agent",
+        "hash_bound": true,
+        "requires_human_review": true,
+        "never_publish": true
+      }
+    },
+    {
+      "module": "scripts.video_assembly_agent",
+      "contract": {
+        "id": "video_assembly_agent",
+        "requires_approved_audio": true,
+        "requires_approved_visual": true,
+        "publication": "DISABLED",
+        "never_publish": true
+      }
+    }
+  ],
+  "reason": [],
+  "recorded_at": "2026-12-01T11:50:10+00:00"
+}

@@ -11,8 +11,15 @@ import json
 from pathlib import Path
 
 
-TARGET_SECONDS = 36000.0
-MIN_UNIQUE_TRACKS = 500
+ROOT = Path(__file__).resolve().parents[1]
+ACTIVE_CONTRACT = ROOT / "config/active_contract.json"
+try:
+    _AUDIO_CONTRACT = json.loads(ACTIVE_CONTRACT.read_text(encoding="utf-8"))["audio"]
+    TARGET_SECONDS = float(_AUDIO_CONTRACT["minimum_approved_seconds"])
+    MIN_UNIQUE_TRACKS = int(_AUDIO_CONTRACT["minimum_unique_tracks"])
+except (OSError, ValueError, TypeError, KeyError):
+    TARGET_SECONDS = 0.0
+    MIN_UNIQUE_TRACKS = 0
 
 
 @dataclass(frozen=True)
@@ -45,6 +52,8 @@ def contract() -> dict:
 
 def plan(approved_seconds: float, promoted_seconds: float = 0.0,
          approved_track_count: int = 0, promoted_track_count: int = 0) -> dict:
+    if TARGET_SECONDS <= 0 or MIN_UNIQUE_TRACKS <= 0:
+        raise ValueError("active_audio_contract_unavailable")
     approved = max(0.0, float(approved_seconds))
     promoted = max(0.0, float(promoted_seconds))
     total = approved + promoted

@@ -1,0 +1,64 @@
+{
+  "status": "HUMAN_RIGHTS_REVIEW_RECORDED_UNDER_COMMUNITY_LICENSE",
+  "review_scope": "Two exact Stable Audio 3 mastered outputs",
+  "reviewed_at_utc": "2026-11-14",
+  "provider": "Stability AI",
+  "model": "stabilityai/stable-audio-3-medium",
+  "model_license": "Stability AI Community License",
+  "official_evidence": [
+    {
+      "url": "https://huggingface.co/stabilityai/stable-audio-3-medium",
+      "supports": [
+        "model identity and license reference",
+        "Stable Audio 3 training-data statement",
+        "commercial-use link to Stability AI license"
+      ]
+    },
+    {
+      "url": "https://stability.ai/community-license-agreement",
+      "supports": [
+        "commercial use license terms",
+        "commercial registration requirement",
+        "ownership of outputs as between the user and Stability AI, subject to applicable law",
+        "no warranty of title or non-infringement",
+        "revenue threshold and enterprise-license condition"
+      ]
+    },
+    {
+      "url": "https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models",
+      "supports": [
+        "Stability AI statement that Stable Audio 3 was trained on fully licensed data",
+        "Stability AI statement about ownership and distribution of outputs under the Community License"
+      ]
+    }
+  ],
+  "license_conditions_requiring_human_confirmation": [
+    "Jazz Soul Beat must register commercial use with Stability AI before commercial distribution.",
+    "The project must remain within the Community License revenue threshold or obtain an Enterprise License.",
+    "The user must accept and comply with the current Community License and Acceptable Use Policy.",
+    "Provider statements do not prove that either individual output is original, non-infringing, or copyrightable.",
+    "A human must complete similarity/listening review and accept the residual legal risk before rights_verified can become true."
+  ],
+  "artifacts": [
+    {
+      "title": "Moonlit Coffeehouse",
+      "path": "music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+      "sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+      "creative_approval": true,
+      "rights_verified": true
+    },
+    {
+      "title": "Velvet After Rain",
+      "path": "music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+      "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+      "creative_approval": true,
+      "rights_verified": true
+    }
+  ],
+  "decisions": {
+    "rights_verified": true,
+    "video_assembly_eligible": true,
+    "youtube_upload": "NOT_AUTHORIZED",
+    "publication": "DISABLED"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS_TECHNICAL_AUDIO_ONLY",
+  "sha256": "610cf7f149940506ed84f7da6ac95c83dce193fbf8d80c88b6310522b7ebd211",
+  "duration_seconds": 240.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "mean_level_db": -15.9,
+  "peak_level_db": -0.3,
+  "max_long_silence_seconds": 0.0,
+  "editorial_verdict": "PENDING_HUMAN_LISTENING",
+  "creative_approval": false,
+  "rights_verified": false,
+  "eligible_for_video_assembly": false,
+  "youtube_upload": "NOT_ATTEMPTED",
+  "verified_at_utc": "2026-11-14T22:11:03.500019+00:00"
+}

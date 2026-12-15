@@ -1,0 +1,29 @@
+{
+  "status": "PRIVATE_REVIEW_ONLY_NOT_APPROVED",
+  "created_at_utc": "2026-11-17T01:47:51.807866+00:00",
+  "audio": "music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+  "audio_sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+  "image": "music-production/visual-review/cafe-library-clean-window-v2-candidate.png",
+  "image_sha256": "0ad47a1612c1735867c126caba78d3a12f4ea8945458af0e386d9d164d7895fe",
+  "video": "music-production/visual-review/jazz-soul-beat-final-loop.mp4",
+  "video_sha256": "11880d4d5cb50a4350f4c432126a6240c2d984d9bcb851e99c622b985c78b178",
+  "duration_seconds": 20.0,
+  "width": 1920,
+  "height": 1080,
+  "audio_codec": "aac",
+  "video_codec": "h264",
+  "fps": 30,
+  "motion_profile": "masked-window-exterior-rain-steam-reflections",
+  "motion_cycle_seconds": 20,
+  "ambient_motion": [
+    "exterior rain confined to upper window panes",
+    "clean animated coffee steam",
+    "subtle warm reflections"
+  ],
+  "creative_approval": false,
+  "rights_verified": false,
+  "eligible_for_video_assembly": false,
+  "youtube_upload": "NOT_AUTHORIZED",
+  "publication": "DISABLED",
+  "note": "Short listening audition only; not a 2–3 hour master and not publication-approved."
+}

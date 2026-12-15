@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source": "YouTube Studio user-provided summaries",
+  "metric_policy": "Use YouTube-reported values; do not reconcile views, average view duration and watch time by multiplication.",
+  "videos": [
+    {
+      "title": "Autumn Coffeehouse Jazz & Soul — 1 Hour of Relaxing Music",
+      "metrics_as_reported": {
+        "views": 14,
+        "watch_time_hours": 4.04,
+        "average_view_duration": "40:16",
+        "average_percentage_viewed": 67.09,
+        "impressions": 27,
+        "impressions_ctr": 7.41,
+        "likes": 1,
+        "comments": 0
+      },
+      "retention_class": "STRONG_RETENTION",
+      "packaging_class": "INSUFFICIENT_REACH_SAMPLE",
+      "learning": "Positive reference for continuity and atmosphere; improve reach through title, thumbnail, playlists and internal linking without changing the successful mix profile."
+    },
+    {
+      "title": "Midnight Jazz & Soul Beats | 1 Hour for Relax & Unwind",
+      "metrics_as_reported": {
+        "views": 73,
+        "watch_time_hours": 4.44,
+        "average_view_duration": "4:35",
+        "average_percentage_viewed": 7.65,
+        "impressions": 2601,
+        "impressions_ctr": 1.23,
+        "likes": 1,
+        "comments": 1
+      },
+      "retention_class": "EARLY_ABANDONMENT",
+      "packaging_class": "LOW_PACKAGING_APPEAL",
+      "learning": "Negative reference: inspect rhythm changes, energy jumps, track order and hard boundaries; separately improve title and thumbnail."
+    }
+  ],
+  "next_cycle_actions": [
+    "Use equal-power crossfades instead of hard concatenation.",
+    "Reject groove, shuffle, swing, dance, funk, bossa and vocal signals from soft relaxation playlists.",
+    "Review the first 30 seconds and every track boundary before release.",
+    "Use the first video as the musical continuity baseline.",
+    "Treat impressions and CTR as packaging/reach signals separate from musical retention."
+  ]
+}

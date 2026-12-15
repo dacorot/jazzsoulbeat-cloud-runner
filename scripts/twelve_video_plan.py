@@ -37,7 +37,21 @@ def build_plan(start: dt.date, count: int = 12, config_root: Path | None = None)
             "motion_status": "CONTRACT_READY",
             "music_status": "SEARCH_AND_APPROVAL_REQUIRED",
             "target_duration_seconds": (7200 if int(digest[16:20], 16) % 2 == 0 else 10800),
-            "human_gates": ["music_creative_approval", "music_rights_verification", "video_creative_approval", "private_upload_approval"],
+            "human_gates": ["video_visual_qa", "private_upload_approval"],
+            "automatic_gates": [
+                "music_quality_approval_strictly_better_than_moonlit_coffeehouse",
+                "music_rights_verification",
+                "independent_audio_evaluation",
+                "continuity_evaluation",
+                "four_pillar_evidence",
+                "skill_enforcement",
+                "private_release_preflight",
+            ],
+            "required_preflight": [
+                "four_pillar_evidence", "independent_audio_evaluation",
+                "continuity_manifest", "separate_rights_evidence",
+                "private_persistence", "private_release_preflight",
+            ],
             "publication": "DISABLED",
             "deterministic_seed": digest[:16],
         })

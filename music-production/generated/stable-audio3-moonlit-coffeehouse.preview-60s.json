@@ -1,0 +1,12 @@
+{
+  "artifact": "music-production/generated/stable-audio3-moonlit-coffeehouse.preview-60s.mp3",
+  "artifact_sha256": "91ab420ae7767d96978d5220963c3f830514584a7f7f7323880a272fae100c78",
+  "source_artifact": "music-production/generated/stable-audio3-moonlit-coffeehouse.wav",
+  "source_sha256": "edc6482faca457f17197913154e72d9d90061585377ae60e76a5c8453de41320",
+  "duration_seconds": 60.0,
+  "purpose": "HUMAN_LISTENING_PREVIEW_ONLY",
+  "approval_status": "NOT_AN_APPROVAL_ARTIFACT",
+  "video_assembly": "DISABLED",
+  "youtube_upload": "DISABLED",
+  "note": "Approval must be recorded against the complete WAV source hash, not this derivative preview."
+}

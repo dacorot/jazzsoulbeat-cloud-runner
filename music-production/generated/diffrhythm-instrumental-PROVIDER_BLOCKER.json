@@ -1,0 +1,19 @@
+{
+  "status": "BLOCKED_PROVIDER_CANCELLED",
+  "provider": "ASLP-lab/DiffRhythm",
+  "endpoint": "/infer_music",
+  "requested_mode": "instrumental",
+  "attempts": [
+    {"duration_seconds": 240, "steps": 32, "preference": "quality first", "result": "CancelledError"},
+    {"duration_seconds": 180, "steps": 20, "preference": "speed first", "result": "CancelledError"}
+  ],
+  "audio_created": false,
+  "rights_approved": false,
+  "publication": "DISABLED",
+  "note": "The official repository documents instrumental mode, but the public Space cancelled both bounded requests before returning audio. No fallback synthesizer or paid provider was used.",
+  "repository_license": "Apache-2.0",
+  "vae_license": "Stability AI Community License",
+  "repository_url": "https://github.com/aollm/DiffRhythm",
+  "model_url": "https://huggingface.co/ASLP-lab/DiffRhythm-full",
+  "vae_url": "https://huggingface.co/ASLP-lab/DiffRhythm-vae"
+}

@@ -1,0 +1,14 @@
+name: Jazz Soul Beat - First Hour Incompetech Review Mix (blocked)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blocked:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail closed — no public or unapproved production artifacts
+        run: |
+          echo "::error::The current Incompetech license evidence contains a CC BY version discrepancy and rights_verified remains no. Do not download or remix these tracks until the discrepancy and all track-specific rights layers are resolved."
+          echo "No audio is downloaded, no video is rendered, no artifact is uploaded, and no YouTube action is taken."
+          exit 1

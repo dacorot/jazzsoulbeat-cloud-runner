@@ -101,7 +101,7 @@ def build_crossfaded_audio(files: list[Path], output: Path,
         raise ValueError("fade_seconds_must_be_positive")
     if len(files) > 1:
         transition_plans = _validated_plans(files, continuity_manifest, transition_plans)
-    command = [ffmpeg, "-nostdin", "-y", "-loglevel", "error"]
+    command = [ffmpeg, "-nostdin", "-n", "-loglevel", "error"]
     for path in files:
         if not Path(path).is_file():
             raise FileNotFoundError(path)
@@ -114,6 +114,8 @@ def build_crossfaded_audio(files: list[Path], output: Path,
     if target_seconds is not None:
         command.extend(["-t", f"{float(target_seconds):.3f}"])
     output = Path(output)
+    if output.exists():
+        raise FileExistsError("audio_output_exists_no_overwrite")
     output.parent.mkdir(parents=True, exist_ok=True)
     command.append(str(output))
     subprocess.run(command, check=True)

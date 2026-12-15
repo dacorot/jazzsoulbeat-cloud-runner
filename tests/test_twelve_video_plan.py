@@ -14,6 +14,11 @@ class TwelveVideoPlanTests(unittest.TestCase):
         self.assertTrue(all(job["target_duration_seconds"] in {7200, 10800} for job in result["jobs"]))
         self.assertTrue(result["no_track_repetition"])
         self.assertEqual(len(result["parallel_music_lanes"]), 3)
+        for job in result["jobs"]:
+            self.assertIn("four_pillar_evidence", job["required_preflight"])
+            self.assertIn("independent_audio_evaluation", job["required_preflight"])
+            self.assertIn("private_release_preflight", job["required_preflight"])
+            self.assertNotIn("music_listening_approval", job["human_gates"])
 
 
 if __name__ == "__main__":

@@ -4,9 +4,6 @@ on:
   push:
     paths:
       - "PRIVATE_CLOUD_AGENT_START.md"
-  schedule:
-    # Three private production drafts weekly: Monday, Wednesday and Friday at 06:00 Colombia (UTC-5).
-    - cron: "0 11 * * 1,3,5"
   workflow_dispatch:
     inputs:
       task:
@@ -76,6 +73,12 @@ jobs:
             echo "Rama o SHA del agente no válida."
             exit 1
           fi
+
+      - name: Block legacy single-video production path
+        if: ${{ env.TASK == 'build-evergreen' }}
+        run: |
+          echo "BLOCKED: legacy single-video production path is retired. Use the guarded P0 two-video workflow with independent evaluation and dual manifests."
+          exit 1
 
       - name: Check out private agent (read-only token)
         uses: actions/checkout@v4
@@ -173,6 +176,8 @@ jobs:
           from pathlib import Path
 
           root = Path("tracks")
+          contract = json.loads(Path("config/active_contract.json").read_text(encoding="utf-8"))
+          audio_contract = contract["audio"]
           manifests = [root / "library.csv", *sorted((root / "seasonal").glob("*/library.csv"))]
           approved = []
           for manifest in manifests:
@@ -190,7 +195,7 @@ jobs:
                               approved.append(row)
           target = int(float(os.environ["HOURS"]) * 3600)
           total = sum(float(row.get("duration_seconds") or row.get("duration") or 0) for row in approved)
-          minimum_unique_tracks = 500
+          minimum_unique_tracks = int(audio_contract["minimum_unique_tracks"])
           report = {
               "agent_id": "production_library_capacity",
               "source": "tracks/library.csv + tracks/seasonal/*/library.csv",
@@ -253,30 +258,31 @@ jobs:
           collection = os.environ["COLLECTION"]
           season = os.environ.get("SEASON") or None
           capacity = json.loads(Path("output/library-promotion/production-capacity.json").read_text(encoding="utf-8"))
-          if capacity.get("approved_tracks", 0) < 500:
-              reason = f"Se requieren 500 canciones únicas aprobadas; solo hay {capacity.get('approved_tracks', 0)}."
+          minimum_unique_tracks = int(capacity.get("minimum_unique_tracks", 0))
+          if capacity.get("approved_tracks", 0) < minimum_unique_tracks:
+              reason = f"Se requieren {minimum_unique_tracks} canciones únicas aprobadas; solo hay {capacity.get('approved_tracks', 0)}."
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("eligible=false\n")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                  summary.write("## Production gate\n\n**SKIPPED — " + reason + "**\n")
-              print("SKIPPED safely: " + reason)
-              raise SystemExit(0)
+                  summary.write("## Production gate\n\n**BLOCKED — " + reason + "**\n")
+              print("BLOCKED: " + reason)
+              raise SystemExit(1)
           try:
               tracks, source_seconds = pick(hours * 3600, collection=collection, season=season)
           except SystemExit as exc:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("eligible=false\n")
               reason = str(exc)
-              print("SKIPPED safely: " + reason)
+              print("BLOCKED: " + reason)
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                  summary.write("## Production gate\n\n**SKIPPED — no video was rendered.**\n\n" + reason + "\n")
-              raise SystemExit(0)
+                  summary.write("## Production gate\n\n**BLOCKED — no video was rendered.**\n\n" + reason + "\n")
+              raise SystemExit(1)
           manifest_path = Path(os.environ["CONTINUITY_MANIFEST"])
           if not manifest_path.is_file():
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("eligible=false\n")
-              print("BLOCKED safely: current analysis has not produced a continuity manifest")
-              raise SystemExit(0)
+              print("BLOCKED: current analysis has not produced a continuity manifest")
+              raise SystemExit(1)
           message = f"ELIGIBLE: {len(tracks)} approved tracks; {source_seconds/3600:.2f} source hours for a {hours:.2f}-hour render."
           print(message)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

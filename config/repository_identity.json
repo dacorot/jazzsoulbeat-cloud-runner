@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "controller_repository": "dacorot/jazzsoulbeat-cloud-runner",
+  "controller_origin": "https://github.com/dacorot/jazzsoulbeat-cloud-runner.git",
+  "agent_repository": "dacorot/jazzsoulbeat-agent",
+  "agent_origin": "https://github.com/dacorot/jazzsoulbeat-agent.git",
+  "policy": "Fail closed when the checked-out controller or Agent origin cannot be proven to be the authorized repository."
+}

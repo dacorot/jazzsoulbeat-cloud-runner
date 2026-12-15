@@ -1,0 +1,12 @@
+{
+  "rights_status": "VERIFIED",
+  "publication": "DISABLED",
+  "artifact_hash": "f2f3456d7532ee8332c3df7a3badffae0c4a1b25a1beed5b6031c61065b9e172",
+  "blocked_reasons": [
+    "audio_song_count",
+    "longform_library_gate",
+    "project_compliance_audit",
+    "scene_library"
+  ],
+  "recorded_at": "2026-12-01T11:50:10+00:00"
+}

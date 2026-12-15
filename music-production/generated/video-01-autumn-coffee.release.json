@@ -1,0 +1,13 @@
+{
+  "status": "READY_PRIVATE_UPLOAD",
+  "video": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/jazz-soul-beat-video-01-autumn-coffee-crossfade-review.mp4",
+  "video_sha256": "2d42f45698356482b8ebe38052478ae6c711fce2ea3a836de9e8f51727c8bb01",
+  "metadata": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/video-01-autumn-coffee.metadata.json",
+  "metadata_sha256": "67a3545c12878962ce541d9faf325ea54a7951b6ddaf46b91eb9aa4f286c3131",
+  "approval": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/video-01-autumn-coffee.private-upload-approval.json",
+  "title": "Autumn Coffeehouse Jazz & Soul — 1 Hour of Relaxing Music",
+  "language": "English",
+  "playlist": "Autumn Coffeehouse Jazz & Soul",
+  "youtube_visibility": "private",
+  "public_upload": false
+}

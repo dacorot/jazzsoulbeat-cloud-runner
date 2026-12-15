@@ -1,0 +1,15 @@
+{
+  "cycle_id": "urgent-private-2-2026-12-01",
+  "observations": [
+    "Readiness and project-compliance audits were executed locally.",
+    "The urgent two-video builder remains gated before rendering."
+  ],
+  "defects": [
+    "audio_song_count",
+    "longform_library_gate",
+    "project_compliance_audit",
+    "scene_library"
+  ],
+  "next_action": "Resolve the first failing gate, rerun this evidence cycle, and retain both reports.",
+  "recorded_at": "2026-12-01T11:50:10+00:00"
+}

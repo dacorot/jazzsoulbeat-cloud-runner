@@ -1,0 +1,28 @@
+{
+  "status": "CREATIVE_APPROVED_PRIVATE_ASSEMBLY",
+  "created_at_utc": "2026-11-17T10:10:52.093895+00:00",
+  "audio": "music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+  "audio_sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+  "image": "music-production/visual-review/cafe-library-clean-window-v2-candidate.png",
+  "image_sha256": "0ad47a1612c1735867c126caba78d3a12f4ea8945458af0e386d9d164d7895fe",
+  "video": "music-production/visual-review/jazz-soul-beat-final-static-rain.mp4",
+  "video_sha256": "9787dc438b1ac81331f0c0bfb79a2055210d94937f6ddcc2237d409ac44e95a1",
+  "duration_seconds": 20.0,
+  "width": 1920,
+  "height": 1080,
+  "audio_codec": "aac",
+  "video_codec": "h264",
+  "fps": 30,
+  "motion_profile": "static-window-rain-steam-only",
+  "motion_cycle_seconds": 20,
+  "ambient_motion": [
+    "static exterior rain texture",
+    "animated coffee steam"
+  ],
+  "creative_approval": true,
+  "rights_verified": false,
+  "eligible_for_video_assembly": false,
+  "youtube_upload": "NOT_AUTHORIZED",
+  "publication": "DISABLED",
+  "note": "Creative approval recorded from project owner for private assembly. Rights and publication remain separate gates."
+}

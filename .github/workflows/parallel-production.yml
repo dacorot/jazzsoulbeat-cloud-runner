@@ -1,0 +1,14 @@
+name: Jazz Soul Beat - Parallel Production (blocked)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blocked:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail closed — no public or unapproved production artifacts
+        run: |
+          echo "::error::This multi-job workflow transfers music and visual assets through GitHub Actions artifacts in a public repository and uses music that is not rights-approved. Redesign private Drive transport and complete rights approval before enabling it."
+          echo "No audio is downloaded, no video is rendered, no artifact is uploaded, and no YouTube action is taken."
+          exit 1

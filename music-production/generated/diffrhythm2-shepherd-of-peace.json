@@ -1,0 +1,22 @@
+{
+  "status": "generated_audio_needs_human_review",
+  "title": "Shepherd of Peace",
+  "category": "christian_jazz_worship",
+  "file": "music-production/generated/diffrhythm2-shepherd-of-peace.mp3",
+  "bytes": 3840621,
+  "sha256": "610cf7f149940506ed84f7da6ac95c83dce193fbf8d80c88b6310522b7ebd211",
+  "duration_requested_seconds": 240,
+  "duration_actual_seconds": 240.0,
+  "prompt": "Elegant Christian jazz and soul worship song, sophisticated adult arrangement, warm expressive female lead vocal, acoustic grand piano and Rhodes, upright bass, brushed jazz drums, subtle Hammond organ, lyrical tenor saxophone responses, intimate live-room ambience, tasteful gospel harmony, memorable original melody, dynamic verse chorus bridge development, emotional but restrained, professional natural performance. Do not imitate any known artist or worship song; no samples, no quotation, no generic loop.",
+  "lyrics_file": "music-production/generated/diffrhythm2-shepherd-of-peace.lyrics.txt",
+  "engine": "DiffRhythm2",
+  "model": "ASLP-lab/DiffRhythm2",
+  "model_license": "Apache-2.0",
+  "model_card_url": "https://huggingface.co/ASLP-lab/DiffRhythm2",
+  "editorial_verdict": "PENDING_HUMAN_LISTENING",
+  "creative_approval": false,
+  "rights_verified": false,
+  "eligible_for_video_assembly": false,
+  "human_review_required": true,
+  "publication_status": "NOT_PUBLISHED"
+}

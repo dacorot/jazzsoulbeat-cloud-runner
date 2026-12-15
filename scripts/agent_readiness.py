@@ -117,11 +117,13 @@ def _pdca(root):
     start = (root / ".github/actions/pdca-start/action.yml").read_text(encoding="utf-8")
     finish = (root / ".github/actions/pdca-finish/action.yml").read_text(encoding="utf-8")
     required_start = ("pdca-start", "drive-pull-state")
-    required_finish = ("pdca-do", "pdca-check", "pdca-act", "drive-push-state")
+    required_finish = ("pdca-do", "pdca-check", "pdca-act")
     if any(token not in start for token in required_start):
         raise RuntimeError("pdca_start_contract_incomplete")
     if any(token not in finish for token in required_finish):
         raise RuntimeError("pdca_finish_contract_incomplete")
+    if "drive-push-state" in finish:
+        raise RuntimeError("pdca_finish_uses_disabled_broad_drive_sync")
     return {"plan": True, "do": True, "check": True, "act": True}
 
 

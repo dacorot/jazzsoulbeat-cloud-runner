@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_id": "music-quality-pdca-v1",
+  "reference_title": "Moonlit Coffeehouse",
+  "reference_path": "music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+  "reference_sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+  "decision": "APPROVED_AS_BASELINE",
+  "rule": "Every new song must be demonstrably better than the approved baseline; matching it is insufficient.",
+  "required_state_for_new_song": "APPROVED_IMPROVED",
+  "comparison_dimensions": [
+    "composition", "harmony", "groove", "instrumentation", "realism",
+    "continuity", "technical_audio", "listener_experience"
+  ],
+  "hard_rejections": [
+    "equal_to_baseline_without_documented_improvement",
+    "synthetic_demo_quality",
+    "abrupt_rhythm_key_energy_or_instrumentation_change",
+    "no_meaningful_musical_development"
+  ],
+  "publication": "DISABLED"
+}

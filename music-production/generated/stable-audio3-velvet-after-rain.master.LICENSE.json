@@ -1,0 +1,10 @@
+{
+  "artifact": "music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+  "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+  "source_audio": "music-production/generated/stable-audio3-velvet-after-rain.wav",
+  "source_audio_sha256": "96097245512c53d0cd16428afb796ae182c9ca3382a5021690837beea6beebf8",
+  "mastering": "loudnorm=I=-16:TP=-1.5:LRA=11:linear=true; lossless FLAC 44.1 kHz stereo",
+  "creative_review": "APPROVED_BY_HUMAN",
+  "human_rights_review": "VERIFIED_BY_HUMAN_UNDER_COMMUNITY_LICENSE",
+  "note": "Mastering does not approve the composition or its rights."
+}

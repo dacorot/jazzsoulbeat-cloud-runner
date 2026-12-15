@@ -7,7 +7,9 @@
     "all_subgenres_allowed": true,
     "non_identity_behavior": "UNVERIFIED",
     "quality_gates": ["rhythmic_continuity", "soft_coherence", "professional_transitions"],
-    "human_listening_required": true,
+    "human_listening_required": false,
+    "automatic_quality_evaluation_required": true,
+    "quality_comparison": "strictly_better_than_moonlit_coffeehouse",
     "genre_labels_are_not_quality_gates": true
   },
   "editorial_categories": [
@@ -241,7 +243,7 @@
     "duplicates and near-duplicates are checked",
     "model, version, prompt, generation date and source are recorded",
     "commercial-use terms for the exact model, weights, host and output workflow are reviewed",
-    "human listening approval is required before catalog approval"
+    "independent automatic quality approval is required before catalog approval"
   ],
   "storage": {
     "required_library": "permanent private music library",

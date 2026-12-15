@@ -1,0 +1,11 @@
+{
+  "artifact": "music-production/generated/stable-audio3-velvet-after-rain.master.preview-180s.mp3",
+  "artifact_sha256": "0e1a566b76b6ea6dc22284d3fbdfe31370fe9c56737b18174313cba4bc75e58a",
+  "source_artifact": "music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+  "source_sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+  "duration_seconds": 180.0,
+  "purpose": "HUMAN_LISTENING_PREVIEW_ONLY",
+  "approval_status": "NOT_AN_APPROVAL_ARTIFACT",
+  "video_assembly": "DISABLED",
+  "youtube_upload": "DISABLED"
+}

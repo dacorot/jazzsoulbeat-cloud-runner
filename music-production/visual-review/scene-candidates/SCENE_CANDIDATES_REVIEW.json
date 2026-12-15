@@ -1,0 +1,13 @@
+{
+  "status": "REJECTED_DUPLICATE_PIANO_AND_STYLE_MISMATCH",
+  "base_image_preserved": true,
+  "generated_replacements": false,
+  "publication": "DISABLED",
+  "rejection_reason": "Candidates repeated the same grand-piano café composition and were photorealistic, while the master specification requires distinct seasonal scene families in adult Japanese cinematic-anime style.",
+  "candidates": [
+    {"file": "scene-05.png", "sha256": "7c1e435f618a2a7e02136d2eb5d9d03dbc225516b638e184be25f1718f0146ef"},
+    {"file": "scene-06.png", "sha256": "20f0fe832373d836d3e9a3868765a9be26eba92adf20561ef4ac132dda94e9a5"},
+    {"file": "scene-07.png", "sha256": "154509c073544411f1415fc18801fb0192fbf80c9f556379d31fa6dd420afbf4"},
+    {"file": "scene-08.png", "sha256": "d0c7921131664ba56bdc0f00d0b4cbcad6fb4cce2dbdb7947ec7931a027f1d60"}
+  ]
+}

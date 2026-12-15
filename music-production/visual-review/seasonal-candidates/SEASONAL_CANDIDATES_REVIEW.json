@@ -1,0 +1,14 @@
+{
+  "status": "PENDING_HUMAN_CREATIVE_REVIEW",
+  "style": "original_sophisticated_adult_japanese_cinematic_anime_seinen",
+  "generation_policy": "candidate_only_never_auto_approve",
+  "canvas": {"width": 1672, "height": 941, "aspect_ratio": "16:9_compatible", "color_space": "sRGB"},
+  "scene_families": [
+    {"season": "spring", "file": "spring-riverside-cafe.png", "sha256": "beb1f2000537dcd95322897520f6d756f5f365a54f8daaaff7d1afc12106d7eb", "focal_objects": ["coffee", "open book", "river terrace"], "weather": "rain beyond awning"},
+    {"season": "summer", "file": "summer-rooftop-records.png", "sha256": "eeb872a7bfdec22874feabbeffd6aac030d7925225cdb7c74242515b26525c72", "focal_objects": ["turntable", "vinyl records", "vintage radio"], "weather": "static clear dusk"},
+    {"season": "autumn", "file": "autumn-park-pavilion.png", "sha256": "f3cc99c4abb096462c39a00a274499f5c60f61d434b7343f1fb9e4a650f70c66", "focal_objects": ["journal", "fountain pen", "lantern"], "weather": "fall leaves"},
+    {"season": "winter", "file": "winter-fireplace-reading-room.png", "sha256": "d0c4c5bd43ebca1206bb0c64b9c58c8156763b88c6dc25536c6d7a39001e9193", "focal_objects": ["fireplace", "books", "tea"], "weather": "snow behind windows"}
+  ],
+  "checks_before_use": ["human_creative_approval", "mask_and_occlusion_review", "seasonal_playlist_assignment", "short_loop_visual_qa"],
+  "publication": "DISABLED"
+}

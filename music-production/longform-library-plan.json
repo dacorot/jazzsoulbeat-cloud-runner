@@ -1,0 +1,24 @@
+{
+  "agent_id": "longform_library_agent",
+  "target_seconds": 3600,
+  "approved_unique_tracks": 2,
+  "approved_seconds": 690.0,
+  "missing_seconds": 2910.0,
+  "status": "BLOCKED_NEEDS_MORE_APPROVED_TRACKS",
+  "tracks": [
+    {
+      "request_id": "r_a0cHAQgQsV95SFhyNi4x0O9u",
+      "artifact": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+      "artifact_sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+      "duration_seconds": 360.0
+    },
+    {
+      "request_id": "r_m10ja_lRl0HChs78fMqt6Gr3",
+      "artifact": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+      "artifact_sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+      "duration_seconds": 330.0
+    }
+  ],
+  "no_track_repetition": true,
+  "publication": "DISABLED"
+}

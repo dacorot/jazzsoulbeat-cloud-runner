@@ -1,0 +1,15 @@
+{
+  "artifact": "music-production/generated/stable-audio3-velvet-after-rain.wav",
+  "sha256": "96097245512c53d0cd16428afb796ae182c9ca3382a5021690837beea6beebf8",
+  "engine": "Stable Audio 3",
+  "model": "stabilityai/stable-audio-3-medium",
+  "provider_space": "stabilityai/stable-audio-3",
+  "model_license": "Stability AI Community License",
+  "model_card_url": "https://huggingface.co/stabilityai/stable-audio-3-medium",
+  "license_url": "https://stability.ai/license",
+  "official_training_data_statement_url": "https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models",
+  "commercial_use_status": "QUALIFYING_USE_REQUIRES_COMPLIANCE_WITH_COMMUNITY_LICENSE",
+  "human_rights_review": "PENDING",
+  "creative_review": "PENDING",
+  "note": "Provider/model statements are provenance evidence, not automatic proof of originality, copyrightability or clearance of this individual output. No rights approval has been recorded."
+}

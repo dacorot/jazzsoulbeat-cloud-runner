@@ -1,0 +1,2029 @@
+{
+  "schema_version": 1,
+  "kind": "continuity_human_review_queue",
+  "status": "PENDING_HUMAN_REVIEW",
+  "publication": "DISABLED",
+  "video_count": 2,
+  "no_track_repetition_between_videos": true,
+  "sessions": [
+    {
+      "video_number": 1,
+      "target_duration_seconds": 7200.0,
+      "tracks": [
+        {
+          "request_id": "r_a0cHAQgQsV95SFhyNi4x0O9u",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+          "sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+          "title": "",
+          "artist": "",
+          "duration_seconds": 360.0
+        },
+        {
+          "request_id": "r_m10ja_lRl0HChs78fMqt6Gr3",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+          "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+          "title": "",
+          "artist": "",
+          "duration_seconds": 330.0
+        },
+        {
+          "request_id": "r_migrate_-JSpJQr1f9B4FvGK",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c2955bc312a6902c.mp3",
+          "sha256": "c2955bc312a6902c97f5197b4ad13d30b7a013ed6ae79c4f5978fb0908f494a0",
+          "title": "Away With The Night",
+          "artist": "Ketsa",
+          "duration_seconds": 253.074292
+        },
+        {
+          "request_id": "r_migrate_-mHqibyVjA-PX9-4",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/631ebc600aef0e79.mp3",
+          "sha256": "631ebc600aef0e798d3a209fc92e41125629f15e19a5ad1bd9e7039e5446ac50",
+          "title": "Sidewalk Shade",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 157.59675
+        },
+        {
+          "request_id": "r_migrate_0EqLAeUx6P7VNge7",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c881882a27669e04.mp3",
+          "sha256": "c881882a27669e043c1372e0bb989d12f9b2c8fb210692029989f298ca824c30",
+          "title": "Still Room On The Night Train feat. Soularflair",
+          "artist": "Ketsa",
+          "duration_seconds": 193.671837
+        },
+        {
+          "request_id": "r_migrate_0i9INTued-kOdfSJ",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/72f2c69505317141.mp3",
+          "sha256": "72f2c695053171411beb938825cc28badc5a195326ed7032f219d264b36207d2",
+          "title": "A Soul You Can’t See",
+          "artist": "Ketsa",
+          "duration_seconds": 181.4204
+        },
+        {
+          "request_id": "r_migrate_2HL4bj8fXnOCMUoZ",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/3c911a26dee66d67.mp3",
+          "sha256": "3c911a26dee66d67311b755a357aab0f34e463cf84f57caed7335fee078d635f",
+          "title": "Sad Soul",
+          "artist": "Ketsa",
+          "duration_seconds": 156.24
+        },
+        {
+          "request_id": "r_migrate_2fmSxXe62v5NjWy1",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7f96e393d94f6ffd.mp3",
+          "sha256": "7f96e393d94f6ffdb55d80cd1a2857c216110b58c56a767686e68c7690be55ba",
+          "title": "Still Dreams",
+          "artist": "Ketsa",
+          "duration_seconds": 188.604075
+        },
+        {
+          "request_id": "r_migrate_6MdxSTCItYrFKLxp",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/96035703cde7a80d.mp3",
+          "sha256": "96035703cde7a80d6e9608d23f24901b7d8de98ea6ca977c486425fbcb1f5f40",
+          "title": "Meddlin Jazz",
+          "artist": "Ketsa",
+          "duration_seconds": 172.9306
+        },
+        {
+          "request_id": "r_migrate_7Th5YJ_zuCQArafO",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/42ef39b23c11363c.mp3",
+          "sha256": "42ef39b23c11363c6e26a98917cf5e654c020f8091a6ee74081e0ad4e4bb48d1",
+          "title": "Here For You",
+          "artist": "Ketsa",
+          "duration_seconds": 191.059592
+        },
+        {
+          "request_id": "r_migrate_8A8TNKk9c3AB-a1J",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8658b951153c1d9.mp3",
+          "sha256": "e8658b951153c1d9e0d4b944b6422673d9b43a82dd305ea5728365417cac89eb",
+          "title": "Smoking at Dawn",
+          "artist": "Ketsa",
+          "duration_seconds": 184.824
+        },
+        {
+          "request_id": "r_migrate_8EIMbc1GAkbbHZ7S",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a49a47b4d0f5a966.mp3",
+          "sha256": "a49a47b4d0f5a966c4cbf8ddcce933bd0aec5b0519b65749cd353e755edf5161",
+          "title": "Sunset Soul",
+          "artist": "Ketsa",
+          "duration_seconds": 193.436735
+        },
+        {
+          "request_id": "r_migrate_8UWQd3iGCXJn2j50",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ba1e29f4d90f298b.mp3",
+          "sha256": "ba1e29f4d90f298bbd00f15c6f2b0fb2f2952598629f6ac2517e4bf26de1f455",
+          "title": "Shades of Spring",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 187.376327
+        },
+        {
+          "request_id": "r_migrate_8gOhvRU5xi97L3M9",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d720ee8c55abceef.mp3",
+          "sha256": "d720ee8c55abceef59ff5778bd47bca80713e903bc49719960888a68f6d40ecd",
+          "title": "Late Night Radio",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 263.60165
+        },
+        {
+          "request_id": "r_migrate_9AXA5SIJZlbUDkd5",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b3847202a4975d2e.mp3",
+          "sha256": "b3847202a4975d2e130a760697b445c75c1195124ea6ac9f70ec5584eabf5a7b",
+          "title": "Brazilian Sunsets",
+          "artist": "Ketsa",
+          "duration_seconds": 212.0359
+        },
+        {
+          "request_id": "r_migrate_9tNvYmYqccwl5U6x",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e790c5ceb0b64eed.mp3",
+          "sha256": "e790c5ceb0b64eed48d83ee3aa458daebc246d751bf7cf12c87231faadb5f6f1",
+          "title": "Spy Glass",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 226.977969
+        },
+        {
+          "request_id": "r_migrate_AoJchlIUhDiNjlg2",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0cbfe43e47fabfb3.mp3",
+          "sha256": "0cbfe43e47fabfb34fe02bf5141701a661acdc2cfee0de9b00d223a1f1992b28",
+          "title": "Mistakes Are For Learning",
+          "artist": "Ketsa",
+          "duration_seconds": 180.0359
+        },
+        {
+          "request_id": "r_migrate_DmaIUTz5Eh2FzBpr",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9cba2a3c2d1c9d36.mp3",
+          "sha256": "9cba2a3c2d1c9d364220db1691f618a0f25b8d9cf6f2a857fe389ef614fd18a4",
+          "title": "Study And Relax",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 223.3992
+        },
+        {
+          "request_id": "r_migrate_FbY6A7LgI0ykBm7M",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/97f914222378859a.mp3",
+          "sha256": "97f914222378859a81de72f4c117cd456604d3b106e2041d6bf01cacaaf8801a",
+          "title": "Smooth Lovin",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 259.395938
+        },
+        {
+          "request_id": "r_migrate_HtNNrLQwuoXrtg7v",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/193cb978ea4519d3.mp3",
+          "sha256": "193cb978ea4519d3387b141427645e1b9345072ef8c2bf7639dd5f55995730b8",
+          "title": "Slow Hands Jazz",
+          "artist": "Ketsa",
+          "duration_seconds": 216.241625
+        },
+        {
+          "request_id": "r_migrate_I09BQKYZ9DZVnyS-",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e1a1c5bc9ced0c2f.mp3",
+          "sha256": "e1a1c5bc9ced0c2f053cf8cffee31a7852fcecbc6aab6b646424f1a8278a9e33",
+          "title": "Gentle Wave",
+          "artist": "Ketsa",
+          "duration_seconds": 180.035918
+        },
+        {
+          "request_id": "r_migrate_K2aEWRUGIG8X5ZLD",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c61435f6f86853b5.mp3",
+          "sha256": "c61435f6f86853b5aefcf4479f3a1266f8887da97d8022c8f1137798076129e4",
+          "title": "Night in Venice",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 218.148575
+        },
+        {
+          "request_id": "r_migrate_K2m7WP1Fwq-SJ1l4",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d20ba7912f2d6ff0.mp3",
+          "sha256": "d20ba7912f2d6ff0101a9ed44be720659a8bdecf6ce96897c59295c1b18f2e51",
+          "title": "I Hear Echoes",
+          "artist": "Ketsa",
+          "duration_seconds": 211.2261
+        },
+        {
+          "request_id": "r_migrate_MBk4PMeIw9jImOaC",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/f3d08b77ff99a36b.mp3",
+          "sha256": "f3d08b77ff99a36b84db8ace142bddb01bdc8636238d268070161fe6028a9908",
+          "title": "Intractable",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 268.094694
+        },
+        {
+          "request_id": "r_migrate_Oxz9ZQfokx29kW0W",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/12018b3314e61df5.mp3",
+          "sha256": "12018b3314e61df5df9f078f9b5415f55b7d553520641eaaa202ee6ae98ba5f6",
+          "title": "Just As Soon",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 228.127347
+        },
+        {
+          "request_id": "r_migrate_S9MoXn36o_G4aRXd",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a3b3bbce68da7314.mp3",
+          "sha256": "a3b3bbce68da73145ef802c83a00f60d65c0368d75b02a38847f5418c4f3d7e5",
+          "title": "No Clouds",
+          "artist": "Ketsa",
+          "duration_seconds": 199.5755
+        },
+        {
+          "request_id": "r_migrate_W9slIl9GQ-UfEFEc",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/cd790ecae3a2571f.mp3",
+          "sha256": "cd790ecae3a2571fb3e5971a5ece53882b511f89ddda883c1ca3a786874eda71",
+          "title": "Jazz for Your Sadness",
+          "artist": "Ketsa",
+          "duration_seconds": 205.464
+        },
+        {
+          "request_id": "r_migrate_X3FPYqUrMxSPNTW-",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/458868c225cf8f6d.mp3",
+          "sha256": "458868c225cf8f6dbaf17300aa2e0839386991be8581d0218554699297d7581c",
+          "title": "Clean Soul",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 306.7298
+        },
+        {
+          "request_id": "r_migrate_Xl9kpQl6dUMJqFV1",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9e980a5a5ff7663d.mp3",
+          "sha256": "9e980a5a5ff7663d7f5ac22209190f34f1df465c5a6b588dd2c0bcbfc217e380",
+          "title": "Jazz Brunch",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 323.108594
+        },
+        {
+          "request_id": "r_migrate_YgsL037_9-eFsVPu",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/514aa7f49fe774bd.mp3",
+          "sha256": "514aa7f49fe774bd64bdbd1fac2cfae945dd4de6c970e15deec2ae7e12ff4097",
+          "title": "Walking Along",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 143.516735
+        },
+        {
+          "request_id": "r_migrate__PfgJAKGK7L8dvMB",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d7d83f54256f0519.mp3",
+          "sha256": "d7d83f54256f05195e2bdf0e1436ea55ed35464b7a9d3cf9f47b632e14c421e1",
+          "title": "Soul Motion",
+          "artist": "Ketsa",
+          "duration_seconds": 186.25305
+        },
+        {
+          "request_id": "r_migrate__hkdeUUThaxC7m3C",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8dbe9ebab11de3e.mp3",
+          "sha256": "e8dbe9ebab11de3e492fc6a95a4d9523d9a52845f289c4205569268224d521e9",
+          "title": "Backed Vibes (clean)",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 228.4147
+        },
+        {
+          "request_id": "r_migrate_aN4tpt-ZpLV3u8K8",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/af0b5f4e57857cb9.mp3",
+          "sha256": "af0b5f4e57857cb9a4975e77984c2324d71e38e4d42f6e73c5d5906bd8f5bfe4",
+          "title": "My Sunny Lounge",
+          "artist": "Ketsa",
+          "duration_seconds": 210.0506
+        }
+      ],
+      "boundaries": [
+        {
+          "from_order": 0,
+          "to_order": 1,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+            "sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+            "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 1,
+          "to_order": 2,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-cloud-runner-main/music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+            "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c2955bc312a6902c.mp3",
+            "sha256": "c2955bc312a6902c97f5197b4ad13d30b7a013ed6ae79c4f5978fb0908f494a0"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 2,
+          "to_order": 3,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c2955bc312a6902c.mp3",
+            "sha256": "c2955bc312a6902c97f5197b4ad13d30b7a013ed6ae79c4f5978fb0908f494a0"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/631ebc600aef0e79.mp3",
+            "sha256": "631ebc600aef0e798d3a209fc92e41125629f15e19a5ad1bd9e7039e5446ac50"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 3,
+          "to_order": 4,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/631ebc600aef0e79.mp3",
+            "sha256": "631ebc600aef0e798d3a209fc92e41125629f15e19a5ad1bd9e7039e5446ac50"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c881882a27669e04.mp3",
+            "sha256": "c881882a27669e043c1372e0bb989d12f9b2c8fb210692029989f298ca824c30"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 4,
+          "to_order": 5,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c881882a27669e04.mp3",
+            "sha256": "c881882a27669e043c1372e0bb989d12f9b2c8fb210692029989f298ca824c30"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/72f2c69505317141.mp3",
+            "sha256": "72f2c695053171411beb938825cc28badc5a195326ed7032f219d264b36207d2"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 5,
+          "to_order": 6,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/72f2c69505317141.mp3",
+            "sha256": "72f2c695053171411beb938825cc28badc5a195326ed7032f219d264b36207d2"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/3c911a26dee66d67.mp3",
+            "sha256": "3c911a26dee66d67311b755a357aab0f34e463cf84f57caed7335fee078d635f"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 6,
+          "to_order": 7,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/3c911a26dee66d67.mp3",
+            "sha256": "3c911a26dee66d67311b755a357aab0f34e463cf84f57caed7335fee078d635f"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7f96e393d94f6ffd.mp3",
+            "sha256": "7f96e393d94f6ffdb55d80cd1a2857c216110b58c56a767686e68c7690be55ba"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 7,
+          "to_order": 8,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7f96e393d94f6ffd.mp3",
+            "sha256": "7f96e393d94f6ffdb55d80cd1a2857c216110b58c56a767686e68c7690be55ba"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/96035703cde7a80d.mp3",
+            "sha256": "96035703cde7a80d6e9608d23f24901b7d8de98ea6ca977c486425fbcb1f5f40"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 8,
+          "to_order": 9,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/96035703cde7a80d.mp3",
+            "sha256": "96035703cde7a80d6e9608d23f24901b7d8de98ea6ca977c486425fbcb1f5f40"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/42ef39b23c11363c.mp3",
+            "sha256": "42ef39b23c11363c6e26a98917cf5e654c020f8091a6ee74081e0ad4e4bb48d1"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 9,
+          "to_order": 10,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/42ef39b23c11363c.mp3",
+            "sha256": "42ef39b23c11363c6e26a98917cf5e654c020f8091a6ee74081e0ad4e4bb48d1"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8658b951153c1d9.mp3",
+            "sha256": "e8658b951153c1d9e0d4b944b6422673d9b43a82dd305ea5728365417cac89eb"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 10,
+          "to_order": 11,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8658b951153c1d9.mp3",
+            "sha256": "e8658b951153c1d9e0d4b944b6422673d9b43a82dd305ea5728365417cac89eb"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a49a47b4d0f5a966.mp3",
+            "sha256": "a49a47b4d0f5a966c4cbf8ddcce933bd0aec5b0519b65749cd353e755edf5161"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 11,
+          "to_order": 12,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a49a47b4d0f5a966.mp3",
+            "sha256": "a49a47b4d0f5a966c4cbf8ddcce933bd0aec5b0519b65749cd353e755edf5161"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ba1e29f4d90f298b.mp3",
+            "sha256": "ba1e29f4d90f298bbd00f15c6f2b0fb2f2952598629f6ac2517e4bf26de1f455"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 12,
+          "to_order": 13,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ba1e29f4d90f298b.mp3",
+            "sha256": "ba1e29f4d90f298bbd00f15c6f2b0fb2f2952598629f6ac2517e4bf26de1f455"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d720ee8c55abceef.mp3",
+            "sha256": "d720ee8c55abceef59ff5778bd47bca80713e903bc49719960888a68f6d40ecd"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 13,
+          "to_order": 14,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d720ee8c55abceef.mp3",
+            "sha256": "d720ee8c55abceef59ff5778bd47bca80713e903bc49719960888a68f6d40ecd"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b3847202a4975d2e.mp3",
+            "sha256": "b3847202a4975d2e130a760697b445c75c1195124ea6ac9f70ec5584eabf5a7b"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 14,
+          "to_order": 15,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b3847202a4975d2e.mp3",
+            "sha256": "b3847202a4975d2e130a760697b445c75c1195124ea6ac9f70ec5584eabf5a7b"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e790c5ceb0b64eed.mp3",
+            "sha256": "e790c5ceb0b64eed48d83ee3aa458daebc246d751bf7cf12c87231faadb5f6f1"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 15,
+          "to_order": 16,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e790c5ceb0b64eed.mp3",
+            "sha256": "e790c5ceb0b64eed48d83ee3aa458daebc246d751bf7cf12c87231faadb5f6f1"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0cbfe43e47fabfb3.mp3",
+            "sha256": "0cbfe43e47fabfb34fe02bf5141701a661acdc2cfee0de9b00d223a1f1992b28"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 16,
+          "to_order": 17,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0cbfe43e47fabfb3.mp3",
+            "sha256": "0cbfe43e47fabfb34fe02bf5141701a661acdc2cfee0de9b00d223a1f1992b28"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9cba2a3c2d1c9d36.mp3",
+            "sha256": "9cba2a3c2d1c9d364220db1691f618a0f25b8d9cf6f2a857fe389ef614fd18a4"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 17,
+          "to_order": 18,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9cba2a3c2d1c9d36.mp3",
+            "sha256": "9cba2a3c2d1c9d364220db1691f618a0f25b8d9cf6f2a857fe389ef614fd18a4"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/97f914222378859a.mp3",
+            "sha256": "97f914222378859a81de72f4c117cd456604d3b106e2041d6bf01cacaaf8801a"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 18,
+          "to_order": 19,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/97f914222378859a.mp3",
+            "sha256": "97f914222378859a81de72f4c117cd456604d3b106e2041d6bf01cacaaf8801a"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/193cb978ea4519d3.mp3",
+            "sha256": "193cb978ea4519d3387b141427645e1b9345072ef8c2bf7639dd5f55995730b8"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 19,
+          "to_order": 20,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/193cb978ea4519d3.mp3",
+            "sha256": "193cb978ea4519d3387b141427645e1b9345072ef8c2bf7639dd5f55995730b8"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e1a1c5bc9ced0c2f.mp3",
+            "sha256": "e1a1c5bc9ced0c2f053cf8cffee31a7852fcecbc6aab6b646424f1a8278a9e33"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 20,
+          "to_order": 21,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e1a1c5bc9ced0c2f.mp3",
+            "sha256": "e1a1c5bc9ced0c2f053cf8cffee31a7852fcecbc6aab6b646424f1a8278a9e33"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c61435f6f86853b5.mp3",
+            "sha256": "c61435f6f86853b5aefcf4479f3a1266f8887da97d8022c8f1137798076129e4"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 21,
+          "to_order": 22,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/c61435f6f86853b5.mp3",
+            "sha256": "c61435f6f86853b5aefcf4479f3a1266f8887da97d8022c8f1137798076129e4"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d20ba7912f2d6ff0.mp3",
+            "sha256": "d20ba7912f2d6ff0101a9ed44be720659a8bdecf6ce96897c59295c1b18f2e51"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 22,
+          "to_order": 23,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d20ba7912f2d6ff0.mp3",
+            "sha256": "d20ba7912f2d6ff0101a9ed44be720659a8bdecf6ce96897c59295c1b18f2e51"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/f3d08b77ff99a36b.mp3",
+            "sha256": "f3d08b77ff99a36b84db8ace142bddb01bdc8636238d268070161fe6028a9908"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 23,
+          "to_order": 24,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/f3d08b77ff99a36b.mp3",
+            "sha256": "f3d08b77ff99a36b84db8ace142bddb01bdc8636238d268070161fe6028a9908"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/12018b3314e61df5.mp3",
+            "sha256": "12018b3314e61df5df9f078f9b5415f55b7d553520641eaaa202ee6ae98ba5f6"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 24,
+          "to_order": 25,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/12018b3314e61df5.mp3",
+            "sha256": "12018b3314e61df5df9f078f9b5415f55b7d553520641eaaa202ee6ae98ba5f6"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a3b3bbce68da7314.mp3",
+            "sha256": "a3b3bbce68da73145ef802c83a00f60d65c0368d75b02a38847f5418c4f3d7e5"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 25,
+          "to_order": 26,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/a3b3bbce68da7314.mp3",
+            "sha256": "a3b3bbce68da73145ef802c83a00f60d65c0368d75b02a38847f5418c4f3d7e5"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/cd790ecae3a2571f.mp3",
+            "sha256": "cd790ecae3a2571fb3e5971a5ece53882b511f89ddda883c1ca3a786874eda71"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 26,
+          "to_order": 27,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/cd790ecae3a2571f.mp3",
+            "sha256": "cd790ecae3a2571fb3e5971a5ece53882b511f89ddda883c1ca3a786874eda71"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/458868c225cf8f6d.mp3",
+            "sha256": "458868c225cf8f6dbaf17300aa2e0839386991be8581d0218554699297d7581c"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 27,
+          "to_order": 28,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/458868c225cf8f6d.mp3",
+            "sha256": "458868c225cf8f6dbaf17300aa2e0839386991be8581d0218554699297d7581c"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9e980a5a5ff7663d.mp3",
+            "sha256": "9e980a5a5ff7663d7f5ac22209190f34f1df465c5a6b588dd2c0bcbfc217e380"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 28,
+          "to_order": 29,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9e980a5a5ff7663d.mp3",
+            "sha256": "9e980a5a5ff7663d7f5ac22209190f34f1df465c5a6b588dd2c0bcbfc217e380"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/514aa7f49fe774bd.mp3",
+            "sha256": "514aa7f49fe774bd64bdbd1fac2cfae945dd4de6c970e15deec2ae7e12ff4097"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 29,
+          "to_order": 30,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/514aa7f49fe774bd.mp3",
+            "sha256": "514aa7f49fe774bd64bdbd1fac2cfae945dd4de6c970e15deec2ae7e12ff4097"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d7d83f54256f0519.mp3",
+            "sha256": "d7d83f54256f05195e2bdf0e1436ea55ed35464b7a9d3cf9f47b632e14c421e1"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 30,
+          "to_order": 31,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/d7d83f54256f0519.mp3",
+            "sha256": "d7d83f54256f05195e2bdf0e1436ea55ed35464b7a9d3cf9f47b632e14c421e1"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8dbe9ebab11de3e.mp3",
+            "sha256": "e8dbe9ebab11de3e492fc6a95a4d9523d9a52845f289c4205569268224d521e9"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 31,
+          "to_order": 32,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e8dbe9ebab11de3e.mp3",
+            "sha256": "e8dbe9ebab11de3e492fc6a95a4d9523d9a52845f289c4205569268224d521e9"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/af0b5f4e57857cb9.mp3",
+            "sha256": "af0b5f4e57857cb9a4975e77984c2324d71e38e4d42f6e73c5d5906bd8f5bfe4"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        }
+      ],
+      "status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "video_number": 2,
+      "target_duration_seconds": 7200.0,
+      "tracks": [
+        {
+          "request_id": "r_migrate_asOAU8zQMafOzMYg",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0e696912a96c0536.mp3",
+          "sha256": "0e696912a96c0536f2456703fcc42f88a61e475c61d98d0aadd831923bd864bb",
+          "title": "Night Whispers",
+          "artist": "Ketsa",
+          "duration_seconds": 233.613083
+        },
+        {
+          "request_id": "r_migrate_bbwGWMIG0jPBYGdi",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b106b70d79078729.mp3",
+          "sha256": "b106b70d79078729cb33777b9fc3d7fc144ae0f25b9ef5ee0dcddae4c492f5ac",
+          "title": "Heart So Torn",
+          "artist": "Ketsa",
+          "duration_seconds": 133.12
+        },
+        {
+          "request_id": "r_migrate_cgtSPN3N6iSzp_YN",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e20d316b541c7269.mp3",
+          "sha256": "e20d316b541c72690a3b0311c9f3d40fd00717359ab7567d7df82a9316c1dec4",
+          "title": "Airport Lounge",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 307.6702
+        },
+        {
+          "request_id": "r_migrate_dwRDZLovf2JFK31Q",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e13e95fb353def46.mp3",
+          "sha256": "e13e95fb353def468d14f209d9a99b66faaa21e861eeb03a0e69d321eebfc5bf",
+          "title": "Soul Choir",
+          "artist": "Ketsa",
+          "duration_seconds": 188.52
+        },
+        {
+          "request_id": "r_migrate_grz_a1zFHeBYJ4Es",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/248e2bbd81c7f0bc.mp3",
+          "sha256": "248e2bbd81c7f0bc69e4bd1ad95513e640e3eb474872acfd63b8805ed73ea9ea",
+          "title": "Apero Hour",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 283.03675
+        },
+        {
+          "request_id": "r_migrate_jCGxD4h4SuI45HCQ",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/10a97941c3cc795b.mp3",
+          "sha256": "10a97941c3cc795bc583680e0a0c773d3eacd3b55baa3bdcafe5873caef3e88d",
+          "title": "Coming Storm",
+          "artist": "Ketsa",
+          "duration_seconds": 185.182041
+        },
+        {
+          "request_id": "r_migrate_qDaoIe2YW46syuj9",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/00385bc4148043fe.mp3",
+          "sha256": "00385bc4148043feb7e8317785e5b82019b640ead60d69c76787256750b782c9",
+          "title": "Soul Instrumental 2",
+          "artist": "Ketsa",
+          "duration_seconds": 211.61795
+        },
+        {
+          "request_id": "r_migrate_rniudW-pi_e6mbe0",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7a49e5469d77cde1.mp3",
+          "sha256": "7a49e5469d77cde11619e543eb776ec7057e4143d62fd707620171df90bda7b7",
+          "title": "Long Stroll",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 254.72
+        },
+        {
+          "request_id": "r_migrate_s1-tEE4DN0zXM7dR",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/322103dd6ac5fae4.mp3",
+          "sha256": "322103dd6ac5fae4872122f91d32cccd4d964b86d300585a5a0cdfaf7048af5d",
+          "title": "Bossa Antigua",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 283.350219
+        },
+        {
+          "request_id": "r_migrate_u2yL9ZJCX4zYR5Uq",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9567e71a213b0026.mp3",
+          "sha256": "9567e71a213b0026341b2c0ecd226950e7653abd235cf520fb9aee4247d74d96",
+          "title": "Backbay Lounge",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 266.5535
+        },
+        {
+          "request_id": "r_migrate_viWhkrEJ6aRu2LZg",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/15ee9995e01ffe91.mp3",
+          "sha256": "15ee9995e01ffe91678db6ba072ec13cf0bf258f17c01677c5367009932b9c07",
+          "title": "George Street Shuffle",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 268.303675
+        },
+        {
+          "request_id": "r_migrate_w5k0xWSCpQySpz-a",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ff84ef07bf9380d3.mp3",
+          "sha256": "ff84ef07bf9380d3596d3a76a1f107d61fced1c9eace76a76229f921eb0f9ea5",
+          "title": "Call Me Jazz",
+          "artist": "Ketsa",
+          "duration_seconds": 195.0302
+        },
+        {
+          "request_id": "r_migrate_wM1ISnsqMsD0r4zc",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/03bf0a9092ec3a26.mp3",
+          "sha256": "03bf0a9092ec3a266bbdb67b50fb7ea085f8272561c2e105493ce9c233d014cc",
+          "title": "Forever Place",
+          "artist": "Ketsa",
+          "duration_seconds": 253.361633
+        },
+        {
+          "request_id": "r_migrate_wZpHCQdiHY2FeM12",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0ac6773cd11996b4.mp3",
+          "sha256": "0ac6773cd11996b4e613b2c2f9c99bbb77710669df4bc9b458a62cad23059124",
+          "title": "Slow Burn",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 228.780425
+        },
+        {
+          "request_id": "r_migrate_wrPHNNdeGOv-50fq",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/4e57f0fca0013a22.mp3",
+          "sha256": "4e57f0fca0013a223c001a73f8e852ce124a567448ddb8be194a32b505dac631",
+          "title": "Dream Bar Jazz",
+          "artist": "Ketsa",
+          "duration_seconds": 202.032
+        },
+        {
+          "request_id": "r_migrate_yIAoyP_o3FUrxvUx",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/59b18d8fc200fae8.mp3",
+          "sha256": "59b18d8fc200fae818bd7114a605ab0f4bad6f21e03a994e29a1dc274ea07247",
+          "title": "Soul Syrup",
+          "artist": "Ketsa",
+          "duration_seconds": 178.1551
+        },
+        {
+          "request_id": "r_migrate_z6z9fRaVkah8YAze",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/1250e48c67d64a39.mp3",
+          "sha256": "1250e48c67d64a39ea4f23203d761ff8b0d13b35ddf5b4c6b2fc410589cd1ce3",
+          "title": "Early Morning Soul",
+          "artist": "Ketsa",
+          "duration_seconds": 198.034275
+        },
+        {
+          "request_id": "r_official_-TBAw1Ftz-8I9WGL",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech/Deuces.mp3",
+          "sha256": "a475a7612bc9fd9ee5af13b61bf74c10fdaae31c7d4aef8cc6e052073b3f486d",
+          "title": "Deuces",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 190.798375
+        },
+        {
+          "request_id": "r_official_-ijws7g-tUb073Ju",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Leopard Print Elevator.mp3",
+          "sha256": "b1e8213c81267e822083ed0388ab236151dd9b0839916a15082f5bd63e852691",
+          "title": "Leopard Print Elevator",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 327.653906
+        },
+        {
+          "request_id": "r_official_098ba5LsXnoOrNn7",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/When_It_All_Falls_by_Ketsa.mp3",
+          "sha256": "f3ee28ac623f9b37ebc58abf5bd44894a86eaa1442e2f8b3627d03d56cf7e920",
+          "title": "When It All Falls by Ketsa",
+          "artist": "Ketsa",
+          "duration_seconds": 193.9853
+        },
+        {
+          "request_id": "r_official_10D-eYrpPGow_NHd",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Kings of Tara.mp3",
+          "sha256": "c949779e8022532fb61c8b81293f8ba75800d8c1f5f96caab2caa2654ab92582",
+          "title": "Kings of Tara",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 221.5445
+        },
+        {
+          "request_id": "r_official_1lMarii3bMUBvGOf",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Ohhh.mp3",
+          "sha256": "9f73b0abd0014b7401aec530eef0d6341e87b7bc9c8240f35e65df9dac75eb6f",
+          "title": "Ohhh",
+          "artist": "Ketsa",
+          "duration_seconds": 205.374675
+        },
+        {
+          "request_id": "r_official_2JNGYvtfcXWUJRwF",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Dreamer.mp3",
+          "sha256": "615e65c9ca131c11f8e12970644ed74ef822ec4f643b1d9d0085a223600bcdfb",
+          "title": "Dreamer",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 204.068594
+        },
+        {
+          "request_id": "r_official_2k2nAxZfEUn0IO0V",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Montauk Point.mp3",
+          "sha256": "bba425149807011f6a9cfd1db38bb06cab3d0e82e8a1d9ecaf280f71e5fc2b1b",
+          "title": "Montauk Point",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 219.715925
+        },
+        {
+          "request_id": "r_official_3VB3NvlNbytY4no-",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Dawn_Faded-1367.mp3",
+          "sha256": "00d51e4ed3ea1eb1a00420a77f3db4fc5329a1b510011c0a52530269f2169b96",
+          "title": "Dawn_Faded-1367",
+          "artist": "Ketsa",
+          "duration_seconds": 193.82855
+        },
+        {
+          "request_id": "r_official_4FEIcDDgupKpTlXo",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Peachy_by_Ketsa.mp3",
+          "sha256": "aced61d0cd79e62c1ee7715f604d2f9f2a37de6a63dffcde717c5fd59378d8e6",
+          "title": "Peachy by Ketsa",
+          "artist": "Ketsa",
+          "duration_seconds": 192.0261
+        },
+        {
+          "request_id": "r_official_4oYfRU5ud4AA3gEc",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Sky_Shine.mp3",
+          "sha256": "02d7beed5623d0758eb1903e13b95002369a37efe3c1f485f8b711243578fb4d",
+          "title": "Sky Shine",
+          "artist": "Ketsa",
+          "duration_seconds": 200.96
+        },
+        {
+          "request_id": "r_official_4tZ7PwhpnfQJ9SbE",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_call-1317.mp3",
+          "sha256": "92fd4a7d7bd9b7f290f95396c8cf633c588e0fa96003542683f6d5e384e712d7",
+          "title": "Soul_call-1317",
+          "artist": "Ketsa",
+          "duration_seconds": 195.503311
+        },
+        {
+          "request_id": "r_official_5F8ONmjOELai3k6G",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/No_One_Asked-1165.mp3",
+          "sha256": "b1e36b593849402d9e2bfbea1fe77a6440981ed0465c394b2d4c4432d6391942",
+          "title": "No_One_Asked-1165",
+          "artist": "Ketsa",
+          "duration_seconds": 194.0
+        },
+        {
+          "request_id": "r_official_5_cj4bA-ysgir2_l",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Lobby Time.mp3",
+          "sha256": "bc47dc1f1a0b1fe4ff631cee89ca3987b8f7b52f533d06233665d51300331beb",
+          "title": "Lobby Time",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 193.201656
+        },
+        {
+          "request_id": "r_official_5bW8Th5dhhpYkYnp",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/If_Tides_Washed_Us-3099.mp3",
+          "sha256": "2c03b72428f73095ad7bb09a4aa1c7d5a044aedb483c55b418f08248c3a7e4cd",
+          "title": "If_Tides_Washed_Us-3099",
+          "artist": "Ketsa",
+          "duration_seconds": 159.84
+        },
+        {
+          "request_id": "r_official_6HC_dT4yXmTCtn8V",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_Science-1310.mp3",
+          "sha256": "f0b8d73c95ed7f5c3d0b89fe8891ad754d83778fa1740a0386cf96ba10014877",
+          "title": "Soul_Science-1310",
+          "artist": "Ketsa",
+          "duration_seconds": 182.64815
+        },
+        {
+          "request_id": "r_official_77eD9vSglI8dUWFC",
+          "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech/Ultralounge.mp3",
+          "sha256": "e03261bf6692ed0e4f8ae782c2ac1036ac9f634b5670e9f7430634346c395f6c",
+          "title": "Ultralounge",
+          "artist": "Kevin MacLeod",
+          "duration_seconds": 316.865344
+        }
+      ],
+      "boundaries": [
+        {
+          "from_order": 0,
+          "to_order": 1,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0e696912a96c0536.mp3",
+            "sha256": "0e696912a96c0536f2456703fcc42f88a61e475c61d98d0aadd831923bd864bb"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b106b70d79078729.mp3",
+            "sha256": "b106b70d79078729cb33777b9fc3d7fc144ae0f25b9ef5ee0dcddae4c492f5ac"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 1,
+          "to_order": 2,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/b106b70d79078729.mp3",
+            "sha256": "b106b70d79078729cb33777b9fc3d7fc144ae0f25b9ef5ee0dcddae4c492f5ac"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e20d316b541c7269.mp3",
+            "sha256": "e20d316b541c72690a3b0311c9f3d40fd00717359ab7567d7df82a9316c1dec4"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 2,
+          "to_order": 3,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e20d316b541c7269.mp3",
+            "sha256": "e20d316b541c72690a3b0311c9f3d40fd00717359ab7567d7df82a9316c1dec4"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e13e95fb353def46.mp3",
+            "sha256": "e13e95fb353def468d14f209d9a99b66faaa21e861eeb03a0e69d321eebfc5bf"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 3,
+          "to_order": 4,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/e13e95fb353def46.mp3",
+            "sha256": "e13e95fb353def468d14f209d9a99b66faaa21e861eeb03a0e69d321eebfc5bf"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/248e2bbd81c7f0bc.mp3",
+            "sha256": "248e2bbd81c7f0bc69e4bd1ad95513e640e3eb474872acfd63b8805ed73ea9ea"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 4,
+          "to_order": 5,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/248e2bbd81c7f0bc.mp3",
+            "sha256": "248e2bbd81c7f0bc69e4bd1ad95513e640e3eb474872acfd63b8805ed73ea9ea"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/10a97941c3cc795b.mp3",
+            "sha256": "10a97941c3cc795bc583680e0a0c773d3eacd3b55baa3bdcafe5873caef3e88d"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 5,
+          "to_order": 6,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/10a97941c3cc795b.mp3",
+            "sha256": "10a97941c3cc795bc583680e0a0c773d3eacd3b55baa3bdcafe5873caef3e88d"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/00385bc4148043fe.mp3",
+            "sha256": "00385bc4148043feb7e8317785e5b82019b640ead60d69c76787256750b782c9"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 6,
+          "to_order": 7,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/00385bc4148043fe.mp3",
+            "sha256": "00385bc4148043feb7e8317785e5b82019b640ead60d69c76787256750b782c9"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7a49e5469d77cde1.mp3",
+            "sha256": "7a49e5469d77cde11619e543eb776ec7057e4143d62fd707620171df90bda7b7"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 7,
+          "to_order": 8,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/7a49e5469d77cde1.mp3",
+            "sha256": "7a49e5469d77cde11619e543eb776ec7057e4143d62fd707620171df90bda7b7"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/322103dd6ac5fae4.mp3",
+            "sha256": "322103dd6ac5fae4872122f91d32cccd4d964b86d300585a5a0cdfaf7048af5d"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 8,
+          "to_order": 9,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/322103dd6ac5fae4.mp3",
+            "sha256": "322103dd6ac5fae4872122f91d32cccd4d964b86d300585a5a0cdfaf7048af5d"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9567e71a213b0026.mp3",
+            "sha256": "9567e71a213b0026341b2c0ecd226950e7653abd235cf520fb9aee4247d74d96"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 9,
+          "to_order": 10,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/9567e71a213b0026.mp3",
+            "sha256": "9567e71a213b0026341b2c0ecd226950e7653abd235cf520fb9aee4247d74d96"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/15ee9995e01ffe91.mp3",
+            "sha256": "15ee9995e01ffe91678db6ba072ec13cf0bf258f17c01677c5367009932b9c07"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 10,
+          "to_order": 11,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/15ee9995e01ffe91.mp3",
+            "sha256": "15ee9995e01ffe91678db6ba072ec13cf0bf258f17c01677c5367009932b9c07"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ff84ef07bf9380d3.mp3",
+            "sha256": "ff84ef07bf9380d3596d3a76a1f107d61fced1c9eace76a76229f921eb0f9ea5"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 11,
+          "to_order": 12,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/ff84ef07bf9380d3.mp3",
+            "sha256": "ff84ef07bf9380d3596d3a76a1f107d61fced1c9eace76a76229f921eb0f9ea5"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/03bf0a9092ec3a26.mp3",
+            "sha256": "03bf0a9092ec3a266bbdb67b50fb7ea085f8272561c2e105493ce9c233d014cc"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 12,
+          "to_order": 13,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/03bf0a9092ec3a26.mp3",
+            "sha256": "03bf0a9092ec3a266bbdb67b50fb7ea085f8272561c2e105493ce9c233d014cc"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0ac6773cd11996b4.mp3",
+            "sha256": "0ac6773cd11996b4e613b2c2f9c99bbb77710669df4bc9b458a62cad23059124"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 13,
+          "to_order": 14,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/0ac6773cd11996b4.mp3",
+            "sha256": "0ac6773cd11996b4e613b2c2f9c99bbb77710669df4bc9b458a62cad23059124"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/4e57f0fca0013a22.mp3",
+            "sha256": "4e57f0fca0013a223c001a73f8e852ce124a567448ddb8be194a32b505dac631"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 14,
+          "to_order": 15,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/4e57f0fca0013a22.mp3",
+            "sha256": "4e57f0fca0013a223c001a73f8e852ce124a567448ddb8be194a32b505dac631"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/59b18d8fc200fae8.mp3",
+            "sha256": "59b18d8fc200fae818bd7114a605ab0f4bad6f21e03a994e29a1dc274ea07247"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 15,
+          "to_order": 16,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/59b18d8fc200fae8.mp3",
+            "sha256": "59b18d8fc200fae818bd7114a605ab0f4bad6f21e03a994e29a1dc274ea07247"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/1250e48c67d64a39.mp3",
+            "sha256": "1250e48c67d64a39ea4f23203d761ff8b0d13b35ddf5b4c6b2fc410589cd1ce3"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 16,
+          "to_order": 17,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/imported/1250e48c67d64a39.mp3",
+            "sha256": "1250e48c67d64a39ea4f23203d761ff8b0d13b35ddf5b4c6b2fc410589cd1ce3"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech/Deuces.mp3",
+            "sha256": "a475a7612bc9fd9ee5af13b61bf74c10fdaae31c7d4aef8cc6e052073b3f486d"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 17,
+          "to_order": 18,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech/Deuces.mp3",
+            "sha256": "a475a7612bc9fd9ee5af13b61bf74c10fdaae31c7d4aef8cc6e052073b3f486d"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Leopard Print Elevator.mp3",
+            "sha256": "b1e8213c81267e822083ed0388ab236151dd9b0839916a15082f5bd63e852691"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 18,
+          "to_order": 19,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Leopard Print Elevator.mp3",
+            "sha256": "b1e8213c81267e822083ed0388ab236151dd9b0839916a15082f5bd63e852691"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/When_It_All_Falls_by_Ketsa.mp3",
+            "sha256": "f3ee28ac623f9b37ebc58abf5bd44894a86eaa1442e2f8b3627d03d56cf7e920"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 19,
+          "to_order": 20,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/When_It_All_Falls_by_Ketsa.mp3",
+            "sha256": "f3ee28ac623f9b37ebc58abf5bd44894a86eaa1442e2f8b3627d03d56cf7e920"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Kings of Tara.mp3",
+            "sha256": "c949779e8022532fb61c8b81293f8ba75800d8c1f5f96caab2caa2654ab92582"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 20,
+          "to_order": 21,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Kings of Tara.mp3",
+            "sha256": "c949779e8022532fb61c8b81293f8ba75800d8c1f5f96caab2caa2654ab92582"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Ohhh.mp3",
+            "sha256": "9f73b0abd0014b7401aec530eef0d6341e87b7bc9c8240f35e65df9dac75eb6f"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 21,
+          "to_order": 22,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Ohhh.mp3",
+            "sha256": "9f73b0abd0014b7401aec530eef0d6341e87b7bc9c8240f35e65df9dac75eb6f"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Dreamer.mp3",
+            "sha256": "615e65c9ca131c11f8e12970644ed74ef822ec4f643b1d9d0085a223600bcdfb"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 22,
+          "to_order": 23,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Dreamer.mp3",
+            "sha256": "615e65c9ca131c11f8e12970644ed74ef822ec4f643b1d9d0085a223600bcdfb"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Montauk Point.mp3",
+            "sha256": "bba425149807011f6a9cfd1db38bb06cab3d0e82e8a1d9ecaf280f71e5fc2b1b"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 23,
+          "to_order": 24,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Montauk Point.mp3",
+            "sha256": "bba425149807011f6a9cfd1db38bb06cab3d0e82e8a1d9ecaf280f71e5fc2b1b"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Dawn_Faded-1367.mp3",
+            "sha256": "00d51e4ed3ea1eb1a00420a77f3db4fc5329a1b510011c0a52530269f2169b96"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 24,
+          "to_order": 25,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Dawn_Faded-1367.mp3",
+            "sha256": "00d51e4ed3ea1eb1a00420a77f3db4fc5329a1b510011c0a52530269f2169b96"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Peachy_by_Ketsa.mp3",
+            "sha256": "aced61d0cd79e62c1ee7715f604d2f9f2a37de6a63dffcde717c5fd59378d8e6"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 25,
+          "to_order": 26,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Peachy_by_Ketsa.mp3",
+            "sha256": "aced61d0cd79e62c1ee7715f604d2f9f2a37de6a63dffcde717c5fd59378d8e6"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Sky_Shine.mp3",
+            "sha256": "02d7beed5623d0758eb1903e13b95002369a37efe3c1f485f8b711243578fb4d"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 26,
+          "to_order": 27,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa_broad/Sky_Shine.mp3",
+            "sha256": "02d7beed5623d0758eb1903e13b95002369a37efe3c1f485f8b711243578fb4d"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_call-1317.mp3",
+            "sha256": "92fd4a7d7bd9b7f290f95396c8cf633c588e0fa96003542683f6d5e384e712d7"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 27,
+          "to_order": 28,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_call-1317.mp3",
+            "sha256": "92fd4a7d7bd9b7f290f95396c8cf633c588e0fa96003542683f6d5e384e712d7"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/No_One_Asked-1165.mp3",
+            "sha256": "b1e36b593849402d9e2bfbea1fe77a6440981ed0465c394b2d4c4432d6391942"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 28,
+          "to_order": 29,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/No_One_Asked-1165.mp3",
+            "sha256": "b1e36b593849402d9e2bfbea1fe77a6440981ed0465c394b2d4c4432d6391942"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Lobby Time.mp3",
+            "sha256": "bc47dc1f1a0b1fe4ff631cee89ca3987b8f7b52f533d06233665d51300331beb"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 29,
+          "to_order": 30,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech_extended/Lobby Time.mp3",
+            "sha256": "bc47dc1f1a0b1fe4ff631cee89ca3987b8f7b52f533d06233665d51300331beb"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/If_Tides_Washed_Us-3099.mp3",
+            "sha256": "2c03b72428f73095ad7bb09a4aa1c7d5a044aedb483c55b418f08248c3a7e4cd"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 30,
+          "to_order": 31,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/If_Tides_Washed_Us-3099.mp3",
+            "sha256": "2c03b72428f73095ad7bb09a4aa1c7d5a044aedb483c55b418f08248c3a7e4cd"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_Science-1310.mp3",
+            "sha256": "f0b8d73c95ed7f5c3d0b89fe8891ad754d83778fa1740a0386cf96ba10014877"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        },
+        {
+          "from_order": 31,
+          "to_order": 32,
+          "left": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/ketsa/Soul_Science-1310.mp3",
+            "sha256": "f0b8d73c95ed7f5c3d0b89fe8891ad754d83778fa1740a0386cf96ba10014877"
+          },
+          "right": {
+            "file": "/home/dacorot/Work/Projects/jazzsoulbeat-agent-master/tracks/review/incompetech/Ultralounge.mp3",
+            "sha256": "e03261bf6692ed0e4f8ae782c2ac1036ac9f634b5670e9f7430634346c395f6c"
+          },
+          "status": "PENDING_HUMAN_REVIEW",
+          "required_review": [
+            "tempo_and_pulse_compatibility",
+            "rhythmic_feel",
+            "energy_and_dynamic_curve",
+            "loudness_accumulation",
+            "instrumentation_and_density",
+            "phrase_and_entry_exit_points",
+            "transition_duration_and_curve",
+            "audible_listening_result"
+          ]
+        }
+      ],
+      "status": "PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "instructions": "Complete every boundary review from audio listening; do not infer human approval from metrics or metadata."
+}

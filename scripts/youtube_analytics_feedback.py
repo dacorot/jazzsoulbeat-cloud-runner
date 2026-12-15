@@ -54,7 +54,7 @@ def analyze(report: dict) -> dict:
             "metric_math_policy": "Do not reconcile views, average duration and watch time by multiplication; use YouTube's reported values.",
         },
         "learning_actions": {
-            "selection": "Do not reject Jazz/Soul subgenres by label; require verified Jazz/Soul identity, pair continuity evidence and human listening.",
+            "selection": "Do not reject Jazz/Soul subgenres by label; require verified Jazz/Soul identity, pair continuity evidence and independent automatic audio evaluation.",
             "mixing": "Use equal-power crossfades and reject hard concatenation or abrupt energy changes.",
             "qa": "Review the first 30 seconds and every track boundary; map future retention dips to the boundary nearest the drop.",
             "packaging": "Treat CTR and impressions as packaging/reach signals, separately from musical retention.",

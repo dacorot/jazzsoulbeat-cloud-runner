@@ -1,0 +1,44 @@
+{
+  "status": "RIGHTS_VERIFIED_PENDING_VIDEO_REVIEW",
+  "purpose": "Creative and rights review recorded for two Stable Audio 3 masters; visual/video review and YouTube approvals remain pending.",
+  "candidates": [
+    {
+      "title": "Grace Will Lead Me",
+      "file": "music-production/generated/diffrhythm2-christian-jazz-audition.mp3",
+      "sha256": "28312c55c0561b31a94f547a2ae0c18f63a35a07a29dc8d0bdb1326ceacedcdd",
+      "duration_seconds": 240.0,
+      "approval_request_id": "XAg0z4pLAwtaARYmvxjXLSPx",
+      "creative_approval": false,
+      "rights_verified": false
+    },
+    {
+      "title": "Shepherd of Peace",
+      "file": "music-production/generated/diffrhythm2-shepherd-of-peace.mp3",
+      "sha256": "610cf7f149940506ed84f7da6ac95c83dce193fbf8d80c88b6310522b7ebd211",
+      "duration_seconds": 240.0,
+      "approval_request_id": "bymZEMgj0pQqGIuMm3rDHL24",
+      "creative_approval": false,
+      "rights_verified": false
+    },
+    {
+      "title": "Moonlit Coffeehouse",
+      "file": "music-production/generated/stable-audio3-moonlit-coffeehouse.master.flac",
+      "sha256": "0d72197346c8eb3b13c0bb3ac8e440ca99d0ffb1c882023bf74216d510eda26b",
+      "duration_seconds": 360.0,
+      "approval_request_id": "r_a0cHAQgQsV95SFhyNi4x0O9u",
+      "creative_approval": true,
+      "rights_verified": true,
+      "approval_status": "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
+    },
+    {
+      "title": "Velvet After Rain",
+      "file": "music-production/generated/stable-audio3-velvet-after-rain.master.flac",
+      "sha256": "0204a62da0c33e76b890f5b89bd06e5c5b7b1cdb974253af56035de49df90889",
+      "duration_seconds": 330.0,
+      "approval_request_id": "r_m10ja_lRl0HChs78fMqt6Gr3",
+      "creative_approval": true,
+      "rights_verified": true,
+      "approval_status": "RIGHTS_VERIFIED_PENDING_PRIVATE_UPLOAD"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+name: Jazz Soul Beat - Incompetech Review Library (blocked)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blocked:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail closed — no public or unapproved production artifacts
+        run: |
+          echo "::error::The current catalog audit flags a CC BY 3.0/4.0 discrepancy and does not establish every track's rights chain. This former workflow downloads candidates before the full rights gate. Use the read-only discovery and rights-audit workflows instead."
+          echo "No audio is downloaded, no video is rendered, no artifact is uploaded, and no YouTube action is taken."
+          exit 1

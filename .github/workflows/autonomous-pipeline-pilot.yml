@@ -1,0 +1,135 @@
+name: Jazz Soul Beat - autonomous private pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_path:
+        description: "Repository path to the completed three-track pilot manifest"
+        required: true
+        default: "config/autonomous_pipeline_seed_manifest.json"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jazz-soul-beat-autonomous-private-pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AGENT_SHA: "513adb0"
+      JSB_CLOUD_RUNTIME: "1"
+      JSB_EFFECTIVE_BUDGET_USD: "0"
+      JSB_PAID_FALLBACK: "false"
+      DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+    steps:
+      - name: Check out cloud controller
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check out the single fixed private-agent SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: 513adb0
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: agent
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c
+        with:
+          python-version: "3.11"
+
+      - name: Install free runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -r agent/requirements.txt
+
+      - name: Validate and stage the bounded pilot manifest
+        env:
+          PILOT_MANIFEST: ${{ inputs.manifest_path }}
+        run: |
+          set -euo pipefail
+          [[ "$PILOT_MANIFEST" =~ ^config/[A-Za-z0-9._/-]+\.json$ ]] || { echo "Invalid manifest path"; exit 1; }
+          test -s "$PILOT_MANIFEST"
+          mkdir -p agent/output/pilot
+          cp -- "$PILOT_MANIFEST" agent/pilot-manifest.json
+          python -m json.tool agent/pilot-manifest.json >/dev/null
+
+      - name: Restore private Drive state and pilot inputs
+        working-directory: agent
+        run: python main.py drive-pull-state
+
+      - name: Phase 01 - mix exactly the three hash-bound tracks
+        working-directory: agent
+        run: |
+          python .codex/skills/jazz-soul-beat/scripts/01_audio_crossfade.py --manifest pilot-manifest.json --output output/pilot/mix.mp3
+          python main.py drive-push-state
+
+      - name: Phase 02 - validate the one approved medium-shot scene
+        working-directory: agent
+        run: |
+          python .codex/skills/jazz-soul-beat/scripts/02_visual_gen.py --manifest pilot-manifest.json --receipt output/pilot/visual_receipt.json
+          python main.py drive-push-state
+
+      - name: Phase 03 - objective audio and visual evaluation
+        working-directory: agent
+        env:
+          TARGET_DURATION: ${{ inputs.manifest_path }}
+        run: |
+          duration=$(python -c 'import json,sys; print(sum(float(x["duration_seconds"]) for x in json.load(open("pilot-manifest.json", encoding="utf-8"))["tracks"]))')
+          python .codex/skills/jazz-soul-beat/scripts/03_eval_gatekeeper.py --audio output/pilot/mix.mp3 --visual-manifest pilot-manifest.json --target-duration "$duration" --report output/pilot/eval_report.json
+          python main.py drive-push-state
+
+      - name: Phase 04 - render the approved private pilot video
+        working-directory: agent
+        run: |
+          duration=$(python -c 'import json; print(sum(float(x["duration_seconds"]) for x in json.load(open("pilot-manifest.json", encoding="utf-8"))["tracks"]))')
+          python -c 'import json; from pathlib import Path; m=json.load(open("pilot-manifest.json", encoding="utf-8")); v=m["visual"]; Path("output/pilot/image.path").write_text(v["file"]+"\n"); Path("output/pilot/motion.path").write_text(v["motion_file"]+"\n")'
+          python .codex/skills/jazz-soul-beat/scripts/04_render_cloud.py --approved --audio output/pilot/mix.mp3 --image "$(cat output/pilot/image.path)" --motion "$(cat output/pilot/motion.path)" --eval-report output/pilot/eval_report.json --duration "$duration" --output output/pilot/video.mp4
+          python main.py drive-push-state
+
+      - name: Prepare the exact private release package
+        working-directory: agent
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path("pilot-manifest.json").read_text(encoding="utf-8"))
+          for key in ("metadata_path", "approval_path", "continuity_manifest_path"):
+              value=m.get(key)
+              if not value: raise SystemExit(f"missing_{key}")
+              if not (Path(value).is_file()): raise SystemExit(f"missing_file:{value}")
+          print("Private release inputs are present; approval remains hash-bound.")
+          PY
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path("pilot-manifest.json").read_text(encoding="utf-8"))
+          Path("output/pilot/release-args.json").write_text(json.dumps({"metadata":m["metadata_path"],"approval":m["approval_path"],"continuity":m["continuity_manifest_path"],"session":m["session_id"]})+"\n", encoding="utf-8")
+          PY
+          python - <<'PY'
+          import json, subprocess
+          a=json.load(open("output/pilot/release-args.json", encoding="utf-8"))
+          subprocess.run(["python","-m","release_coordinator","prepare","--video","output/pilot/video.mp4","--metadata",a["metadata"],"--approval",a["approval"],"--output","output/pilot/release-package.json","--continuity-manifest",a["continuity"],"--expected-session-id",a["session"]], check=True)
+          PY
+          python main.py drive-push-state
+
+      - name: Phase 05 - upload only as YouTube private
+        working-directory: agent
+        env:
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          python .codex/skills/jazz-soul-beat/scripts/05_upload_private.py --approved --package output/pilot/release-package.json
+          python main.py drive-push-state
+
+      - name: Final private-state confirmation
+        if: always()
+        working-directory: agent
+        run: python main.py drive-status

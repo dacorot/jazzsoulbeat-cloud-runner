@@ -1,0 +1,22 @@
+{
+  "agent_id": "visual_motion_agent",
+  "profile": "static_rain_steam_only",
+  "base_image": "music-production/visual-review/cafe-library-clean-window-v2-candidate.png",
+  "base_image_sha256": "0ad47a1612c1735867c126caba78d3a12f4ea8945458af0e386d9d164d7895fe",
+  "duration_seconds": 20,
+  "motion_cycle_seconds": 20,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "camera": "locked",
+  "animated_layers": [
+    "coffee_steam"
+  ],
+  "static_layers": [
+    "approved_base_plate",
+    "exterior_rain_texture"
+  ],
+  "rain_placement": "behind_window_mullions",
+  "creative_approval": false,
+  "publication": "DISABLED"
+}

@@ -1,0 +1,187 @@
+{
+  "agent_readiness_version": 1,
+  "project": "Jazz Soul Beat",
+  "checks": [
+    {
+      "name": "visual_motion_agent_contract",
+      "status": "PASS",
+      "details": {
+        "profile": "static_rain_steam_only",
+        "base_image_sha256": "0ad47a1612c1735867c126caba78d3a12f4ea8945458af0e386d9d164d7895fe"
+      }
+    },
+    {
+      "name": "music_search_policy",
+      "status": "PASS",
+      "details": {
+        "target_genres": [
+          "jazz",
+          "soul",
+          "blues",
+          "bossa",
+          "lofi"
+        ],
+        "minimum_seconds": 180
+      }
+    },
+    {
+      "name": "longform_library_gate",
+      "status": "PASS",
+      "details": {
+        "status": "BLOCKED_NEEDS_MORE_APPROVED_TRACKS",
+        "approved_seconds": 690.0,
+        "missing_seconds": 2910.0
+      }
+    },
+    {
+      "name": "editorial_agent_profiles",
+      "status": "PASS",
+      "details": {
+        "profiles": [
+          "work_study",
+          "coffee_time",
+          "sleep",
+          "chill",
+          "christian_jazz_worship"
+        ],
+        "briefs": 5
+      }
+    },
+    {
+      "name": "weekly_planner_contract",
+      "status": "PASS",
+      "details": {
+        "jobs": 3,
+        "states": [
+          "PLANNED"
+        ]
+      }
+    },
+    {
+      "name": "twelve_video_production_queue",
+      "status": "PASS",
+      "details": {
+        "jobs": 12,
+        "parallel_music_lanes": [
+          "primary_catalogs",
+          "community_catalogs",
+          "independent_metadata"
+        ]
+      }
+    },
+    {
+      "name": "pdca_workflow_contract",
+      "status": "PASS",
+      "details": {
+        "plan": true,
+        "do": true,
+        "check": true,
+        "act": true
+      }
+    },
+    {
+      "name": "audio_adapters_import",
+      "status": "PASS",
+      "details": {
+        "modules": 6
+      }
+    },
+    {
+      "name": "python_compile",
+      "status": "PASS",
+      "details": {
+        "directory": "scripts"
+      }
+    },
+    {
+      "name": "rights_provenance_agent",
+      "status": "PASS",
+      "details": {
+        "id": "rights_provenance_agent",
+        "mode": "read_only",
+        "never_auto_approve": true,
+        "never_publish": true
+      }
+    },
+    {
+      "name": "scene_library_agent",
+      "status": "PASS",
+      "details": {
+        "id": "scene_library_agent",
+        "minimum_scene_images": 8,
+        "never_replace_approved_base": true,
+        "never_publish": true
+      }
+    },
+    {
+      "name": "video_assembly_agent",
+      "status": "PASS",
+      "details": {
+        "id": "video_assembly_agent",
+        "requires_approved_audio": true,
+        "requires_approved_visual": true,
+        "publication": "DISABLED",
+        "never_publish": true
+      }
+    },
+    {
+      "name": "release_qa_agent",
+      "status": "PASS",
+      "details": {
+        "id": "release_qa_agent",
+        "hash_bound": true,
+        "requires_human_review": true,
+        "never_publish": true
+      }
+    },
+    {
+      "name": "music_dedup_agent",
+      "status": "PASS",
+      "details": {
+        "id": "music_dedup_agent",
+        "compare_before_download": true,
+        "dedup_keys": [
+          "sha256",
+          "source_url",
+          "title_creator_duration"
+        ],
+        "never_auto_approve": true,
+        "never_publish": true
+      }
+    },
+    {
+      "name": "supporting_agent_modules",
+      "status": "PASS",
+      "details": {
+        "modules": 9,
+        "private_only_modules": [],
+        "status": "IMPORTED"
+      }
+    },
+    {
+      "name": "seasonal_visual_matrix",
+      "status": "PASS",
+      "details": {
+        "seasons": [
+          "autumn",
+          "spring",
+          "summer",
+          "winter"
+        ],
+        "playlists": 5,
+        "distinct_scene_families_required": 8
+      }
+    },
+    {
+      "name": "project_compliance_audit",
+      "status": "PASS",
+      "details": {
+        "checks": 8,
+        "scene_images": 8,
+        "approved_audio_seconds": 690.0
+      }
+    }
+  ],
+  "technical_status": "READY",
+  "publication": "DISABLED"
+}
