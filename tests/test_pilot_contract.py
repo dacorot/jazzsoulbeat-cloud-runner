@@ -19,7 +19,7 @@ from run_private_review_pilot import execute
 def sample(n,image=False):
     s=f"{n:x}"*64
     core={"decision":"PASS","reviewer":"verified-reviewer","sha256":s}
-    flags=("medium_shot","faces_legible","no_closeups","look_matches_channel") if image else ("calm","instrumental","continuous","listening_complete")
+    flags=("medium_shot","faces_legible","no_closeups","look_matches_channel","native_4k") if image else ("calm","instrumental","continuous","listening_complete")
     evidence=("visual","youtube_private_use") if image else ("composition","performance","master","synchronization","youtube_private_use")
     url="https://example.invalid/source"
     return {"id":f"asset-{n:02}","drive_id":f"diveid-{n:02}","name":f"asset-{n}."+("png" if image else "m4a"),
@@ -56,7 +56,7 @@ class PilotContract(unittest.TestCase):
             d=specimen();del d["tracks"][0]["rights"][key]
             with self.subTest(key=key),self.assertRaisesRegex(Blocked,"individual_rights"):manifest(d)
     def test_closeup_unreadable_or_abnormal_blocks(self):
-        for key in ("medium_shot","faces_legible","no_closeups","look_matches_channel"):
+        for key in ("medium_shot","faces_legible","no_closeups","look_matches_channel","native_4k"):
             d=specimen();d["scene"]["editorial"][key]=False
             with self.subTest(key=key),self.assertRaisesRegex(Blocked,"editorial_evidence"):manifest(d)
     def test_duplicate_manifest_refs_are_rejected(self):

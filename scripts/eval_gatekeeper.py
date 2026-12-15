@@ -26,7 +26,7 @@ def inspect_scene(path,rec):
     streams=probe(path)["streams"]
     need(len(streams)==1 and streams[0]["codec_type"]=="video","scene_not_single_image")
     v=streams[0]
-    need(v["codec_name"] in ("png","mjpeg") and 1920<=v["width"]<=4096 and 1080<=v["height"]<=2304 and v["width"]*9==v["height"]*16,"scene_dimensions_or_format")
+    need(v["codec_name"] in ("png","mjpeg") and (v["width"],v["height"])==(3840,2160),"scene_dimensions_or_format")
     # A signed-off reference hash is needed; dimensions do not prove faces or the channel look.
     return [v["width"],v["height"]]
 

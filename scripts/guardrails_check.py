@@ -55,7 +55,7 @@ def asset(item, image=False):
     need(isinstance(rec,dict) and set(rec)=={"decision","reviewer","sha256"} and rec["decision"]=="VERIFIED" and text(rec["reviewer"],100) and rec["sha256"]==item["sha256"], "rights_digest_unverified")
     ed=item["editorial"]
     common={"decision","reviewer","sha256"}
-    criteria={"medium_shot","faces_legible","no_closeups","look_matches_channel"} if image else {"calm","instrumental","continuous","listening_complete"}
+    criteria={"medium_shot","faces_legible","no_closeups","look_matches_channel","native_4k"} if image else {"calm","instrumental","continuous","listening_complete"}
     need(isinstance(ed,dict) and set(ed)==common|criteria and ed["decision"]=="PASS" and text(ed["reviewer"],100) and ed["sha256"]==item["sha256"] and all(ed[k] is True for k in criteria), "editorial_evidence")
     return item
 
