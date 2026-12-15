@@ -14,11 +14,16 @@ secure/
 music-production/generated/*.wav
 music-production/generated/*.flac
 music-production/generated/*.mp3
+music-production/generated/**/*.mp3
+music-production/generated/**/*.mp4
+music-production/generated/**/*.wav
+music-production/generated/**/*.flac
 music-production/generated/**/*.mp4
 music-production/visual-review/*.mp4
 music-production/visual-review/**/*.png
 music-production/visual-review/**/*.jpg
 music-production/visual-review/**/*.jpeg
+music-production/visual-review/**/*.gif
 music-production/visual-rejected/**/*.mp4
 music-production/visual-rejected/**/*.png
 music-production/visual-rejected/**/*.jpg
