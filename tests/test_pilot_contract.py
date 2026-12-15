@@ -127,10 +127,13 @@ class PilotContract(unittest.TestCase):
         for phrase in ("DRIVE_TOKEN","YOUTUBE_TOKEN","ffmpeg","ffprobe","scan_full_library","self-test","run_private_review_pilot.py review"):
             self.assertNotIn(phrase,body)
         self.assertIn("unittest discover",body)
+        self.assertIn("pull_request:\n    branches: [main]",body)
+        self.assertNotIn("environment:",body)
     def test_workflow_only_protected_runtime(self):
         body=(ROOT/".github/workflows/private-review-pilot.yml").read_text()
         self.assertIn("environment: jsb-pilot-private",body)
         self.assertIn("needs: static_and_unit",body)
+        self.assertNotIn("pull_request:",body)
         self.assertIn("ref: ${{ steps.verify.outputs.agent_sha }}",body)
         self.assertIn("timeout-minutes: 45",body)
         self.assertNotIn("id-token: write",body)
