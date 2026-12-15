@@ -1,0 +1,4 @@
+# Visual identity
+A classical, bohemian, nostalgic nighttime illustration in textured ink and watercolor. Real, legible geography; natural human gestures at medium distance with readable faces. No close-ups, blurred, cutoff or malformed faces, anime, CGI or photographic look. Still camera. Weather according to the place, no indoor snow; candles and steam confined to their actual sources. Tiny meter in the top right when part of the full production profile. Preserve the separate cover format and English audience-facing metadata; do not put a city name on the cover.
+
+A normal long-form cut uses four original native 4K assets, not upscale. This pilot alone uses one reviewed native 4K image to exercise the path; no declaration that its output is the release of a special or long-form video. The evidence is bound to the exact SHA. A resolution check is not facial or aesthetic verification.

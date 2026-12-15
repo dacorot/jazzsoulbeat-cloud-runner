@@ -1,0 +1,1 @@
+Runtime state stays in the isolated private Drive state folder. The runner saves append-only job_state.json and feedback_loop.jsonl snapshots plus evaluation and private upload receipts there. No runtime state or media belongs in this public repository.
