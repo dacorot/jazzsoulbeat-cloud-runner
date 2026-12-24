@@ -1,0 +1,40 @@
+name: Drive read-only check
+on:
+  push:
+    branches: [check/drive-readonly-256]
+    paths: [.github/workflows/drive-readonly-check.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Drive availability
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        shell: python
+        run: |
+          import json, os, sys
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          def read(request):
+              with urlopen(request, timeout=15) as response:
+                  return json.load(response)
+
+          try:
+              info = json.loads(os.environ["DRIVE_TOKEN_JSON"])
+              fields = {k: info[k] for k in ("client_id","client_secret","refresh_token")}
+              scope = "https://www.googleapis.com/auth/drive.file"
+              data = urlencode(dict(fields, grant_type="refresh_token", scope=scope)).encode()
+              auth = read(Request("https://oauth2.googleapis.com/token", data))
+              headers = {"Authorization": "Bearer " + auth["access_token"]}
+              url = "https://www.googleapis.com/drive/v3/about?fields=storageQuota"
+              quota = read(Request(url, headers=headers))["storageQuota"]
+              ok = scope in auth.get("scope", scope).split() and int(quota["limit"]) - int(quota["usage"]) >= 256 * 1024**2
+          except Exception:
+              ok = False
+          if not ok:
+              sys.exit("BLOQUEADO")
+          print("APTO")
