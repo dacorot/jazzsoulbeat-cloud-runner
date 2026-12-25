@@ -1,4 +1,4 @@
-"""Owner-only storage. No public artifacts or private metadata in job output."""
+"""Owner-only storage with one designated MP4 reader. No public artifacts or private metadata in job output."""
 import os,json,sys,hashlib,datetime as dt,re
 from pathlib import Path
 from urllib.request import Request,urlopen
@@ -12,8 +12,24 @@ def call(url,body=None,headers=None):
     with urlopen(Request(url,body,headers or {}),timeout=45) as r:
         return json.load(r)
 
+READER_PIN='65181be3f51a50c38091d6370101a71694e68d55843b78176f080c7bc99ebe33'
+
+def reader_ok(address):
+    return bool(re.fullmatch(r'[a-z0-9-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com',address)
+                and hashlib.sha256(address.encode()).hexdigest()==READER_PIN)
+
+def private(item):
+    require(item['ownedByMe'])
+    if not item['shared']:return
+    require(item.get('mimeType')=='video/mp4')
+    acl=item['permissions']
+    others=[p for p in acl if p['role']!='owner']
+    require(len(acl)==2 and len(others)==1)
+    other=others[0]
+    require(other['role']=='reader' and other['type']=='user' and reader_ok(other.get('emailAddress','')))
+
 class Store:
-    fields='id,shared,ownedByMe,appProperties,md5Checksum,parents,trashed'
+    fields='id,shared,ownedByMe,appProperties,md5Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
     def __init__(self):
         cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
         form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
@@ -35,10 +51,31 @@ class Store:
             r=self.get('files',**params)
             require(not r.get('incompleteSearch'))
             for item in r['files']:
-                require(item['ownedByMe'] and not item['shared'])
+                private(item)
                 items.append(item)
             page=r.get('nextPageToken')
             if not page:return items
+    def grant(self,item,reader):
+        private(item)
+        require(reader_ok(reader) and item['mimeType']=='video/mp4' and item['parents']==[self.parent])
+        if item['shared']:return
+        url='https://www.googleapis.com/drive/v3/files/'+item['id']+'/permissions?sendNotificationEmail=false'
+        call(url,json.dumps(dict(type='user',role='reader',emailAddress=reader)).encode(),
+             dict(self.headers,**{'Content-Type':'application/json'}))
+        fresh=self.get('files/'+item['id'],fields=self.fields)
+        private(fresh)
+        require(fresh['shared'])
+
+    def sync_readers(self):
+        config,=[r for r in self.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
+        reader=self.read(config).get('mp4_reader')
+        if not reader:return
+        require(reader_ok(reader))
+        for row in self.rows_in_folder:
+            props=row.get('appProperties',{})
+            if props.get('series') in ('charts1','voice02') and props.get('part')=='mp4':
+                self.grant(row,reader)
+
     def read(self,item):
         return self.get('files/'+item['id'],alt='media')
     def put(self,name,body,mime,props,uid):
@@ -112,7 +149,11 @@ def plan(store):
 
 def main():
     store=Store()
-    if sys.argv[1]=='plan':
+    if sys.argv[1]=='sync':
+        store.sync_readers()
+        print('Reader permissions checked')
+    elif sys.argv[1]=='plan':
+        store.sync_readers()
         job=plan(store)
         if job:
             Path('job.json').write_text(json.dumps(job))
@@ -124,6 +165,7 @@ def main():
         for uid,ext,mime in zip(job['ids'],['srt','mp4'],['application/x-subrip','video/mp4']):
             if any(r['id']==uid for r in store.rows_in_folder):continue
             store.put(job['day']+' - '+job['name']+' '+job['tag']+'.'+ext,Path('draft.'+ext).read_bytes(),mime,dict(series='charts1',part=ext),uid)
+        Store().sync_readers()
         print('Private delivery verified')
 
 if __name__=='__main__':
