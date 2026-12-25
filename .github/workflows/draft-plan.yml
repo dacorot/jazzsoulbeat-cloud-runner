@@ -1,0 +1,47 @@
+name: Prepare private drafts folder
+on:
+  push:
+    branches: [setup/draft-plan]
+    paths: [.github/workflows/draft-plan.yml]
+permissions: {}
+jobs:
+  folder:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - shell: python
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: |
+          import os, sys, json
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+          def read(req):
+              with urlopen(req, timeout=15) as response:
+                  return json.load(response)
+          try:
+              info = json.loads(os.environ['DRIVE_TOKEN_JSON'])
+              fields = {k:info[k] for k in ('client_id','client_secret','refresh_token')}
+              data = urlencode(dict(fields, grant_type='refresh_token',scope='https://www.googleapis.com/auth/drive.file')).encode()
+              token = read(Request('https://oauth2.googleapis.com/token',data))['access_token']
+              headers = {'Authorization':'Bearer '+token,'Content-Type':'application/json'}
+              url = 'https://www.googleapis.com/drive/v3/files?'
+              name = 'Private video drafts - EN 01'
+              mime = 'application/vnd.google-apps.folder'
+              q = f"name='{name}' and 'root' in parents and trashed=false"
+              fields = 'id,mimeType,ownedByMe,shared,appProperties'
+              result = read(Request(url+urlencode(dict(q=q,fields=f'nextPageToken,incompleteSearch,files({fields})')), headers=headers))
+              if result.get('nextPageToken') or result.get('incompleteSearch') or len(result['files'])>1: raise ValueError()
+              props = {'drafts':'en01'}
+              meta = result['files'][0] if result['files'] else read(Request(url+urlencode(dict(fields=fields)),json.dumps(dict(name=name,mimeType=mime,appProperties=props)).encode(),headers))
+              if meta['mimeType']!=mime or not meta['ownedByMe'] or meta['shared'] or meta['appProperties']!=props: raise ValueError()
+              parent=meta['id']
+              query = f"'{parent}' in parents and name='editorial-plan-v1.json' and trashed=false"
+              if read(Request(url+urlencode(dict(q=query)),headers=headers))['files']: raise ValueError()
+              spec=dict(name='editorial-plan-v1.json',mimeType='application/json',parents=[parent],appProperties={'plan':'en01'})
+              response=read(Request(url+'fields=shared,ownedByMe',json.dumps(spec).encode(),headers))
+              if response['shared'] or not response['ownedByMe']: raise ValueError()
+          except Exception:
+              sys.exit('Blocked')
+          print('Private document ready')
