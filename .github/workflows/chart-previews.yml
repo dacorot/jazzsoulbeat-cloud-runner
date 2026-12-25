@@ -1,8 +1,8 @@
 name: Private chart previews
 on:
-  schedule:
-    - cron: '26 13 * * 1,4'
-  workflow_dispatch:
+  push:
+    branches: [check/voice-02]
+    paths: [.github/workflows/chart-previews.yml]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   chart:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false && vars.PAUSE_CHARTS != '1' && github.ref == 'refs/heads/main'
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false && vars.PAUSE_CHARTS != '1' && github.ref == 'refs/heads/check/voice-02'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,14 +23,19 @@ jobs:
         working-directory: notes
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: /usr/bin/python3 storage.py plan
+        run: EXTRA_LESSON=1 /usr/bin/python3 storage.py plan
       - name: Render offline
         if: steps.plan.outputs.ready == 'yes'
         working-directory: notes
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-pil fonts-dejavu-core
-          /usr/bin/python3 render.py > /dev/null 2>&1
+          sudo apt-get install -y -qq ffmpeg python3-pip python3-pil fonts-dejavu-core
+          if bash voice.sh && VOICE_ENGINE=neural PYTHONPATH=/tmp/voice-lib /usr/bin/python3 render.py >/dev/null 2>&1; then
+            echo "Neural narration completed"
+          else
+            echo "::warning::Using local fallback"
+            /usr/bin/python3 render.py >/dev/null 2>&1
+          fi
       - name: Verify private delivery
         if: steps.plan.outputs.ready == 'yes'
         working-directory: notes

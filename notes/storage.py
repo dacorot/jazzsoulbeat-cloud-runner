@@ -75,6 +75,21 @@ def proposal(project,seen,brand):
            f"The shortest gap was {min(gaps)} days. The longest was {max(gaps)} days. A longer wait does not tell us how big the update was. Check the release notes before upgrading."]
     return dict(key=key,brand=brand,name=name,tag=tag,lines=lines,gaps=gaps,dates=list(map(str,days)),sources=[r['html_url'] for r in rows])
 
+def choose(cfg,history,day):
+    seen={h['key'] for h in history}
+    last={h['key'].split('@')[0]:h['day'] for h in history}
+    lessons=[l for l in cfg.get('lessons',[]) if l['key'] not in seen]
+    if lessons and (not history or 'unit' not in history[-1]):
+        return dict(lessons[0],brand=cfg['brand'])
+    for p in sorted(cfg['projects'],key=lambda x:last.get(x[0],''))[:12]:
+        if p[0] in last and (dt.date.fromisoformat(day)-dt.date.fromisoformat(last[p[0]])).days<30:continue
+        try: job=proposal(p,seen,cfg['brand'])
+        except HTTPError as e:
+            if e.code==404:continue
+            raise
+        if job:return job
+    if lessons:return dict(lessons[0],brand=cfg['brand'])
+
 def plan(store):
     records=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('series')=='charts1']
     by_id={r['id']:r for r in records}
@@ -83,21 +98,17 @@ def plan(store):
     for job in history:
         if not all(i in by_id for i in job['ids']):return job
     day=dt.datetime.now(dt.timezone.utc).date().isoformat()
-    if history and history[-1]['day']>=day:return
+    if history and history[-1]['day']>=day and not (os.getenv('EXTRA_LESSON')=='1' and not any('unit' in h for h in history)):return
     config,=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
     cfg=store.read(config)
-    seen={h['key'] for h in history}
-    last={h['key'].split('@')[0]:h['day'] for h in history}
-    for p in sorted(cfg['projects'],key=lambda x:last.get(x[0],''))[:12]:
-        if p[0] in last and (dt.date.fromisoformat(day)-dt.date.fromisoformat(last[p[0]])).days<30:continue
-        try: job=proposal(p,seen,cfg['brand'])
-        except HTTPError as e:
-            if e.code==404:continue
-            raise
-        if job:
+    job=choose(cfg,history,day)
+    if job:
+            require(len(job['gaps'])==4 and max(job['gaps'])>0)
+            if 'unit' in job:require(len(job['labels'])==4)
+            if os.getenv('EXTRA_LESSON')=='1':require('unit' in job)
             uid,*ids=store.get('files/generateIds',count=3)['ids']
             job.update(day=day,ids=ids)
-            store.put(day+' - sources.json',json.dumps(job,indent=2).encode(),'application/json',dict(series='charts1',part='job'),uid)
+            store.put(day+' - '+job['name']+' sources.json',json.dumps(job,indent=2).encode(),'application/json',dict(series='charts1',part='job'),uid)
             return job
 
 def main():

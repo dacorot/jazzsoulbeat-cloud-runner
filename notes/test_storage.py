@@ -31,3 +31,14 @@ class TestChart(unittest.TestCase):
         for response in [{'incompleteSearch':True},{'files':[{'ownedByMe':True,'shared':True}]}]:
             store.get=Mock(return_value=response)
             with self.assertRaises(ValueError):store.rows('query')
+
+    def test_rotation(self):
+        cfg=dict(brand='sample',projects=[['code']],lessons=[dict(unit='x',key='lesson@a'),dict(unit='y',key='lesson@b')])
+        today='2026-01-05'
+        history=[]
+        with patch.object(s,'proposal',return_value=dict(key='code@1')):
+            for key in ['lesson@a','code@1','lesson@b']:
+                job=s.choose(cfg,history,today)
+                self.assertEqual(job['key'],key)
+                history.append(dict(job,day=today))
+            self.assertIsNone(s.choose(cfg,history,today))
