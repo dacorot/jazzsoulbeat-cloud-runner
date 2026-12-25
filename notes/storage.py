@@ -1,0 +1,123 @@
+"""Owner-only storage. No public artifacts or private metadata in job output."""
+import os,json,sys,hashlib,datetime as dt,re
+from pathlib import Path
+from urllib.request import Request,urlopen
+from urllib.parse import urlencode
+from urllib.error import HTTPError
+
+def require(ok):
+    if not ok: raise ValueError()
+
+def call(url,body=None,headers=None):
+    with urlopen(Request(url,body,headers or {}),timeout=45) as r:
+        return json.load(r)
+
+class Store:
+    fields='id,shared,ownedByMe,appProperties,md5Checksum,parents,trashed'
+    def __init__(self):
+        cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
+        form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
+        data=urlencode(dict(form,grant_type='refresh_token',scope='https://www.googleapis.com/auth/drive.file')).encode()
+        token=call('https://oauth2.googleapis.com/token',data)['access_token']
+        self.headers={'Authorization':'Bearer '+token}
+        quota=self.get('about',fields='storageQuota')['storageQuota']
+        require(int(quota['limit'])-int(quota['usage'])>=256*1024**2)
+        folder,=self.rows("'root' in parents and appProperties has { key='drafts' and value='en01' }")
+        self.parent=folder['id']
+        self.rows_in_folder=self.rows("'"+self.parent+"' in parents")
+    def get(self,path,**params):
+        return call('https://www.googleapis.com/drive/v3/'+path+'?'+urlencode(params),headers=self.headers)
+    def rows(self,q):
+        items=[]; page=None
+        while True:
+            params=dict(q=q+' and trashed=false',fields='nextPageToken,incompleteSearch,files('+self.fields+')',pageSize=100)
+            if page:params['pageToken']=page
+            r=self.get('files',**params)
+            require(not r.get('incompleteSearch'))
+            for item in r['files']:
+                require(item['ownedByMe'] and not item['shared'])
+                items.append(item)
+            page=r.get('nextPageToken')
+            if not page:return items
+    def read(self,item):
+        return self.get('files/'+item['id'],alt='media')
+    def put(self,name,body,mime,props,uid):
+        require(len(body)<5*1024**2)
+        meta=dict(id=uid,name=name,parents=[self.parent],appProperties=props)
+        parts=[b'--file-boundary',b'Content-Type: application/json',b'',json.dumps(meta).encode(),
+               b'--file-boundary',('Content-Type: '+mime).encode(),b'',body,b'--file-boundary--',b'']
+        try:
+            call('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',b'\r\n'.join(parts),
+                 dict(self.headers,**{'Content-Type':'multipart/related; boundary=file-boundary'}))
+        except HTTPError as exc:
+            if exc.code!=409: raise
+        row=self.get('files/'+uid,fields=self.fields)
+        require(row['ownedByMe'] and not row['shared'] and not row['trashed'] and row['parents']==[self.parent]
+                and row['appProperties']==props and row['md5Checksum']==hashlib.md5(body).hexdigest())
+
+def proposal(project,seen,brand):
+    repo,name,voice,hook,detail=project
+    require(re.fullmatch(r'[\w.-]+/[\w.-]+',repo))
+    releases=call('https://api.github.com/repos/'+repo+'/releases?per_page=50')
+    rows=sorted([r for r in releases if not r['draft'] and not r['prerelease'] and r['published_at']
+                 and re.fullmatch(r'[vV]?\d+\.\d+(?:\.\d+)?(?:-stable)?',r['tag_name'])],
+                 key=lambda r:r['published_at'],reverse=True)[:5]
+    if len(rows)<5:return
+    key=repo+'@'+rows[0]['tag_name']
+    if key in seen:return
+    days=[dt.date.fromisoformat(r['published_at'][:10]) for r in reversed(rows)]
+    if (dt.datetime.now(dt.timezone.utc).date()-days[-1]).days>120:return
+    gaps=[(b-a).days for a,b in zip(days,days[1:])]
+    if not max(gaps):return
+    tag=rows[0]['tag_name']
+    version=' point '.join(re.findall(r'\d+',tag))
+    lines=[hook,detail,f"Take {voice}, version {version}. Look at the dates of five stable releases on Git Hub. Each bar shows the wait between two releases.",
+           f"The shortest gap was {min(gaps)} days. The longest was {max(gaps)} days. A longer wait does not tell us how big the update was. Check the release notes before upgrading."]
+    return dict(key=key,brand=brand,name=name,tag=tag,lines=lines,gaps=gaps,dates=list(map(str,days)),sources=[r['html_url'] for r in rows])
+
+def plan(store):
+    records=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('series')=='charts1']
+    by_id={r['id']:r for r in records}
+    history=[store.read(r) for r in records if r['appProperties']['part']=='job']
+    history.sort(key=lambda h:h['day'])
+    for job in history:
+        if not all(i in by_id for i in job['ids']):return job
+    day=dt.datetime.now(dt.timezone.utc).date().isoformat()
+    if history and history[-1]['day']>=day:return
+    config,=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
+    cfg=store.read(config)
+    seen={h['key'] for h in history}
+    last={h['key'].split('@')[0]:h['day'] for h in history}
+    for p in sorted(cfg['projects'],key=lambda x:last.get(x[0],''))[:12]:
+        if p[0] in last and (dt.date.fromisoformat(day)-dt.date.fromisoformat(last[p[0]])).days<30:continue
+        try: job=proposal(p,seen,cfg['brand'])
+        except HTTPError as e:
+            if e.code==404:continue
+            raise
+        if job:
+            uid,*ids=store.get('files/generateIds',count=3)['ids']
+            job.update(day=day,ids=ids)
+            store.put(day+' - sources.json',json.dumps(job,indent=2).encode(),'application/json',dict(series='charts1',part='job'),uid)
+            return job
+
+def main():
+    store=Store()
+    if sys.argv[1]=='plan':
+        job=plan(store)
+        if job:
+            Path('job.json').write_text(json.dumps(job))
+            with open(os.environ['GITHUB_OUTPUT'],'a') as out: print('ready=yes',file=out)
+        else:print('No new work')
+    else:
+        job=json.loads(Path('job.json').read_text())
+        require(any(r['appProperties'].get('part')=='job' and store.read(r)==job for r in store.rows_in_folder if r.get('appProperties',{}).get('series')=='charts1'))
+        for uid,ext,mime in zip(job['ids'],['srt','mp4'],['application/x-subrip','video/mp4']):
+            if any(r['id']==uid for r in store.rows_in_folder):continue
+            store.put(job['day']+' - '+job['name']+' '+job['tag']+'.'+ext,Path('draft.'+ext).read_bytes(),mime,dict(series='charts1',part=ext),uid)
+        print('Private delivery verified')
+
+if __name__=='__main__':
+    try:main()
+    except Exception as e:
+        print('Check failed',type(e).__name__,getattr(e,'code',''),e.__traceback__.tb_next.tb_lineno)
+        sys.exit(1)
