@@ -1,5 +1,7 @@
 name: Private story previews
 on:
+  schedule:
+    - cron: '37 14 * * 2,5'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +18,26 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: notes
-      - working-directory: notes
+      - name: Select or resume
+        id: plan
+        working-directory: notes
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
-        run: python3 story_store.py setup
+        run: /usr/bin/python3 story_store.py plan
+      - name: Render offline
+        if: steps.plan.outputs.ready == 'yes'
+        working-directory: notes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip python3-pil fonts-dejavu-core
+          if bash voice.sh && VOICE_ENGINE=neural PYTHONPATH=/tmp/voice-lib /usr/bin/python3 story.py >/dev/null 2>&1; then
+            echo "Neural narration completed"
+          else
+            exit 1
+          fi
+      - name: Verify private delivery
+        if: steps.plan.outputs.ready == 'yes'
+        working-directory: notes
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: /usr/bin/python3 story_store.py save
