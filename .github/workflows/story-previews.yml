@@ -1,0 +1,22 @@
+name: Private story previews
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-story-previews
+  cancel-in-progress: false
+jobs:
+  story:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false && vars.PAUSE_STORIES != '1' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: notes
+      - working-directory: notes
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: python3 story_store.py setup

@@ -30,7 +30,7 @@ def private(item):
 
 class Store:
     fields='id,shared,ownedByMe,appProperties,md5Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
-    def __init__(self):
+    def __init__(self,auth_only=False):
         cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
         form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
         data=urlencode(dict(form,grant_type='refresh_token',scope='https://www.googleapis.com/auth/drive.file')).encode()
@@ -38,6 +38,7 @@ class Store:
         self.headers={'Authorization':'Bearer '+token}
         quota=self.get('about',fields='storageQuota')['storageQuota']
         require(int(quota['limit'])-int(quota['usage'])>=256*1024**2)
+        if auth_only:return
         folder,=self.rows("'root' in parents and appProperties has { key='drafts' and value='en01' }")
         self.parent=folder['id']
         self.rows_in_folder=self.rows("'"+self.parent+"' in parents")
@@ -81,7 +82,7 @@ class Store:
     def put(self,name,body,mime,props,uid):
         require(len(body)<5*1024**2)
         meta=dict(id=uid,name=name,parents=[self.parent],appProperties=props)
-        if mime=='video/mp4':
+        if mime=="video/mp4" and props.get("series")!="story1":
             meta['properties']={'reviewQueue':'english-chart-v1',
                                 'reviewDigest':hashlib.sha256(body).hexdigest()}
         parts=[b'--file-boundary',b'Content-Type: application/json',b'',json.dumps(meta).encode(),
