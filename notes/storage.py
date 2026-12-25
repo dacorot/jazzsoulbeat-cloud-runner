@@ -81,6 +81,9 @@ class Store:
     def put(self,name,body,mime,props,uid):
         require(len(body)<5*1024**2)
         meta=dict(id=uid,name=name,parents=[self.parent],appProperties=props)
+        if mime=='video/mp4':
+            meta['properties']={'reviewQueue':'english-chart-v1',
+                                'reviewDigest':hashlib.sha256(body).hexdigest()}
         parts=[b'--file-boundary',b'Content-Type: application/json',b'',json.dumps(meta).encode(),
                b'--file-boundary',('Content-Type: '+mime).encode(),b'',body,b'--file-boundary--',b'']
         try:
@@ -131,11 +134,13 @@ def plan(store):
     records=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('series')=='charts1']
     by_id={r['id']:r for r in records}
     history=[store.read(r) for r in records if r['appProperties']['part']=='job']
-    history.sort(key=lambda h:h['day'])
+    history.sort(key=lambda h:(h['day'],h.get('extra',False)))
     for job in history:
         if not all(i in by_id for i in job['ids']):return job
     day=dt.datetime.now(dt.timezone.utc).date().isoformat()
-    if history and history[-1]['day']>=day:return
+    extra=os.getenv('EXTRA_PREVIEW')=='true'
+    if history and history[-1]['day']>day:return
+    if any(h['day']==day and (not extra or h.get('extra')) for h in history):return
     config,=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
     cfg=store.read(config)
     job=choose(cfg,history,day)
@@ -143,7 +148,7 @@ def plan(store):
         require(len(job['gaps'])==4 and max(job['gaps'])>0)
         if 'unit' in job:require(len(job['labels'])==4)
         uid,*ids=store.get('files/generateIds',count=3)['ids']
-        job.update(day=day,ids=ids)
+        job.update(day=day,ids=ids,extra=extra)
         store.put(day+' - '+job['name']+' sources.json',json.dumps(job,indent=2).encode(),'application/json',dict(series='charts1',part='job'),uid)
         return job
 

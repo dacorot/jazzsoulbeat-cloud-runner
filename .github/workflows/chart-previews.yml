@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '26 13 * * 1,4'
   workflow_dispatch:
+    inputs:
+      extra:
+        description: Generate one additional distinct preview today
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -22,6 +27,7 @@ jobs:
         id: plan
         working-directory: notes
         env:
+          EXTRA_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.extra || false }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: /usr/bin/python3 storage.py plan
       - name: Render offline

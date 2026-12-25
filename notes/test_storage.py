@@ -52,3 +52,12 @@ class TestChart(unittest.TestCase):
             s.private(item)
             for change in [dict(ownedByMe=False),dict(mimeType='application/json'),dict(permissions=[owner,reader,reader]),dict(permissions=[owner,dict(reader,role='writer')])]:
                 with self.assertRaises(ValueError):s.private(dict(item,**change))
+
+    def test_extra_preview_once(self):
+        store=Mock()
+        today=datetime.now(timezone.utc).date().isoformat()
+        store.read.return_value=dict(day=today,extra=True,ids=['x'])
+        store.rows_in_folder=[dict(id='x',appProperties=dict(series='charts1',part='job'))]
+        with patch.dict(s.os.environ,{'EXTRA_PREVIEW':'true'}):
+            self.assertIsNone(s.plan(store))
+            store.put.assert_not_called()
