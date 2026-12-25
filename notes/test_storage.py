@@ -42,3 +42,13 @@ class TestChart(unittest.TestCase):
                 self.assertEqual(job['key'],key)
                 history.append(dict(job,day=today))
             self.assertIsNone(s.choose(cfg,history,today))
+
+    def test_access(self):
+        owner=dict(role='owner')
+        reader=dict(role='reader',type='user',emailAddress='test@demo.iam.gserviceaccount.com')
+        item=dict(ownedByMe=True,shared=True,mimeType='video/mp4',permissions=[owner,reader])
+        with self.assertRaises(ValueError):s.private(item)
+        with patch.object(s,'READER_PIN',s.hashlib.sha256(reader['emailAddress'].encode()).hexdigest()):
+            s.private(item)
+            for change in [dict(ownedByMe=False),dict(mimeType='application/json'),dict(permissions=[owner,reader,reader]),dict(permissions=[owner,dict(reader,role='writer')])]:
+                with self.assertRaises(ValueError):s.private(dict(item,**change))
