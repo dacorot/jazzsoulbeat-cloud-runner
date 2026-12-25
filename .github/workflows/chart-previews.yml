@@ -29,8 +29,13 @@ jobs:
         working-directory: notes
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-pil fonts-dejavu-core
-          /usr/bin/python3 render.py > /dev/null 2>&1
+          sudo apt-get install -y -qq ffmpeg python3-pip python3-pil fonts-dejavu-core
+          if bash voice.sh && VOICE_ENGINE=neural PYTHONPATH=/tmp/voice-lib /usr/bin/python3 render.py >/dev/null 2>&1; then
+            echo "Neural narration completed"
+          else
+            echo "::warning::Using local fallback"
+            /usr/bin/python3 render.py >/dev/null 2>&1
+          fi
       - name: Verify private delivery
         if: steps.plan.outputs.ready == 'yes'
         working-directory: notes
