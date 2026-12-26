@@ -1,4 +1,5 @@
 """Owner-only storage with one designated MP4 reader. No public artifacts or private metadata in job output."""
+from delivery_pair import deliver
 import os,json,sys,hashlib,datetime as dt,re
 from pathlib import Path
 from urllib.request import Request,urlopen
@@ -29,7 +30,7 @@ def private(item):
     require(other['role']=='reader' and other['type']=='user' and reader_ok(other.get('emailAddress','')))
 
 class Store:
-    fields='id,shared,ownedByMe,appProperties,md5Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
+    fields='id,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
     def __init__(self,auth_only=False):
         cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
         form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
@@ -72,8 +73,10 @@ class Store:
         reader=self.read(config).get('mp4_reader')
         if not reader:return
         require(reader_ok(reader))
+        present={r['id'] for r in self.rows_in_folder}
         for row in self.rows_in_folder:
             props=row.get('appProperties',{})
+            if 'pair' in props and props.get('captionId') not in present:continue
             if props.get('series') in ('charts1','voice02') and props.get('part')=='mp4':
                 self.grant(row,reader)
 
@@ -162,15 +165,16 @@ def main():
         store.sync_readers()
         job=plan(store)
         if job:
+            if deliver(store,store.rows_in_folder,job,'charts1', job['day']+' - '+job['name']+' '+job['tag'], planning=True):
+                Store().sync_readers()
+                return
             Path('job.json').write_text(json.dumps(job))
             with open(os.environ['GITHUB_OUTPUT'],'a') as out: print('ready=yes',file=out)
         else:print('No new work')
     else:
         job=json.loads(Path('job.json').read_text())
         require(any(r['appProperties'].get('part')=='job' and store.read(r)==job for r in store.rows_in_folder if r.get('appProperties',{}).get('series')=='charts1'))
-        for uid,ext,mime in zip(job['ids'],['srt','mp4'],['application/x-subrip','video/mp4']):
-            if any(r['id']==uid for r in store.rows_in_folder):continue
-            store.put(job['day']+' - '+job['name']+' '+job['tag']+'.'+ext,Path('draft.'+ext).read_bytes(),mime,dict(series='charts1',part=ext),uid)
+        deliver(store,store.rows_in_folder,job,'charts1', job['day']+' - '+job['name']+' '+job['tag'])
         Store().sync_readers()
         print('Private delivery verified')
 

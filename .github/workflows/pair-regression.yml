@@ -1,0 +1,29 @@
+name: Isolated delivery recovery
+on:
+  schedule:
+    - cron: '7 0 * * 0'
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: notes
+      - name: Verify recovery without channel credentials
+        working-directory: notes
+        run: |
+          sha256sum delivery_pair.py storage.py story_store.py test_pair.py
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          export PAIR_FIXTURE="$RUNNER_TEMP/pair"
+          for series in sinapsis tales; do
+            mkdir -p "$PAIR_FIXTURE/$series"
+            ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=24 -f lavfi -i sine=frequency=440 -t 1 -c:v libx264 -c:a aac -f mp4 "$PAIR_FIXTURE/$series/mp4"
+            printf "1\n00:00:00,000 --> 00:00:01,000\n%s\n" "$series" > "$PAIR_FIXTURE/$series/srt"
+          done
+          python3 -m unittest -v test_pair test_storage

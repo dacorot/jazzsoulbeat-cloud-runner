@@ -1,3 +1,4 @@
+from delivery_pair import deliver
 from storage import Store,call,require
 from pathlib import Path
 import sys,os,json,datetime
@@ -40,14 +41,13 @@ def run(s,rows,ids,mode):
             uid,*pair=ids(3)
             job=dict(day=today,name=title,ref=ref,lines=[script],ids=pair,index=i)
             s.put('reservation-%02d.json'%i,json.dumps(job).encode(),'application/json',dict(kind='reservation'),uid)
+        if deliver(s,rows,job,'story1', '%02d - %s'%(job['index'],job['name']), planning=True):return
         path.write_text(json.dumps(job))
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('ready=yes',file=f)
     else:
         job=json.loads(path.read_text())
         require(job in ledger)
-        for uid,ext,mime in zip(job['ids'],['srt','mp4'],['application/x-subrip','video/mp4']):
-            if uid not in existing:
-                s.put('%02d - %s.%s'%(job['index'],job['name'],ext),Path('draft.'+ext).read_bytes(),mime,dict(series='story1',part=ext),uid)
+        deliver(s,rows,job,'story1', '%02d - %s'%(job['index'],job['name']))
         print('Delivery verified')
 
 if __name__=='__main__':
