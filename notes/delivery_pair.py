@@ -19,6 +19,35 @@ def binding(job, video_hash, captions):
     return digest(json.dumps(job, sort_keys=True).encode() + video_hash.encode() + captions)
 
 
+def original_captions(row, job, series):
+    sid, vid = job['ids']
+    check(row['id'] == vid)
+    props = row['appProperties']
+    check(props['series'] == series and props['part'] == 'mp4')
+    check(props['captionId'] == sid)
+    count = int(props['chunks'])
+    check(1 <= count <= 25)
+    packed = ''.join(props['c%d' % i] for i in range(count))
+    captions = zlib.decompress(base64.b64decode(packed, validate=True))
+    check(binding(job, row['sha256Checksum'], captions) == props['pair'])
+    return captions
+
+
+def verify_completed(rows, jobs, series):
+    """Verify paired files before counting them. Legacy videos lack a binding."""
+    files = {row['id']:row for row in rows}
+    for job in jobs:
+        sid, vid = job['ids']
+        if vid not in files:
+            continue
+        props = files[vid].get('appProperties', {})
+        if not any(key in props for key in ('pair','chunks','captionId')):
+            continue
+        captions = original_captions(files[vid], job, series)
+        if sid in files:
+            check(files[sid]['sha256Checksum'] == digest(captions))
+
+
 def deliver(store, rows, job, series, stem, planning=False):
     sid, vid = job['ids']
     check(sid and vid and sid != vid)
@@ -26,14 +55,7 @@ def deliver(store, rows, job, series, stem, planning=False):
     check(len(lookup) == len(rows))
     if vid in lookup:
         row = lookup[vid]
-        props = row['appProperties']
-        check(props['series'] == series and props['part'] == 'mp4')
-        check(props['captionId'] == sid)
-        count = int(props['chunks'])
-        check(1 <= count <= 25)
-        packed = ''.join(props['c%d' % i] for i in range(count))
-        captions = zlib.decompress(base64.b64decode(packed, validate=True))
-        check(binding(job, row['sha256Checksum'], captions) == props['pair'])
+        captions = original_captions(row, job, series)
     else:
         # Older SRT-only deliveries cannot safely be paired with a new voice.
         check(sid not in lookup)

@@ -8,6 +8,7 @@ BANK_DIGESTS = {
 
 from queue_refill import prepare, require
 from recovery import decide
+from delivery_pair import verify_completed
 
 
 def allow(store, rows, story, mode):
@@ -24,6 +25,7 @@ def allow(store, rows, story, mode):
     now = dt.datetime.now(dt.timezone.utc)
     files = [dict(id=r['id'],title=r['name'],size=r.get('size',0),created_time=r['createdTime']) for r in rows]
     state = decide(channel, now.date(), jobs, files, complete=True, active=True, busy=False, attempted=False)
+    verify_completed(rows, jobs, 'story1' if story else 'charts1')
     print('Delivery check',state)
     require(state in ('RECOVER','RESUME','WAIT','COVERED'), 'inventory blocked')
     if mode in ('renew','audit'):

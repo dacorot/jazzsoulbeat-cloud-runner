@@ -46,3 +46,35 @@ class Cycle(unittest.TestCase):
         self.assertFalse(verified_page(page,'41',now))
         self.assertFalse(verified_page(dict(page,total_count=101),'42',now))
         self.assertFalse(verified_page(dict(total_count=2,workflow_runs=[dict(id=42)]*2),'42',now))
+
+    def test_delayed_and_repeated_recovery(self):
+        from unittest.mock import patch
+        import cycle
+        from datetime import datetime, timezone
+        from delivery_pair import binding, digest
+        import zlib,base64
+        for story in (False,True):
+            job = dict(day='2026-12-29', ref='reference',key='lesson@test',lines=['test'],ids=['sub.srt','film.mp4'])
+            def row(uid,props,sha=''):
+                return dict(id=uid,name=uid,createdTime=job['day'],size=10,appProperties=props,sha256Checksum=sha)
+            rows=[row('cfg',dict(plan='story1' if story else 'en01')),
+                  row('job',dict(kind='reservation') if story else dict(series='charts1',part='job'))]
+            class Reader:
+                def read(self,r):return job
+            def allowed(hour,day=29):
+                with patch.object(cycle.dt,'datetime') as clock:
+                    clock.now.return_value=datetime(2026,12,day,hour,tzinfo=timezone.utc)
+                    return cycle.allow(Reader(),rows,story,'retry')
+            self.assertFalse(allowed(23))
+            self.assertTrue(allowed(20))
+            body=b'original captions'
+            props=dict(series='story1' if story else 'charts1',part='mp4',captionId='sub.srt',chunks='1',
+                       c0=base64.b64encode(zlib.compress(body)).decode(),pair=binding(job,digest(b'video'),body))
+            rows.append(row('film.mp4',props,digest(b'video')))
+            self.assertTrue(allowed(20,30))
+            rows.append(row('sub.srt',dict(part='srt'),digest(body)))
+            self.assertFalse(allowed(20,30))
+            for r in rows[-2:]:
+                with patch.dict(r,sha256Checksum='0'*64):
+                    with self.assertRaises(ValueError):
+                        allowed(20,30)
