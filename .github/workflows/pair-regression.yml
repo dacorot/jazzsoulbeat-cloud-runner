@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 8d7ad1497c291cffdf24add1c77b9e77e8bbc4eb
+          ref: 5fcb2ceb63cfb5d7b26c0eca3344092b6d1d1f17
           persist-credentials: false
           sparse-checkout: notes
       - name: Reconcile private inventory without rendering
