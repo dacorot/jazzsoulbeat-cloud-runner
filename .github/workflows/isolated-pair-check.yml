@@ -1,0 +1,69 @@
+name: Private storage pair check
+on:
+  push:
+    branches: [qa/drive-pair-20261227]
+    paths: [.github/workflows/isolated-pair-check.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && !github.event.repository.private && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: edd77ff1e1f62ece5da6f9e13069c24729c061cb
+          persist-credentials: false
+          sparse-checkout: notes
+      - working-directory: notes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=24 -t 1 -c:v libx264 draft.mp4
+          printf '1\n00:00:00,000 --> 00:00:01,000\nQA\n' > draft.srt
+          sha256sum delivery_pair.py storage.py
+      - name: Check private recovery
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+          PAUSED: ${{ vars.PAUSE_CHARTS == '1' || vars.PAUSE_STORIES == '1' }}
+        working-directory: notes
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import storage as s, os, json, hashlib
+          from pathlib import Path
+          from delivery_pair import deliver
+          from urllib.request import Request,urlopen
+          assert os.environ['PAUSED']=='false'
+          store=s.Store(auth_only=True)
+          print('Quota floor and OAuth OK')
+          root='https://www.googleapis.com/drive/v3/files'
+          folder=s.call(root+'?fields=id,ownedByMe,shared',json.dumps(dict(name='Multicanal QA - isolated pair '+os.environ['GITHUB_RUN_ID'],mimeType='application/vnd.google-apps.folder')).encode(),dict(store.headers,**{'Content-Type':'application/json'}))
+          assert folder['ownedByMe'] and not folder['shared']
+          store.parent=folder['id']
+          def rows():
+              return store.rows("'"+store.parent+"' in parents")
+          assert rows()==[]
+          ids=store.get('files/generateIds',count=2)['ids']
+          job=dict(ids=ids,name='QA')
+          expected=[Path('draft.'+ext).read_bytes() for ext in ('srt','mp4')]
+          class Interrupt:
+              def put(self,*args):
+                  assert args[-1]==ids[1]
+                  store.put(*args)
+                  raise ConnectionError()
+          try:deliver(Interrupt(),[],job,'qa','QA')
+          except ConnectionError:pass
+          for ext in ('srt','mp4'):Path('draft.'+ext).unlink()
+          first=rows()
+          assert [r['id'] for r in first]==ids[1:]
+          print('Interrupted with exactly one video')
+          assert deliver(store,first,job,'qa','QA',True)
+          assert deliver(None,rows(),job,'qa','QA',True)
+          final=rows()
+          assert len(final)==2 and all(not r['shared'] for r in final)
+          for uid,body in zip(ids,expected):
+              with urlopen(Request(root+'/'+uid+'?alt=media',headers=store.headers),timeout=30) as response:
+                  assert response.read()==body
+          print('PASS private pair identical, no rerender or duplicate')
+          PY
