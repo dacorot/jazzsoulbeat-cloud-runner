@@ -36,6 +36,10 @@ def renew(store, channel, config, jobs, rows, dry):
     url = 'https://www.googleapis.com/drive/v3/files/'+config['id']
     with urlopen(Request(url+'?alt=media', headers=store.headers),timeout=45) as res:
         old, tag = res.read(),res.headers.get('ETag')
+    if not tag:
+        with urlopen(Request(url+'?fields=id,sha256Checksum', headers=store.headers),timeout=45) as res:
+            tag = res.headers.get('ETag')
+            require(json.load(res)['sha256Checksum']==config['sha256Checksum'], 'metadata race')
     require(hashlib.sha256(old).hexdigest()==config['sha256Checksum'], 'stale plan')
     cfg = json.loads(old)
     pool = store.read(bank)
