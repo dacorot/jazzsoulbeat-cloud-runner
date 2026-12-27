@@ -4,7 +4,7 @@ import os,json,sys,hashlib,datetime as dt,re
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 def require(ok):
     if not ok: raise ValueError()
@@ -130,7 +130,13 @@ def choose(cfg,history,day):
         try: job=proposal(p,seen,cfg['brand'])
         except HTTPError as e:
             if e.code==404:continue
-            raise
+            if not lessons or e.code not in (403,408,429,500,502,503,504):raise
+            print("::warning::Release feed unavailable, using queued lesson")
+            break
+        except (URLError,TimeoutError,ConnectionError):
+            if not lessons:raise
+            print("::warning::Release feed offline, using queued lesson")
+            break
         if job:return job
     if lessons:return dict(lessons[0],brand=cfg['brand'])
 

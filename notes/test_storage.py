@@ -61,3 +61,22 @@ class TestChart(unittest.TestCase):
         with patch.dict(s.os.environ,{'EXTRA_PREVIEW':'true'}):
             self.assertIsNone(s.plan(store))
             store.put.assert_not_called()
+
+class ReleaseOutage(unittest.TestCase):
+    def test_offline_selection(self):
+        cfg = dict(brand='Test',projects=[['app']],lessons=[dict(key='lesson@used'),dict(key='lesson@next')])
+        history = [dict(key='lesson@used',unit='seconds',day='2026-12-26')]
+        for failure in (s.URLError('offline'),TimeoutError(),s.HTTPError('feed',429,'limited',{},None)):
+            with self.subTest(failure=type(failure)), patch.object(s,'proposal',side_effect=failure) as get:
+                self.assertEqual(s.choose(cfg,history,'2026-12-28')['key'],'lesson@next')
+                get.assert_called_once()
+
+    def test_no_fallback_when_exhausted_or_invalid(self):
+        cfg = dict(brand='Test',projects=[['app']],lessons=[])
+        with patch.object(s,'proposal',side_effect=s.URLError('offline')):
+            with self.assertRaises(s.URLError):
+                s.choose(cfg,[],'2026-12-28')
+        cfg['lessons']=[dict(key='lesson@next')]
+        with patch.object(s,'proposal',side_effect=ValueError()):
+            with self.assertRaises(ValueError):
+                s.choose(cfg,[dict(key='lesson@prev',unit='seconds',day='2026-12-26')],'2026-12-28')
