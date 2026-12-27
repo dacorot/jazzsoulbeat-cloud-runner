@@ -18,6 +18,8 @@ def main(mode):
     if mode=='setup':
         if not rows:s.put('episodes.json',b'[]','application/json',dict(plan='story1'),ids(1)[0])
         return
+    from cycle import allow
+    if mode=='plan' and not allow(s,rows,True,os.getenv('CYCLE')):return
     run(s,rows,ids,mode)
 def run(s,rows,ids,mode):
     def props(r):return r.get('appProperties',{})
@@ -31,7 +33,8 @@ def run(s,rows,ids,mode):
         if pending:job,=pending
         else:
             if any(x['day']==today for x in ledger):return
-            queue=s.read(config)
+            from cycle import effective
+            queue=effective(s,"tales",config,ledger) if os.getenv("CYCLE") else s.read(config)
             for i,(title,ref,script) in enumerate(queue,1):
                 if not any(x['ref']==ref for x in ledger):break
             else:

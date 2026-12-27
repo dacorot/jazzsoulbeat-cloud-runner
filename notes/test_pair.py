@@ -41,7 +41,7 @@ class Recovery(unittest.TestCase):
     def exercise(self, story):
         store = Disk()
         rows = store.rows_in_folder
-        job = dict(ids=['captions','video'], day=storage.dt.date.today().isoformat(),
+        job = dict(ids=['captions','video'], day=(storage.dt.datetime.now(storage.dt.timezone.utc).date() if not story else storage.dt.date.today()).isoformat(),
                    name='Test', tag='Test', index=1)
         props = dict(kind='reservation') if story else dict(series='charts1', part='job')
         rows.append(dict(id='reservation', appProperties=props))

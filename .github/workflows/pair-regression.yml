@@ -26,4 +26,4 @@ jobs:
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=24 -f lavfi -i sine=frequency=440 -t 1 -c:v libx264 -c:a aac -f mp4 "$PAIR_FIXTURE/$series/mp4"
             printf "1\n00:00:00,000 --> 00:00:01,000\n%s\n" "$series" > "$PAIR_FIXTURE/$series/srt"
           done
-          python3 -m unittest -v test_pair test_storage
+          python3 -m unittest -v test_pair test_storage test_cycle

@@ -30,7 +30,7 @@ def private(item):
     require(other['role']=='reader' and other['type']=='user' and reader_ok(other.get('emailAddress','')))
 
 class Store:
-    fields='id,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
+    fields='id,name,size,createdTime,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
     def __init__(self,auth_only=False):
         cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
         form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
@@ -146,7 +146,8 @@ def plan(store):
     if history and history[-1]['day']>day:return
     if any(h['day']==day and (not extra or h.get('extra')) for h in history):return
     config,=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
-    cfg=store.read(config)
+    from cycle import effective
+    cfg=effective(store,"sinapsis",config,history) if os.getenv("CYCLE") else store.read(config)
     job=choose(cfg,history,day)
     if job:
         require(len(job['gaps'])==4 and max(job['gaps'])>0)
@@ -162,6 +163,8 @@ def main():
         store.sync_readers()
         print('Reader permissions checked')
     elif sys.argv[1]=='plan':
+        from cycle import allow
+        if not allow(store,store.rows_in_folder,False,os.getenv('CYCLE')):return
         store.sync_readers()
         job=plan(store)
         if job:
