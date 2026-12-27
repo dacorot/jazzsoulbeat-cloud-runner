@@ -146,7 +146,8 @@ def plan(store):
     if history and history[-1]['day']>day:return
     if any(h['day']==day and (not extra or h.get('extra')) for h in history):return
     config,=[r for r in store.rows_in_folder if r.get('appProperties',{}).get('plan')=='en01']
-    cfg=store.read(config)
+    from cycle import effective
+    cfg=effective(store,"sinapsis",config,history) if os.getenv("CYCLE") else store.read(config)
     job=choose(cfg,history,day)
     if job:
         require(len(job['gaps'])==4 and max(job['gaps'])>0)

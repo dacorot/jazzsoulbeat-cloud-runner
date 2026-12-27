@@ -1,70 +1,8 @@
 """Scheduled preflight, without any API keys other than the existing Drive host."""
 import datetime as dt
-import hashlib
-import json
-import os
-from urllib.request import Request, urlopen
 
 from queue_refill import prepare, require
 from recovery import decide
-
-
-def refill(channel, cfg, jobs, bank):
-    _, status = prepare(channel, cfg, jobs)
-    story = channel == 'tales'
-    rows = cfg if story else cfg['lessons']
-    key = (lambda x:x[1]) if story else (lambda x:x['key'])
-    used = {key(x) for x in rows}
-    available = [x for x in bank if key(x) not in used]
-    n = status['requested']
-    require(len(available) >= n, 'reserve exhausted')
-    updated, result = prepare(channel, cfg, jobs, available[:n])
-    require(prepare(channel, updated, jobs)[1]['requested'] == 0, 'replay')
-    if len(available)-n < 4:
-        print('::warning::Private reserve below four scripts')
-    print('Queue verified',result['available_before'],result['available_after'])
-    return updated
-
-
-def renew(store, channel, config, jobs, rows, dry):
-    folders = store.rows("'root' in parents and appProperties has { key='reserve' and value='private-v1' }")
-    folder, = folders
-    require(not folder['shared'] and not config['shared'], 'private only')
-    bank, = [r for r in store.rows("'"+folder['id']+"' in parents")
-             if r.get('appProperties',{}).get('bank') == channel]
-    require(not bank['shared'], 'private only')
-    url = 'https://www.googleapis.com/drive/v3/files/'+config['id']
-    with urlopen(Request(url+'?alt=media', headers=store.headers),timeout=45) as res:
-        old, tag = res.read(),res.headers.get('ETag')
-    if not tag:
-        with urlopen(Request(url+'?fields=id,sha256Checksum', headers=store.headers),timeout=45) as res:
-            tag = res.headers.get('ETag')
-            require(json.load(res)['sha256Checksum']==config['sha256Checksum'], 'metadata race')
-    require(hashlib.sha256(old).hexdigest()==config['sha256Checksum'], 'stale plan')
-    cfg = json.loads(old)
-    pool = store.read(bank)
-    updated = refill(channel, cfg, jobs, pool)
-    if dry:
-        # Simulate depletion on a copy, never write a test plan.
-        items = cfg if channel=='tales' else cfg['lessons']
-        mock = [dict(ref=x[1]) if channel=='tales' else dict(key=x['key']) for x in items[:-8]]
-        require(refill(channel,cfg,mock,pool)!=cfg, 'empty rehearsal')
-        print('Conditional write available',bool(tag))
-        return
-    if updated == cfg:
-        return
-    require(tag and not tag.startswith('W/'), 'no conditional update')
-    def snapshot(group):
-        return sorted((r['id'],r.get('sha256Checksum'),r['shared']) for r in group)
-    require(snapshot(rows)==snapshot(store.rows("'"+store.parent+"' in parents")), 'inventory changed')
-    payload = json.dumps(updated,ensure_ascii=False).encode()
-    headers = dict(store.headers, **{'If-Match':tag,'Content-Type':'application/json'})
-    target = url.replace('/drive/v3/', '/upload/drive/v3/')+'?uploadType=media'
-    with urlopen(Request(target,payload,headers,method='PATCH'),timeout=45) as res:
-        require(json.load(res)['id']==config['id'], 'wrong plan')
-    fresh = store.get('files/'+config['id'],fields=store.fields)
-    require(not fresh['shared'] and fresh['sha256Checksum']==hashlib.sha256(payload).hexdigest()
-            and store.read(fresh)==updated, 'readback')
 
 
 def allow(store, rows, story, mode):
@@ -84,10 +22,59 @@ def allow(store, rows, story, mode):
     print('Delivery check',state)
     require(state in ('RECOVER','RESUME','WAIT','COVERED'), 'inventory blocked')
     if mode in ('renew','audit'):
-        renew(store,channel,config,jobs,rows,mode=='audit')
+        effective(store,channel,config,jobs,True)
         return False
     require(mode in ('primary','retry'), 'unexpected event')
     if mode=='retry' and not 18<=now.hour<=22:
         print('::warning::Outside recovery window')
         return False
     return state in ('RECOVER','RESUME')
+
+def project(channel, cfg, jobs, pool):
+    """Replay the virtual queue from immutable rows and the reservation ledger."""
+    story = channel == 'tales'
+    rows = cfg if story else cfg['lessons']
+    key = (lambda x:x[1]) if story else (lambda x:x['key'])
+    known = {key(row) for row in rows}
+    pending = len(rows)-sum(story or j['key'].startswith('lesson@') for j in jobs)
+    extra = [x for x in pool if key(x) not in known]
+    # First activation at nine left. Keep each block visible in later runs.
+    count = min(len(extra), max(0, ((12-pending)//3)*3))
+    combined = rows+extra[:count]
+    updated = combined if story else dict(cfg,lessons=combined)
+    _, stats = prepare(channel,updated,jobs)
+    if stats['available_before'] < 10:
+        print('::warning::Low queue, more reviewed scripts required')
+    return updated,stats['available_before']
+
+
+def reserve(store,channel):
+    folders = store.rows("'root' in parents and appProperties has { key='reserve' and value='private-v1' }")
+    folder, = folders
+    require(not folder['shared'], 'private only')
+    bank, = [r for r in store.rows("'"+folder['id']+"' in parents")
+             if r.get('appProperties',{}).get('bank') == channel]
+    require(not bank['shared'], 'private only')
+    return store.read(bank)
+
+
+def effective(store,channel,config,jobs,force=False):
+    require(not config['shared'],'private only')
+    cfg = store.read(config)
+    story = channel=='tales'
+    rows = cfg if story else cfg['lessons']
+    need = len(rows)-sum(story or j['key'].startswith('lesson@') for j in jobs)<10
+    pool = reserve(store,channel) if need or force else []
+    if pool:
+        # Validate the complete reserve independently of today's consumption.
+        require(3<=len(pool)<=12,'unexpected reserve size')
+        mock = [dict(ref=x[1]) if story else dict(key=x['key']) for x in rows[:len(rows)-12+len(pool)]]
+        prepare(channel,cfg,mock,pool)
+    effective_cfg,n = project(channel,cfg,jobs,pool)
+    print('Available',n)
+    if force:
+        mock = [dict(ref=x[1]) if story else dict(key=x['key']) for x in rows[:-9]]
+        trial = project(channel,cfg,mock,pool)
+        require(trial[1]==12 and trial==project(channel,cfg,mock,pool),'refill replay')
+        print('Verified 9 -> 12 -> unchanged')
+    return effective_cfg
