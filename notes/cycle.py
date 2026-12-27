@@ -1,12 +1,17 @@
 """Scheduled preflight, without any API keys other than the existing Drive host."""
 import datetime as dt
 
+BANK_DIGESTS = {
+    "sinapsis": "3d4be9e6c6d3bbadb9ecdbabd5743fda6b9317bb130614c0900957775f264e42",
+    "tales": "5355d980b2738665b1748863972b7ae248b10d4ac7f6f5ac34ceb277a10d4f6c",
+}
+
 from queue_refill import prepare, require
 from recovery import decide
 
 
 def allow(store, rows, story, mode):
-    if not mode:
+    if not mode or mode=='manual':
         return True
     channel = 'tales' if story else 'sinapsis'
     config, = [r for r in rows if r.get('appProperties',{}).get('plan')==('story1' if story else 'en01')]
@@ -55,7 +60,10 @@ def reserve(store,channel):
     bank, = [r for r in store.rows("'"+folder['id']+"' in parents")
              if r.get('appProperties',{}).get('bank') == channel]
     require(not bank['shared'], 'private only')
-    return store.read(bank)
+    import hashlib, json
+    data = store.read(bank)
+    require(hashlib.sha256(json.dumps(data,ensure_ascii=False).encode()).hexdigest()==BANK_DIGESTS[channel], 'reserve changed')
+    return data
 
 
 def effective(store,channel,config,jobs,force=False):

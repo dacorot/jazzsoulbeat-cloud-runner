@@ -22,3 +22,14 @@ class Cycle(unittest.TestCase):
             files=[dict(id=k,title=t,size=100,created_time=job['day']) for k,t in [('s','test.srt'),('m','test.mp4')]]
             for data,expected in [(files,'COVERED'),(files[1:],'RESUME'),(files[:1],'HOLD_ORPHAN_SRT'),([], 'RESUME')]:
                 self.assertEqual(decide(channel,date(2026,12,29),[job],data,complete=True,active=True,busy=False,attempted=False),expected)
+
+    def test_retry_limits(self):
+        from retry_guard import clear
+        from datetime import datetime
+        day = datetime(2026,12,31,19)
+        def earlier(d):
+            return dict(id=d,created_at='2026-12-'+str(d),status='completed',conclusion='success',event='schedule',display_title='Scheduled recovery')
+        self.assertTrue(clear([earlier(28)],'31',day))
+        self.assertFalse(clear([earlier(31)],'99',day))
+        self.assertFalse(clear([earlier(28),earlier(29),earlier(30)],'31',day))
+        self.assertFalse(clear([dict(earlier(28),conclusion='cancelled')],'31',day))
