@@ -7,8 +7,16 @@ BANK_DIGESTS = {
 }
 
 from queue_refill import prepare, require
-from recovery import decide
+from recovery import SLOTS, decide
 from delivery_pair import verify_completed
+
+
+def retry_window(channel, now):
+    """Accept a delayed evening timer only through the following 05:59 UTC."""
+    if 6 <= now.hour < 18:
+        return False
+    origin = now.date() - dt.timedelta(days=int(now.hour < 6))
+    return origin.weekday() in (*SLOTS[channel], 5)
 
 
 def allow(store, rows, story, mode):
@@ -32,7 +40,7 @@ def allow(store, rows, story, mode):
         effective(store,channel,config,jobs,True)
         return False
     require(mode in ('primary','retry'), 'unexpected event')
-    if mode=='retry' and not 18<=now.hour<=22:
+    if mode=='retry' and not retry_window(channel, now):
         print('::warning::Outside recovery window')
         return False
     return state in ('RECOVER','RESUME')

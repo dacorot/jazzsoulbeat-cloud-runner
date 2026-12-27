@@ -54,27 +54,39 @@ class Cycle(unittest.TestCase):
         from delivery_pair import binding, digest
         import zlib,base64
         for story in (False,True):
-            job = dict(day='2026-12-29', ref='reference',key='lesson@test',lines=['test'],ids=['sub.srt','film.mp4'])
+            job = dict(day='2026-12-29' if story else '2026-12-28', ref='reference',key='lesson@test',lines=['test'],ids=['sub.srt','film.mp4'])
             def row(uid,props,sha=''):
                 return dict(id=uid,name=uid,createdTime=job['day'],size=10,appProperties=props,sha256Checksum=sha)
             rows=[row('cfg',dict(plan='story1' if story else 'en01')),
                   row('job',dict(kind='reservation') if story else dict(series='charts1',part='job'))]
             class Reader:
                 def read(self,r):return job
-            def allowed(hour,day=29):
+            def allowed(hour,day=28+int(story)):
                 with patch.object(cycle.dt,'datetime') as clock:
                     clock.now.return_value=datetime(2026,12,day,hour,tzinfo=timezone.utc)
                     return cycle.allow(Reader(),rows,story,'retry')
-            self.assertFalse(allowed(23))
+            self.assertFalse(allowed(17))
+            self.assertTrue(allowed(23))
             self.assertTrue(allowed(20))
             body=b'original captions'
             props=dict(series='story1' if story else 'charts1',part='mp4',captionId='sub.srt',chunks='1',
                        c0=base64.b64encode(zlib.compress(body)).decode(),pair=binding(job,digest(b'video'),body))
             rows.append(row('film.mp4',props,digest(b'video')))
-            self.assertTrue(allowed(20,30))
+            self.assertTrue(allowed(1,29+int(story)))
             rows.append(row('sub.srt',dict(part='srt'),digest(body)))
-            self.assertFalse(allowed(20,30))
+            self.assertFalse(allowed(1,29+int(story)))
             for r in rows[-2:]:
                 with patch.dict(r,sha256Checksum='0'*64):
                     with self.assertRaises(ValueError):
-                        allowed(20,30)
+                        allowed(1,29+int(story))
+
+    def test_scheduled_delay_and_week_boundary(self):
+        from datetime import datetime
+        from cycle import retry_window
+        for channel,stamp in [('sinapsis','2026-12-29T00:58'),('tales','2026-12-30T01:10'),
+                              ('sinapsis','2027-01-01T00:58'),('tales','2027-01-02T01:10')]:
+            self.assertTrue(retry_window(channel,datetime.fromisoformat(stamp)))
+        for channel in ('sinapsis','tales'):
+            self.assertTrue(retry_window(channel,datetime(2027,1,3,5,59)))
+            self.assertFalse(retry_window(channel,datetime(2027,1,3,6)))
+            self.assertFalse(retry_window(channel,datetime(2027,1,4,1)))
