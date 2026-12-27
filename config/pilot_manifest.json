@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scope": "private-review-pilot",
+  "budget_usd": 0,
+  "privacy": "private",
+  "tracks": [],
+  "scene": null,
+  "slots": {"tracks": 3, "scenes": 1}
+}

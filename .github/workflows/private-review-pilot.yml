@@ -1,0 +1,77 @@
+name: Jazz Soul Beat bounded private review pilot
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Review in private Drive or upload the exact, separately approved pilot to YouTube
+        type: choice
+        options: [review, upload_private]
+        required: true
+        default: review
+      manifest_sha256:
+        description: SHA-256 of the private approved manifest (never paste a Drive ID or token)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: jsb-single-private-pilot
+  cancel-in-progress: false
+jobs:
+  static_and_unit:
+    uses: ./.github/workflows/reusable-private-agent.yml
+  pilot:
+    needs: static_and_unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: jsb-pilot-private
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check zero-cost and exact protected approval before checkout
+        id: verify
+        env:
+          JSB_FREE_PILOT_ENABLED: ${{ vars.JSB_FREE_PILOT_ENABLED }}
+          JSB_APPROVED_MANIFEST_SHA256: ${{ vars.JSB_APPROVED_MANIFEST_SHA256 }}
+          PILOT_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from guardrails_check import runtime
+          runtime(os.environ)
+          d=json.loads(Path("config/private_agent_release.json").read_text())
+          assert d["repository"]=="dacorot/jazzsoulbeat-agent" and re.fullmatch(r"[0-9a-f]{40}",d["sha"])
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("agent_sha="+d["sha"]+"\n")
+          PY
+      - name: Check out exactly the reviewed private revision, without running its production commands
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: ${{ steps.verify.outputs.agent_sha }}
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          path: pinned-private-agent
+          persist-credentials: false
+      - name: Install bounded public runtime dependencies
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          command -v ffprobe >/dev/null
+          python3 -m pip install --quiet -r config/pilot-requirements.txt
+      - name: Run bounded review or exact private upload
+        env:
+          JSB_FREE_PILOT_ENABLED: ${{ vars.JSB_FREE_PILOT_ENABLED }}
+          JSB_APPROVED_MANIFEST_SHA256: ${{ vars.JSB_APPROVED_MANIFEST_SHA256 }}
+          JSB_APPROVED_VIDEO_SHA256: ${{ vars.JSB_APPROVED_VIDEO_SHA256 }}
+          PILOT_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          PILOT_ACTION: ${{ inputs.action }}
+          PILOT_MANIFEST_DRIVE_ID: ${{ secrets.PILOT_MANIFEST_DRIVE_ID }}
+          PILOT_INBOX_FOLDER: ${{ secrets.PILOT_INBOX_FOLDER }}
+          PILOT_STATE_FOLDER: ${{ secrets.PILOT_STATE_FOLDER }}
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          PILOT_AGENT_CHECKOUT: pinned-private-agent
+        run: python3 scripts/run_private_review_pilot.py "$PILOT_ACTION"
