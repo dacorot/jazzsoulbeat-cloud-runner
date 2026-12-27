@@ -9,18 +9,20 @@ def stamp(t):
     ms=round(t*1000)
     return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
 from speech import engine,speak
+from phrasing import groups, timed, wrap
 tts=engine()
 pcm=b''; cues=[]
 for line in j['lines']:
     for phrase in re.split(r'(?<=[.?]) ',line):
         speak(tts,phrase)
         start=len(pcm)/48000
-        with wave.open('line.wav') as a:pcm+=a.readframes(a.getnframes())+bytes(14400 if phrase.endswith('?') else 9200)
-        end=len(pcm)/48000
-        words=phrase.split();n=math.ceil(len(words)/6)
-        for k in range(n):
-            lo=round(len(words)*k/n);hi=round(len(words)*(k+1)/n)
-            cues.append((start+(end-start)*lo/len(words),start+(end-start)*hi/len(words),' '.join(words[lo:hi])))
+        parts=groups(phrase)
+        with wave.open('line.wav') as a:
+            pcm+=a.readframes(a.getnframes())
+        pause=0.36 if phrase.endswith('?') else 0.24
+        end=max(len(pcm)/48000+pause, start+sum(map(len,parts))/19)
+        pcm+=bytes(2*round((end-len(pcm)/48000)*24000))
+        cues.extend(timed(parts,start,len(pcm)/48000))
 duration=len(pcm)/48000
 if not 25<=duration<=90:raise ValueError()
 with wave.open('voice.wav','wb') as a:
@@ -69,11 +71,36 @@ def landscape(k):
             p.ellipse((x-12,533,x+12,560),'#0b1023')
             p.polygon([(x-11,555),(x+10,555),(x+24,648),(x-25,648)],'#0b1023')
             p.line((x-10,567,x-19,637),'#ce8859',3)
+    if j['ref'].startswith('Luke 15:1'):
+        # Distant ridges and grazing terraces. The flock disperses during the search.
+        for y,color in [(534,'#486868'),(588,'#274854'),(644,'#173041')]:
+            p.polygon([(0,700)]+[(x,y+int(22*math.sin(x/98+y))) for x in range(0,541,10)]+[(540,700)],color)
+        flock=[(80,586),(160,574),(230,610),(116,650),(343,633),(434,650),(465,569)]
+        for x,y in (flock if k in (0,4) else [(416,601)] if k>=2 else []):
+            for dx in (-11,10):
+                p.line((x+dx,y,x+dx,y+21),ink,4)
+            p.ellipse((x-25,y-16,x+23,y+13),'#ffe7bc')
+            p.ellipse((x+12,y-15,x+31,y+4),ink)
+            p.ellipse((x+22,y-10,x+24,y-8),gold)
+        x=[273,204,344,365,291][k]
+        p.ellipse((x-11,487,x+11,512),ink)
+        p.polygon([(x-10,508),(x+9,508),(x+25,593),(x-24,593)],ink)
+        p.line((x+29,505,x+29,596),gold,3)
+        p.arc((x+16,498,x+29,512),180,360,gold,3)
+    elif j['ref'].startswith('Ruth '):
+        for side in (0,1):
+            for n in range(20+12*k):
+                x=rng.randrange(0,184)
+                if side:x=540-x
+                y=rng.randrange(620,695)
+                tip=x+int(12*math.sin(n+k))
+                p.line((x,y+28,tip,y-16),'#be7947',2)
+                p.ellipse((tip-2,y-24,tip+2,y-13),gold)
     p.rectangle((0,695,540,960),ink)
     return im
 scenes=[landscape(i) for i in range(5)]
 fps=15
-proc=sp.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r',str(fps),'-i','-','-i','voice.wav','-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-af','loudnorm=I=-16:TP=-1.5:LRA=10','-ar','48000','-c:a','aac','-b:a','96k','-metadata:s:a:0','language=eng','-movflags','+faststart','draft.mp4'],stdin=sp.PIPE)
+proc=sp.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r',str(fps),'-i','-','-i','voice.wav','-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-af','loudnorm=I=-16:TP=-2.2:LRA=10,alimiter=limit=0.69:level=0:latency=1','-ar','48000','-c:a','aac','-b:a','96k','-metadata:s:a:0','language=eng','-movflags','+faststart','draft.mp4'],stdin=sp.PIPE)
 for f in range(math.ceil(duration*fps)):
     t=f/fps
     phase=t*5/duration
@@ -84,11 +111,7 @@ for f in range(math.ceil(duration*fps)):
     label(270,149,j['name'],32 if len(j['name'])<22 else 26)
     label(270,203,j['ref'],20,gold)
     caption=next(c for s,e,c in cues if e>t)
-    lines=['']
-    for w in caption.split():
-        s=(lines[-1]+' '+w).strip()
-        if d.textlength(s,font=fonts[26])>444:lines.append(w)
-        else:lines[-1]=s
+    lines=wrap(caption,lambda text:d.textlength(text,font=fonts[26]))
     for idx,line in enumerate(lines):label(270,766+(idx-(len(lines)-1)/2)*37,line,26)
     d.line((49,865,491,865),'#334561',4);d.line((49,865,49+442*t/duration,865),mint,4)
     proc.stdin.write(im.tobytes())
