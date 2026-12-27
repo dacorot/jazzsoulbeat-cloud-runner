@@ -18,6 +18,8 @@ def main(mode):
     if mode=='setup':
         if not rows:s.put('episodes.json',b'[]','application/json',dict(plan='story1'),ids(1)[0])
         return
+    from cycle import allow
+    if mode=='plan' and not allow(s,rows,True,os.getenv('CYCLE')):return
     run(s,rows,ids,mode)
 def run(s,rows,ids,mode):
     def props(r):return r.get('appProperties',{})

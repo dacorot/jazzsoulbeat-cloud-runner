@@ -30,7 +30,7 @@ def private(item):
     require(other['role']=='reader' and other['type']=='user' and reader_ok(other.get('emailAddress','')))
 
 class Store:
-    fields='id,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
+    fields='id,name,size,createdTime,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
     def __init__(self,auth_only=False):
         cfg=json.loads(os.environ['DRIVE_TOKEN_JSON'])
         form={k:cfg[k] for k in ('client_id','client_secret','refresh_token')}
@@ -162,6 +162,8 @@ def main():
         store.sync_readers()
         print('Reader permissions checked')
     elif sys.argv[1]=='plan':
+        from cycle import allow
+        if not allow(store,store.rows_in_folder,False,os.getenv('CYCLE')):return
         store.sync_readers()
         job=plan(store)
         if job:
