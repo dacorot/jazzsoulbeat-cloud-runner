@@ -1,14 +1,20 @@
 name: Isolated delivery recovery
 on:
+  workflow_dispatch:
   schedule:
     - cron: '7 0 * * 0'
+    - cron: '37 5,13 * * 0'
+    - cron: '37 5 * * 1-6'
+concurrency:
+  group: isolated-delivery-regression
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   recovery:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -17,7 +23,7 @@ jobs:
       - name: Verify recovery without channel credentials
         working-directory: notes
         run: |
-          sha256sum delivery_pair.py storage.py story_store.py test_pair.py
+          sha256sum delivery_pair.py storage.py story_store.py test_pair.py recovery.py cycle.py retry_guard.py test_cycle.py
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           export PAIR_FIXTURE="$RUNNER_TEMP/pair"
@@ -27,3 +33,34 @@ jobs:
             printf "1\n00:00:00,000 --> 00:00:01,000\n%s\n" "$series" > "$PAIR_FIXTURE/$series/srt"
           done
           python3 -m unittest -v test_pair test_storage test_cycle
+
+  reserve:
+    needs: recovery
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [chart, story]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8d7ad1497c291cffdf24add1c77b9e77e8bbc4eb
+          persist-credentials: false
+          sparse-checkout: notes
+      - name: Reconcile private inventory without rendering
+        if: (matrix.channel == 'chart' && vars.PAUSE_CHARTS != '1') || (matrix.channel == 'story' && vars.PAUSE_STORIES != '1')
+        working-directory: notes
+        env:
+          CHANNEL: ${{ matrix.channel }}
+          CYCLE: audit
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: |
+          set -eu
+          case "$CHANNEL" in
+            chart) /usr/bin/python3 storage.py plan ;;
+            story) /usr/bin/python3 story_store.py plan ;;
+            *) exit 1 ;;
+          esac
+          test ! -e job.json
