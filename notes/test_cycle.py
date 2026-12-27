@@ -33,3 +33,16 @@ class Cycle(unittest.TestCase):
         self.assertFalse(clear([earlier(31)],'99',day))
         self.assertFalse(clear([earlier(28),earlier(29),earlier(30)],'31',day))
         self.assertFalse(clear([dict(earlier(28),conclusion='cancelled')],'31',day))
+
+    def test_weekly_filter_and_incomplete_history(self):
+        from retry_guard import weekly_query, verified_page
+        from urllib.parse import parse_qs
+        from datetime import datetime
+        now = datetime(2027,1,3,19)
+        self.assertEqual(parse_qs(weekly_query(now))['created'],['>=2026-12-28'])
+        self.assertEqual(parse_qs(weekly_query(datetime(2027,1,4)))['created'],['>=2027-01-04'])
+        page = dict(total_count=1, workflow_runs=[dict(id=42)])
+        self.assertTrue(verified_page(page,'42',now))
+        self.assertFalse(verified_page(page,'41',now))
+        self.assertFalse(verified_page(dict(page,total_count=101),'42',now))
+        self.assertFalse(verified_page(dict(total_count=2,workflow_runs=[dict(id=42)]*2),'42',now))
