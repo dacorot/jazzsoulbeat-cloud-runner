@@ -1,0 +1,34 @@
+name: Initialize private queue reserve
+on:
+  push:
+    branches: [qa/native-queues-1227]
+    paths: [.github/workflows/qa-bank.yml]
+permissions:
+  contents: read
+jobs:
+  initialize:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && !github.event.repository.private && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: edd77ff1e1f62ece5da6f9e13069c24729c061cb
+          persist-credentials: false
+          sparse-checkout: notes
+      - working-directory: notes
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: |
+          python3 - <<'PY'
+          import storage as s,json
+          store=s.Store(auth_only=True)
+          query="'root' in parents and appProperties has { key='reserve' and value='private-v1' }"
+          assert not store.rows(query)
+          meta=dict(name='Multicanal - Reserva privada 1227',mimeType='application/vnd.google-apps.folder',appProperties=dict(reserve='private-v1'))
+          folder=s.call('https://www.googleapis.com/drive/v3/files?fields=id,ownedByMe,shared',json.dumps(meta).encode(),dict(store.headers,**{'Content-Type':'application/json'}))
+          assert folder['ownedByMe'] and not folder['shared']
+          store.parent=folder['id']
+          for channel,uid in zip(('sinapsis','tales'),store.get('files/generateIds',count=2)['ids']):
+              store.put(channel+'.json',b'[]','application/json',dict(bank=channel),uid)
+          PY
