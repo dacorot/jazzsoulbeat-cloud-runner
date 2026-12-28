@@ -6,14 +6,14 @@ on:
 permissions: {}
 jobs:
   check:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '31bfafecd60c19390611ed48275bb2a1e4810b9a' && github.run_attempt == 1
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '719f7b500aca23049a9b8f3dcd576b9122ba998a' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: 20987378cbf87a61c0b15cdcb82a062ee909ccec
+          ref: cd6a7174cd623d79def79aa2a1447df20b829e02
           ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
           persist-credentials: false
       - name: Check private recipient and send once
@@ -26,7 +26,7 @@ jobs:
           import json, os, sys, urllib.request, urllib.error, datetime
           from zoneinfo import ZoneInfo
           now = datetime.datetime.now(ZoneInfo("America/Bogota"))
-          if now.date().isoformat() != "2026-12-27" or now.hour < 20:
+          if now.date().isoformat() != "2026-12-28":
               sys.exit("Outside test window")
           token, chat, owner = (os.environ[k].strip() for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "OWNER"))
           if not token: sys.exit("Missing bot configuration")
@@ -51,17 +51,17 @@ jobs:
           from pathlib import Path
           archive=Path("batch.zip")
           digest=hashlib.sha256(archive.read_bytes()).hexdigest()
-          if digest!="e0b96c597ee0159a9f9dbc09b3a529ce2474a008ef7fa00f6c19ed4a528de2d6": sys.exit("Archive mismatch")
+          if digest!="a432b22cc5e3af6f7cf97760c7b9337de97291f49d5bedfeecb7878b40124164": sys.exit("Archive mismatch")
           files=[]
           with zipfile.ZipFile(archive) as z:
-              for n in range(1,6):
+              for n in range(1,4):
                   prefix=f"GEN-{n:03}/"
                   video=z.read(prefix+"cut.mp4")
                   receipt=json.loads(z.read(prefix+"receipt.json"))
                   if not (0<len(video)<50000000 and receipt["technical"]=="PASS" and receipt["policy"]=="PRIVATE_ONLY" and hashlib.sha256(video).hexdigest()==receipt["video_sha256"]): sys.exit("Invalid draft")
                   files.append(video)
           for n,video in enumerate(files,1):
-              caption=f"BORRADOR · HOLD editorial | R3 · {n}/5 | SHA-256 "+hashlib.sha256(video).hexdigest()
+              caption=f"{chr(64+n)} · The First Light · English voice test {n}/3 · BORRADOR · HOLD editorial | SHA-256 "+hashlib.sha256(video).hexdigest()
               Path("cut.mp4").write_bytes(video)
               args=["curl","-s","--max-time","70","-F","chat_id="+chat,"-F","protect_content=true","-F","supports_streaming=true","-F","caption="+caption,"-F","video=@cut.mp4;type=video/mp4","https://api.telegram.org/bot"+token+"/sendVideo"]
               try:
@@ -69,7 +69,7 @@ jobs:
                   if not reply.get("ok"):sys.exit("Rejected "+str(reply.get("error_code")))
                   msg=reply["result"]
                   if msg["chat"]["id"]!=int(owner) or msg["chat"]["type"]!="private" or not msg["message_id"] or not msg["video"]["file_id"] or msg["caption"]!=caption:sys.exit("Receipt mismatch")
-                  print(f"Private MP4 accepted {n}/5",flush=True)
+                  print(f"Private MP4 accepted {n}/3",flush=True)
               except Exception:sys.exit("Uncertain delivery")
               finally:Path("cut.mp4").unlink(missing_ok=True)
               time.sleep(1.15)
