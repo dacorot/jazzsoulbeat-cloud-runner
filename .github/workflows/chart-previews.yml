@@ -1,6 +1,10 @@
 name: Private chart previews
-run-name: ${{ github.event.schedule == '17 18 * * 1,4,6' && 'Scheduled recovery' || github.event.schedule == '17 2 * * 0' && 'Private reserve check' || github.workflow }}
+run-name: ${{ github.event_name == 'workflow_run' && 'Audit recovery' || github.event.schedule == '17 18 * * 1,4,6' && 'Scheduled recovery' || github.event.schedule == '17 2 * * 0' && 'Private reserve check' || github.workflow }}
 on:
+  workflow_run:
+    workflows: ['Isolated delivery recovery']
+    branches: [main]
+    types: [completed]
   schedule:
     - cron: '17 18 * * 1,4,6'
     - cron: '17 2 * * 0'
@@ -19,7 +23,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   chart:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false && vars.PAUSE_CHARTS != '1' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.event.repository.private == false &&
+      vars.PAUSE_CHARTS != '1' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.head_sha == github.sha &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.path == '.github/workflows/pair-regression.yml'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -28,7 +39,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: notes
       - name: Check retry limits
-        if: github.event.schedule == '17 18 * * 1,4,6'
+        id: guard
+        if: github.event_name == 'workflow_run' || github.event.schedule == '17 18 * * 1,4,6'
         working-directory: notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,11 +49,12 @@ jobs:
           test "$GITHUB_RUN_ATTEMPT" = 1
           /usr/bin/python3 retry_guard.py
       - name: Select or resume
+        if: steps.guard.outputs.hold != 'yes'
         id: plan
         working-directory: notes
         env:
           EXTRA_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.extra || false }}
-          CYCLE: ${{ github.event.schedule == '17 18 * * 1,4,6' && 'retry' || github.event.schedule == '17 2 * * 0' && 'renew' || github.event_name == 'schedule' && 'primary' || 'manual' }}
+          CYCLE: ${{ github.event_name == 'workflow_run' && 'catchup' || github.event.schedule == '17 18 * * 1,4,6' && 'retry' || github.event.schedule == '17 2 * * 0' && 'renew' || github.event_name == 'schedule' && 'primary' || 'manual' }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: /usr/bin/python3 storage.py plan
       - name: Read pinned private artwork

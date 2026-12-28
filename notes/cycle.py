@@ -39,7 +39,10 @@ def allow(store, rows, story, mode):
     if mode in ('renew','audit'):
         effective(store,channel,config,jobs,True)
         return False
-    require(mode in ('primary','retry'), 'unexpected event')
+    require(mode in ('primary','retry','catchup'), 'unexpected event')
+    if mode=='catchup':
+        require(not story,'wrong producer')
+        if now.weekday() not in (1,4) or now.hour < 5:return False
     if mode=='retry' and not retry_window(channel, now):
         print('::warning::Outside recovery window')
         return False

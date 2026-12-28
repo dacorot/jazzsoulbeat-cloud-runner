@@ -90,3 +90,41 @@ class Cycle(unittest.TestCase):
             self.assertTrue(retry_window(channel,datetime(2027,1,3,5,59)))
             self.assertFalse(retry_window(channel,datetime(2027,1,3,6)))
             self.assertFalse(retry_window(channel,datetime(2027,1,4,1)))
+
+class AuditRecovery(unittest.TestCase):
+    def test_gate(self):
+        from retry_guard import audit_retry
+        from datetime import datetime
+        current=dict(id=8,event='workflow_run',status='in_progress',created_at='2026-12-29T12:00:00Z')
+        def ok(day,*prior):
+            return audit_retry(dict(total_count=1+len(prior),workflow_runs=[current,*prior]),'8',datetime.fromisoformat(day))
+        tue='2026-12-29T12:00'
+        self.assertTrue(ok(tue))
+        self.assertTrue(ok('2026-12-29T05:37'))
+        self.assertTrue(ok('2027-01-01T05:37'))
+        self.assertFalse(ok('2026-12-28T21:00'))
+        self.assertFalse(ok('2026-12-29T04:59'))
+        self.assertFalse(ok(tue,dict(current,id=7,event='schedule')))
+        self.assertFalse(ok(tue,dict(current,id=7,status='completed',conclusion='success',display_title='Audit recovery')))
+        self.assertFalse(ok(tue,dict(current,id=7,event='workflow_dispatch',status='completed',conclusion='success')))
+    def test_repeat(self):
+        from datetime import datetime,timezone
+        from unittest.mock import patch
+        import cycle
+        job=dict(day='2026-12-27',key='lesson@one',lines=['a'],ids=['s','v'])
+        class Reader:
+            def read(self,r):return job
+        def row(uid,p,day='2026-12-27'):
+            return dict(id=uid,name=uid,size=50,createdTime=day,appProperties=p)
+        rows=[row('cfg',dict(plan='en01')),row('job',dict(series='charts1',part='job')),row('s.srt',{}),row('v.mp4',{})]
+        job['ids']=['s.srt','v.mp4']
+        with patch.object(cycle.dt,'datetime') as clock:
+            clock.now.return_value=datetime(2026,12,29,13,tzinfo=timezone.utc)
+            self.assertTrue(cycle.allow(Reader(),rows,False,'catchup'))
+            job['day']='2026-12-28'
+            rows.pop()
+            rows.pop()
+            self.assertTrue(cycle.allow(Reader(),rows,False,'catchup'))
+            rows.extend([row('s.srt',{},job['day']),row('v.mp4',{},job['day'])])
+            for mode in ('catchup','primary'):
+                self.assertFalse(cycle.allow(Reader(),rows,False,mode))
