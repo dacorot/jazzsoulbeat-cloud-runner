@@ -1,0 +1,51 @@
+name: Private notification check
+on:
+  push:
+    branches: [ops/private-notice-once]
+    paths: [.github/workflows/private-notice-once.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check private recipient and send once
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_CHAT_ID }}
+          OWNER: ${{ secrets.JAZZ_SOUL_BEAT_TELEGRAM_REVIEWER_ID }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error, datetime
+          from zoneinfo import ZoneInfo
+          now = datetime.datetime.now(ZoneInfo("America/Bogota"))
+          if now.date().isoformat() != "2026-12-27" or now.hour < 20:
+              sys.exit("Outside test window")
+          token, chat, owner = (os.environ[k].strip() for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "OWNER"))
+          if not token: sys.exit("Missing bot configuration")
+          if not chat: sys.exit("Missing destination")
+          if not chat.isdecimal() or chat != owner or int(chat) <= 0: sys.exit("Private reviewer mismatch")
+          def call(method, data):
+              request=urllib.request.Request("https://api.telegram.org/bot"+token+"/"+method,
+                  json.dumps(data).encode(),headers={"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(request,timeout=25) as response:
+                      return json.load(response)["result"]
+              except urllib.error.HTTPError as exc:
+                  if exc.code in (401,404): sys.exit("Token rejected")
+                  if exc.code==403: sys.exit("Bot blocked or inaccessible")
+                  if exc.code==400: sys.exit("Destination inaccessible or bot not started")
+                  sys.exit("API request rejected")
+              except Exception: sys.exit("Transport uncertain, check before retrying")
+          call("getMe",{})
+          target=call("getChat",{"chat_id":int(chat)})
+          if target.get("type")!="private" or str(target.get("id"))!=owner: sys.exit("Reviewer mismatch")
+          text=("Prueba de conexión · Cierre del día\n"
+                "1. Lote privado en revisión.\n2. Montajes en control de calidad.\n"
+                "3. Programación nueva en pausa.\n4. Manual en preparación.\n5. Seguimiento en GitHub.\n"
+                "En una sola sesión, autoriza el acceso oficial a YouTube, TikTok e Instagram profesional para los canales. "
+                "No envíes contraseñas ni códigos. La publicación requiere aprobación por SHA.")
+          msg=call("sendMessage",{"chat_id":int(chat),"text":text,"protect_content":True})
+          if not msg.get("message_id") or msg.get("chat",{}).get("id")!=int(owner):sys.exit("Unverified receipt")
+          print("Private test accepted by Telegram")
