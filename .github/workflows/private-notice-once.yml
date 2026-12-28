@@ -6,10 +6,16 @@ on:
 permissions: {}
 jobs:
   check:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '41af65a61170e0f5e0024d5afc07811ef82cdfc3' && github.run_attempt == 1
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '4c7133da56dd9685964e021e17be96ec918e4883' && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: 7da876f00b26487066663058e272e78117519219
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
+          persist-credentials: false
       - name: Check private recipient and send once
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -41,9 +47,29 @@ jobs:
           call("getMe",{})
           target=call("getChat",{"chat_id":int(chat)})
           if target.get("type")!="private" or str(target.get("id"))!=owner: sys.exit("Reviewer mismatch")
-          text=("Tus cinco Shorts, guiones y referencias para revisión privada. Abre con tu sesión de GitHub y pulsa Download raw file. "
-                "HOLD editorial: falta revisión independiente y controles por video. Sin publicación.\n"
-                "https://github.com/dacorot/multicanal/blob/3deb353823974e721c5ca35715d8e6e3551e03c4/lotes/GEN-R2/batch.zip")
-          msg=call("sendMessage",{"chat_id":int(chat),"text":text,"protect_content":True,"link_preview_options":{"is_disabled":True}})
-          if not msg.get("message_id") or msg.get("chat",{}).get("id")!=int(owner):sys.exit("Unverified receipt")
-          print("Private link accepted by Telegram")
+          import hashlib, zipfile, time, subprocess
+          from pathlib import Path
+          archive=Path("batch.zip")
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          if digest!="17d9b48aecd41f1624e9bc986ef021d48b135ec7ca02d001f54f582bd777d4a9": sys.exit("Archive mismatch")
+          files=[]
+          with zipfile.ZipFile(archive) as z:
+              for n in range(1,6):
+                  prefix=f"GEN-{n:03}/"
+                  video=z.read(prefix+"cut.mp4")
+                  receipt=json.loads(z.read(prefix+"receipt.json"))
+                  if not (0<len(video)<50000000 and receipt["technical"]=="PASS" and receipt["policy"]=="PRIVATE_ONLY" and hashlib.sha256(video).hexdigest()==receipt["video_sha256"]): sys.exit("Invalid draft")
+                  files.append(video)
+          for n,video in enumerate(files,1):
+              caption=f"BORRADOR · HOLD editorial | R2 · {n}/5 | SHA-256 "+hashlib.sha256(video).hexdigest()
+              Path("cut.mp4").write_bytes(video)
+              args=["curl","-s","--max-time","70","-F","chat_id="+chat,"-F","protect_content=true","-F","supports_streaming=true","-F","caption="+caption,"-F","video=@cut.mp4;type=video/mp4","https://api.telegram.org/bot"+token+"/sendVideo"]
+              try:
+                  reply=json.loads(subprocess.run(args,capture_output=True).stdout)
+                  if not reply.get("ok"):sys.exit("Rejected "+str(reply.get("error_code")))
+                  msg=reply["result"]
+                  if msg["chat"]["id"]!=int(owner) or msg["chat"]["type"]!="private" or not msg["message_id"] or not msg["video"]["file_id"] or msg["caption"]!=caption:sys.exit("Receipt mismatch")
+                  print(f"Private MP4 accepted {n}/5",flush=True)
+              except Exception:sys.exit("Uncertain delivery")
+              finally:Path("cut.mp4").unlink(missing_ok=True)
+              time.sleep(1.15)
