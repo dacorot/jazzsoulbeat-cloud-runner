@@ -6,14 +6,14 @@ on:
 permissions: {}
 jobs:
   check:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '4c7133da56dd9685964e021e17be96ec918e4883' && github.run_attempt == 1
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '31bfafecd60c19390611ed48275bb2a1e4810b9a' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: dacorot/jazzsoulbeat-agent
-          ref: 7da876f00b26487066663058e272e78117519219
+          ref: 20987378cbf87a61c0b15cdcb82a062ee909ccec
           ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
           persist-credentials: false
       - name: Check private recipient and send once
@@ -51,7 +51,7 @@ jobs:
           from pathlib import Path
           archive=Path("batch.zip")
           digest=hashlib.sha256(archive.read_bytes()).hexdigest()
-          if digest!="17d9b48aecd41f1624e9bc986ef021d48b135ec7ca02d001f54f582bd777d4a9": sys.exit("Archive mismatch")
+          if digest!="e0b96c597ee0159a9f9dbc09b3a529ce2474a008ef7fa00f6c19ed4a528de2d6": sys.exit("Archive mismatch")
           files=[]
           with zipfile.ZipFile(archive) as z:
               for n in range(1,6):
@@ -61,7 +61,7 @@ jobs:
                   if not (0<len(video)<50000000 and receipt["technical"]=="PASS" and receipt["policy"]=="PRIVATE_ONLY" and hashlib.sha256(video).hexdigest()==receipt["video_sha256"]): sys.exit("Invalid draft")
                   files.append(video)
           for n,video in enumerate(files,1):
-              caption=f"BORRADOR · HOLD editorial | R2 · {n}/5 | SHA-256 "+hashlib.sha256(video).hexdigest()
+              caption=f"BORRADOR · HOLD editorial | R3 · {n}/5 | SHA-256 "+hashlib.sha256(video).hexdigest()
               Path("cut.mp4").write_bytes(video)
               args=["curl","-s","--max-time","70","-F","chat_id="+chat,"-F","protect_content=true","-F","supports_streaming=true","-F","caption="+caption,"-F","video=@cut.mp4;type=video/mp4","https://api.telegram.org/bot"+token+"/sendVideo"]
               try:
