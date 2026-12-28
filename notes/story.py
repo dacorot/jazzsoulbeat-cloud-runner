@@ -10,13 +10,17 @@ def ff(*args):
 def stamp(t):
     ms=round(t*1000)
     return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
-from speech import engine,speak
+from speech import speak
+from narrators import load,SIDS,choose
 from phrasing import groups, timed, wrap
-tts=engine()
+name=j.get('narrator') or choose(j['name']+' '+' '.join(j['lines']),[])
+sid=SIDS[name]
+tts=load('kokoro-en-v0_19')
+print('Narrator',name)
 pcm=b''; cues=[]
 for line in j['lines']:
     for phrase in re.split(r'(?<=[.?]) ',line):
-        speak(tts,phrase)
+        speak(tts,phrase,sid=sid)
         start=len(pcm)/48000
         parts=groups(phrase)
         with wave.open('line.wav') as a:

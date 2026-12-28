@@ -42,7 +42,10 @@ def run(s,rows,ids,mode):
                 return
             require(len(title)<=25 and 60<len(script.split())<=145)
             uid,*pair=ids(3)
-            job=dict(day=today,name=title,ref=ref,lines=[script],ids=pair,index=i)
+            from narrators import choose
+            history=[x['narrator'] for x in sorted(ledger,key=lambda x:x['day']) if 'narrator' in x]
+            job=dict(day=today,name=title,ref=ref,lines=[script],ids=pair,index=i,
+                     narrator=choose(title+' '+script,history))
             s.put('reservation-%02d.json'%i,json.dumps(job).encode(),'application/json',dict(kind='reservation'),uid)
         if deliver(s,rows,job,'story1', '%02d - %s'%(job['index'],job['name']), planning=True):return
         path.write_text(json.dumps(job))
