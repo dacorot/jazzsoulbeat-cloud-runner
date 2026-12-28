@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   check:
-    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.created && github.run_attempt == 1
+    if: github.repository == 'dacorot/jazzsoulbeat-cloud-runner' && github.actor_id == '105886167' && github.event.before == '41af65a61170e0f5e0024d5afc07811ef82cdfc3' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -41,11 +41,9 @@ jobs:
           call("getMe",{})
           target=call("getChat",{"chat_id":int(chat)})
           if target.get("type")!="private" or str(target.get("id"))!=owner: sys.exit("Reviewer mismatch")
-          text=("Prueba de conexión · Cierre del día\n"
-                "1. Lote privado en revisión.\n2. Montajes en control de calidad.\n"
-                "3. Programación nueva en pausa.\n4. Manual en preparación.\n5. Seguimiento en GitHub.\n"
-                "En una sola sesión, autoriza el acceso oficial a YouTube, TikTok e Instagram profesional para los canales. "
-                "No envíes contraseñas ni códigos. La publicación requiere aprobación por SHA.")
-          msg=call("sendMessage",{"chat_id":int(chat),"text":text,"protect_content":True})
+          text=("Tus cinco Shorts, guiones y referencias para revisión privada. Abre con tu sesión de GitHub y pulsa Download raw file. "
+                "HOLD editorial: falta revisión independiente y controles por video. Sin publicación.\n"
+                "https://github.com/dacorot/multicanal/blob/3deb353823974e721c5ca35715d8e6e3551e03c4/lotes/GEN-R2/batch.zip")
+          msg=call("sendMessage",{"chat_id":int(chat),"text":text,"protect_content":True,"link_preview_options":{"is_disabled":True}})
           if not msg.get("message_id") or msg.get("chat",{}).get("id")!=int(owner):sys.exit("Unverified receipt")
-          print("Private test accepted by Telegram")
+          print("Private link accepted by Telegram")
