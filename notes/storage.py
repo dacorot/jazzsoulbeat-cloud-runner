@@ -29,6 +29,17 @@ def private(item):
     other=others[0]
     require(other['role']=='reader' and other['type']=='user' and reader_ok(other.get('emailAddress','')))
 
+def private_folders(store, key, value):
+    # appProperties are private to the Drive application and survive folder moves.
+    require((key,value) in {('drafts','en01'),('drafts','story1'),('reserve','private-v1')})
+    rows=store.rows("mimeType='application/vnd.google-apps.folder' and appProperties has { key='%s' and value='%s' }"%(key,value))
+    require(len(rows)<=1)
+    for r in rows:
+        require(r['ownedByMe'] and not r['shared'] and not r['trashed']
+                and r['mimeType']=='application/vnd.google-apps.folder'
+                and r['appProperties'].get(key)==value)
+    return rows
+
 class Store:
     fields='id,name,size,createdTime,shared,ownedByMe,appProperties,md5Checksum,sha256Checksum,parents,trashed,mimeType,permissions(type,role,emailAddress)'
     def __init__(self,auth_only=False):
@@ -40,7 +51,7 @@ class Store:
         quota=self.get('about',fields='storageQuota')['storageQuota']
         require(int(quota['limit'])-int(quota['usage'])>=256*1024**2)
         if auth_only:return
-        folder,=self.rows("'root' in parents and appProperties has { key='drafts' and value='en01' }")
+        folder,=private_folders(self,'drafts','en01')
         self.parent=folder['id']
         self.rows_in_folder=self.rows("'"+self.parent+"' in parents")
     def get(self,path,**params):

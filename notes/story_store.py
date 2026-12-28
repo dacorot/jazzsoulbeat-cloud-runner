@@ -5,7 +5,8 @@ import sys,os,json,datetime
 
 def main(mode):
     s=Store(auth_only=True)
-    folders=s.rows("'root' in parents and appProperties has { key='drafts' and value='story1' }")
+    from storage import private_folders
+    folders=private_folders(s,'drafts','story1')
     if not folders and mode=='setup':
         meta=dict(name='Tales of the Bible - English previews',mimeType='application/vnd.google-apps.folder',appProperties=dict(drafts='story1'))
         folders=[call('https://www.googleapis.com/drive/v3/files?fields='+s.fields,json.dumps(meta).encode(),dict(s.headers,**{'Content-Type':'application/json'}))]

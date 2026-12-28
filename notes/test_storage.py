@@ -80,3 +80,27 @@ class ReleaseOutage(unittest.TestCase):
         with patch.object(s,'proposal',side_effect=ValueError()):
             with self.assertRaises(ValueError):
                 s.choose(cfg,[dict(key='lesson@prev',unit='seconds',day='2026-12-26')],'2026-12-28')
+
+class FolderLocation(unittest.TestCase):
+    def find(self, changes=None, copies=1):
+        from storage import private_folders
+        for key,value in [('drafts','en01'),('drafts','story1'),('reserve','private-v1')]:
+            row=dict(id='same',parents=['nested'],ownedByMe=True,shared=False,
+                     trashed=False,mimeType='application/vnd.google-apps.folder',appProperties={key:value})
+            row.update(changes or {})
+            store=Mock()
+            store.rows.return_value=[row]*copies
+            result=private_folders(store,key,value)
+            query=store.rows.call_args.args[0]
+            self.assertNotIn('parents',query)
+            self.assertIn("key='%s' and value='%s'"%(key,value),query)
+            self.assertEqual(result,[row]*copies)
+    def test_moved_and_root(self):
+        self.find()
+        self.find({'parents':['root']})
+    def test_reject_duplicates(self):
+        with self.assertRaises(ValueError):self.find(copies=2)
+    def test_fail_closed(self):
+        for change in [dict(shared=True),dict(ownedByMe=False),dict(trashed=True),
+                       dict(mimeType='text/plain'),dict(appProperties={})]:
+            with self.assertRaises(ValueError):self.find(change)

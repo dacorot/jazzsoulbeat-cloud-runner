@@ -64,7 +64,8 @@ def project(channel, cfg, jobs, pool):
 
 
 def reserve(store,channel):
-    folders = store.rows("'root' in parents and appProperties has { key='reserve' and value='private-v1' }")
+    from storage import private_folders
+    folders=private_folders(store,'reserve','private-v1')
     folder, = folders
     require(not folder['shared'], 'private only')
     bank, = [r for r in store.rows("'"+folder['id']+"' in parents")
