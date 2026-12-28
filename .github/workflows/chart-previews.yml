@@ -44,6 +44,15 @@ jobs:
           CYCLE: ${{ github.event.schedule == '17 18 * * 1,4,6' && 'retry' || github.event.schedule == '17 2 * * 0' && 'renew' || github.event_name == 'schedule' && 'primary' || 'manual' }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: /usr/bin/python3 storage.py plan
+      - name: Read pinned private artwork
+        if: steps.plan.outputs.ready == 'yes'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dacorot/jazzsoulbeat-agent
+          ref: 9470e3bba8a535d74d3b08243962551398ca4fa5
+          path: marks
+          persist-credentials: false
+          ssh-key: ${{ secrets.PRIVATE_REPO_SSH_KEY }}
       - name: Render offline
         if: steps.plan.outputs.ready == 'yes'
         working-directory: notes

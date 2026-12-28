@@ -2,6 +2,8 @@
 import json,math,subprocess as sp,wave,re
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
+from marks import mark
+badge=mark('chart')
 j=json.loads(Path('job.json').read_text())
 def ff(*args):
     sp.run(['ffmpeg','-loglevel','error','-y',*args],check=True)
@@ -29,11 +31,12 @@ with wave.open('voice.wav','wb') as a:
     a.setparams((1,2,24000,0,'NONE','NONE'));a.writeframes(pcm)
 Path('draft.srt').write_text(''.join(f'{i}\n{stamp(s)} --> {stamp(e)}\n{c}\n\n' for i,(s,e,c) in enumerate(cues,1)))
 fonts={n:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n) for n in (14,16,20,24,26,32,42)}
-mint='#5EF3D5';white='#F3F6FF';muted='#ADBFD9';gold='#FFBE62'
-base=Image.new('RGB',(540,960),'#0A1427');d=ImageDraw.Draw(base)
+mint='#00DCC4';white='#F3F6FF';muted='#ADBFD9';gold='#FFBE62'
+base=Image.new('RGB',(540,960),'#020B1D');d=ImageDraw.Draw(base)
 def label(x,y,s,size,col=white,anchor='mm'):
     d.text((x,y),s,font=fonts[size],fill=col,anchor=anchor)
-label(48,60,' '.join(j['brand']),16,mint,'lm')
+base.paste(badge,(27,37),badge)
+label(85,60,' '.join(j['brand']),16,white,'lm')
 label(490,60,'EXPLAINED' if 'unit' in j else 'RELEASE LOG',14,muted,'rm')
 label(270,144,j['name'],42 if len(j['name'])<16 else 32)
 label(270,201,j['tag'] if 'unit' in j else j['tag']+'   /   '+j['dates'][-1],20,gold)

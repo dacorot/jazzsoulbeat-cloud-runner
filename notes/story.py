@@ -2,6 +2,8 @@
 import json,math,subprocess as sp,wave,re
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
+from marks import mark
+badge=mark('story')
 j=json.loads(Path('job.json').read_text())
 def ff(*args):
     sp.run(['ffmpeg','-loglevel','error','-y',*args],check=True)
@@ -29,7 +31,7 @@ with wave.open('voice.wav','wb') as a:
     a.setparams((1,2,24000,0,'NONE','NONE'));a.writeframes(pcm)
 Path('draft.srt').write_text(''.join(f'{i}\n{stamp(s)} --> {stamp(e)}\n{c}\n\n' for i,(s,e,c) in enumerate(cues,1)))
 fonts={n:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n) for n in (14,16,20,24,26,32,42)}
-gold='#ffdb96';white='#fff5de';mint=gold
+gold='#edc080';white='#fff1cd';mint=gold
 def label(x,y,s,size,col=white):
     d.text((x,y),s,font=fonts[size],fill=col,anchor='mm')
 import random
@@ -107,7 +109,8 @@ for f in range(math.ceil(duration*fps)):
     k=int(phase)
     im=Image.blend(scenes[max(k-1,0)],scenes[k],min(1,(phase-k)*14))
     d=ImageDraw.Draw(im)
-    label(270,77,'T A L E S   O F   T H E   B I B L E',16,gold)
+    im.paste(badge,(247,15),badge)
+    label(270,83,'T A L E S   O F   T H E   B I B L E',16,gold)
     label(270,149,j['name'],32 if len(j['name'])<22 else 26)
     label(270,203,j['ref'],20,gold)
     caption=next(c for s,e,c in cues if e>t)
