@@ -60,7 +60,7 @@ if 'unit' in j:
             if 'double' in words: anchors.append((start,1))
             if 'thirty' in words: anchors.append((start,3))
 fps=15
-proc=sp.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r',str(fps),'-i','-','-i','voice.wav','-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-af','loudnorm=I=-16:TP=-2.2:LRA=10','-ar','48000','-c:a','aac','-metadata:s:a:0','language=eng','-movflags','+faststart','draft.mp4'],stdin=sp.PIPE)
+proc=sp.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r',str(fps),'-i','-','-i','voice.wav','-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','3','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-af','loudnorm=I=-16:TP=-2.5:LRA=10,alimiter=limit=0.69:level=0:latency=1','-ar','48000','-c:a','aac','-metadata:s:a:0','language=eng','-movflags','+faststart','draft.mp4'],stdin=sp.PIPE)
 for f in range(math.ceil(duration*fps)):
     t=f/fps
     im=base.copy();d=ImageDraw.Draw(im)

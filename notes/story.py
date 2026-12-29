@@ -14,18 +14,24 @@ from speech import speak
 from narrators import load,SIDS,choose
 from phrasing import groups, timed, wrap
 name=j.get('narrator') or choose(j['name']+' '+' '.join(j['lines']),[])
+reading=j.get('format')=='web-reading'
+if reading:
+    from evergreen import reading_info
+    info=reading_info([j['name'],j['ref'],' '.join(j['lines'])])
+    if not info or j['source_sha256']!=info['source_sha256']:raise ValueError('HOLD: reading')
 sid=SIDS[name]
 tts=load('kokoro-en-v0_19')
 print('Narrator',name)
 pcm=b''; cues=[]
 for line in j['lines']:
     for phrase in re.split(r'(?<=[.?]) ',line):
-        speak(tts,phrase,sid=sid)
+        speak(tts,phrase,sid=sid,speed=.87 if reading else None)
         start=len(pcm)/48000
         parts=groups(phrase)
         with wave.open('line.wav') as a:
             pcm+=a.readframes(a.getnframes())
         pause=0.36 if phrase.endswith('?') else 0.24
+        if reading:pause+=.18
         end=max(len(pcm)/48000+pause, start+sum(map(len,parts))/19)
         pcm+=bytes(2*round((end-len(pcm)/48000)*24000))
         cues.extend(timed(parts,start,len(pcm)/48000))
@@ -117,6 +123,7 @@ for f in range(math.ceil(duration*fps)):
     label(270,83,'T A L E S   O F   T H E   B I B L E',16,gold)
     label(270,149,j['name'],32 if len(j['name'])<22 else 26)
     label(270,203,j['ref'],20,gold)
+    if reading:label(270,242,'WORLD ENGLISH BIBLE  ·  READING',16,gold)
     caption=next(c for s,e,c in cues if e>t)
     lines=wrap(caption,lambda text:d.textlength(text,font=fonts[26]))
     for idx,line in enumerate(lines):label(270,766+(idx-(len(lines)-1)/2)*37,line,26)

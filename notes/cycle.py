@@ -92,6 +92,19 @@ def effective(store,channel,config,jobs,force=False):
         require(3<=len(pool)<=12,'unexpected reserve size')
         mock = [dict(ref=x[1]) if story else dict(key=x['key']) for x in rows[:len(rows)-12+len(pool)]]
         prepare(channel,cfg,mock,pool)
+        # Preserve the existing bank and reservation order. Additional items
+        # are reconstructed locally and never written into the approved files.
+        from evergreen import extension
+        tail = extension(channel, rows+pool)
+        pool = pool + tail
+        if force:
+            # Exercise the transition past the original reserve without writes.
+            field='ref' if story else 'key'
+            consumed=[{field:r[1] if story else r['key']} for r in rows+pool[:-len(tail)]] if tail else []
+            require(bool(consumed),'extension exhausted')
+            proof=project(channel,cfg,consumed,pool)
+            require(proof[1]>0 and proof==project(channel,cfg,consumed,pool),'extension replay')
+            print('Verified extension replay',len(tail))
     effective_cfg,n = project(channel,cfg,jobs,pool)
     print('Available',n)
     if force:
