@@ -36,8 +36,9 @@ def validate(row, draft):
             or norm(source) == norm(script)):
         raise Hold('identity')
     report = draft['review']
-    if not all(report.get(k) is True for k in CHECKS):
-        raise Hold('editorial')
+    failed = [k for k in CHECKS if report.get(k) is not True]
+    if failed:
+        raise Hold('editorial - ' + ', '.join(failed))
     evidence = report['evidence']
     if not isinstance(evidence,list) or len(evidence) != len(parts):
         raise Hold('coverage')
@@ -56,7 +57,7 @@ def reviewed(row):
         'Reject unsupported claims, motives, dialogue, additions, omissions changing meaning, '
         'wrong sequence, awkward English, mechanical repetition or commentary. '
         'Return a JSON object with boolean keys faithful, chronological, natural_english, '
-        'no_invention, complete, plus evidence, an array with one exact contiguous quote '
+        'no_invention (true means nothing invented), complete (all essential ideas), plus evidence, an array with one exact contiguous quote '
         'from the source per narration sentence, in sentence order, at least three words '
         'per quote. Do not modify punctuation or capitalization. If unsupported use an '
         'empty string and mark faithful false.\n'

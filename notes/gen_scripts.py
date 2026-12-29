@@ -85,7 +85,9 @@ def generate_script(row):
     title, ref, source = row
     prompt = ('Write a natural English voiceover of 70 to 105 words retelling only '
               'the scripture below. Preserve the order, names, and meaning. Do not '
-              'invent dialogue, motives or facts. No quotes, headings or stage directions. Use one paragraph, 5 to 9 sentences. '
+              'invent dialogue, motives or facts. Follow the passage sentence by sentence. '
+              'Keep all essential details and comparisons. Use indirect speech, clear '
+              'transitions, and familiar vocabulary. Do not add a lesson or interpretation.  No quotes, headings or stage directions. Use one paragraph, 5 to 9 sentences. '
               'Return only plain narration.\n' + ref + '\n' + source)
     result = request('models/' + model + ':generateContent', {
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
@@ -115,7 +117,7 @@ def main():
         if args.test_draft:
             from evergreen import readings
             from editorial import reviewed
-            draft = reviewed(next(readings()))
+            draft = reviewed(next(row for row in readings() if row[1] == 'Mark 4:26–29'))
             print('PASS: automated review and evidence validated', draft['model'], len(draft['lines'][0].split()),
                   'words; editorial HOLD. No storage or publication.')
             return 0
