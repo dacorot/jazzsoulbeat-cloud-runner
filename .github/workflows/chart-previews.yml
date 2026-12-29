@@ -8,7 +8,8 @@ on:
   schedule:
     - cron: '17 18 * * 1,4,6'
     - cron: '17 2 * * 0'
-    - cron: '26 13 * * 1,4'
+    # Start private work at 00:13 Bogota to allow for GitHub schedule delays.
+    - cron: '13 5 * * 1,4'
   workflow_dispatch:
     inputs:
       extra:

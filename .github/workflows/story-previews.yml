@@ -4,7 +4,8 @@ on:
   schedule:
     - cron: '43 18 * * 2,5,6'
     - cron: '29 2 * * 0'
-    - cron: '37 14 * * 2,5'
+    # Start private work at 00:29 Bogota to allow for GitHub schedule delays.
+    - cron: '29 5 * * 2,5'
   workflow_dispatch:
 permissions:
   contents: read
