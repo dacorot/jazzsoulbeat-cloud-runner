@@ -23,7 +23,7 @@ jobs:
       - name: Verify recovery without channel credentials
         working-directory: notes
         run: |
-          sha256sum delivery_pair.py storage.py story_store.py test_pair.py recovery.py cycle.py retry_guard.py test_cycle.py
+          sha256sum evergreen.py web-verses.json test_evergreen.py delivery_pair.py storage.py story_store.py test_pair.py recovery.py cycle.py retry_guard.py test_cycle.py
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           export PAIR_FIXTURE="$RUNNER_TEMP/pair"
@@ -32,7 +32,7 @@ jobs:
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x240:rate=24 -f lavfi -i sine=frequency=440 -t 1 -c:v libx264 -c:a aac -f mp4 "$PAIR_FIXTURE/$series/mp4"
             printf "1\n00:00:00,000 --> 00:00:01,000\n%s\n" "$series" > "$PAIR_FIXTURE/$series/srt"
           done
-          python3 -m unittest -v test_pair test_storage test_cycle
+          python3 -m unittest -v test_pair test_storage test_cycle test_evergreen
 
   reserve:
     needs: recovery
@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: f924bac569f7d426fcd8fcebec6d7d4e0fadda76
+          ref: 1f2c5ab5f5230e8814a363061ccabfe7d00605c8
           persist-credentials: false
           sparse-checkout: notes
       - name: Reconcile private inventory without rendering
