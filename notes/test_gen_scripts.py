@@ -61,3 +61,12 @@ class Gemini(unittest.TestCase):
         for candidate in ([],[{'finishReason':'SAFETY'}],[{'finishReason':'MAX_TOKENS'}]):
             request.return_value={'candidates':candidate}
             with self.assertRaises(g.Hold):g.generate_script(self.row)
+
+    @patch('gen_scripts.request')
+    def test_model_discovery(self, request):
+        del os.environ['GEMINI_MODEL']
+        request.return_value={'models':[dict(name='models/gemini-2.5-flash-lite',
+                                              supportedGenerationMethods=['generateContent'])]}
+        self.assertEqual(g.select_model(),'gemini-2.5-flash-lite')
+        request.return_value={'models':[]}
+        with self.assertRaises(g.Hold): g.select_model()

@@ -1,4 +1,4 @@
-"""Gemini Developer API client for private Tales drafts. CLI checks access only."""
+"""Gemini Developer API client for private Tales drafts. CLI checks access by default."""
 import argparse
 import hashlib
 import json
@@ -46,6 +46,18 @@ def model_name():
     return model
 
 
+def select_model():
+    if os.environ.get('GEMINI_MODEL', '').strip():
+        return model_name()
+    rows = request('models?pageSize=100').get('models', [])
+    available = {r['name'] for r in rows if 'generateContent' in
+                 (r.get('supportedGenerationMethods') or [])}
+    for model in ('gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'):
+        if 'models/' + model in available:
+            return model
+    raise Hold('no supported stable Flash model')
+
+
 def check():
     """Read metadata only. A successful check says nothing about billing."""
     model = os.environ.get('GEMINI_MODEL', '').strip()
@@ -65,7 +77,7 @@ def generate_script(row):
     verify_reading(row, scripture())
     if os.environ.get('GEMINI_FREE_ONLY_CONFIRMED') != '1':
         raise Hold('free tier unconfirmed')
-    model = model_name()
+    model = select_model()
     title, ref, source = row
     prompt = ('Write a natural English voiceover of 70 to 105 words retelling only '
               'the scripture below. Preserve the order, names, and meaning. Do not '
@@ -91,15 +103,23 @@ def generate_script(row):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--check', action='store_true', required=True)
-    parser.parse_args()
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument('--check', action='store_true')
+    modes.add_argument('--test-draft', action='store_true')
+    args = parser.parse_args()
     try:
+        if args.test_draft:
+            from evergreen import readings
+            draft = generate_script(next(readings()))
+            print('PASS: draft validated', draft['model'], len(draft['lines'][0].split()),
+                  'words; editorial HOLD. No storage or publication.')
+            return 0
         check()
     except Hold as exc:
         print('HOLD:', exc, file=sys.stderr)
         return 1
     except Exception:
-        print('HOLD: invalid metadata', file=sys.stderr)
+        print('HOLD: invalid response', file=sys.stderr)
         return 1
     print('PASS: Gemini model metadata accessible. No inference requested.')
     return 0

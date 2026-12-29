@@ -1,6 +1,11 @@
 name: Gemini metadata check
 on:
   workflow_dispatch:
+    inputs:
+      free_draft_test:
+        description: "Billing disabled confirmed. Test one public-domain passage and discard result."
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,3 +23,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python3 -I notes/gen_scripts.py --check
+
+      - name: Validate one private draft without logging its text
+        if: inputs.free_draft_test && github.run_attempt == 1
+        working-directory: notes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_FREE_ONLY_CONFIRMED: '1'
+        run: python3 gen_scripts.py --test-draft
