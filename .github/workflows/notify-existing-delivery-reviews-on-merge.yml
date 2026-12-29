@@ -9,12 +9,12 @@ permissions:
 
 concurrency:
   # Isolate only the #107 transition, including its concurrency slot.
-  group: ${{ github.event.before == 'f78ac29fb54e88bfb8f732c27fa7349a097a679e' && startsWith(github.event.head_commit.message, 'Verify #107 private inventory metadata') && 'isolated-inventory-107' || 'jazz-soul-beat-shared-private-drive-state' }}
+  group: ${{ github.event.before == '99b9e8a74b5192363c990a52053f073f5b018bb3' && startsWith(github.event.head_commit.message, 'Isolate inventory verification') && 'isolated-inventory-107' || 'jazz-soul-beat-shared-private-drive-state' }}
   cancel-in-progress: false
 
 jobs:
   notify:
-    if: ${{ !(github.event.before == 'f78ac29fb54e88bfb8f732c27fa7349a097a679e' && startsWith(github.event.head_commit.message, 'Verify #107 private inventory metadata')) }}
+    if: ${{ !(github.event.before == '99b9e8a74b5192363c990a52053f073f5b018bb3' && startsWith(github.event.head_commit.message, 'Isolate inventory verification')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
