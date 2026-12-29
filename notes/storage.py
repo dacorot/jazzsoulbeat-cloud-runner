@@ -109,6 +109,10 @@ class Store:
         row=self.get('files/'+uid,fields=self.fields)
         require(row['ownedByMe'] and not row['shared'] and not row['trashed'] and row['parents']==[self.parent]
                 and row['appProperties']==props and row['md5Checksum']==hashlib.md5(body).hexdigest())
+        if mime in ("video/mp4","application/x-subrip") or props.get("kind")=="story_review":
+            require(row["id"]==uid and int(row["size"])==len(body)
+                    and row.get("sha256Checksum")==hashlib.sha256(body).hexdigest())
+            print("Private upload verified by ID, size and SHA-256",mime)
 
 def proposal(project,seen,brand):
     repo,name,voice,hook,detail=project

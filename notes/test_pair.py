@@ -84,3 +84,24 @@ class Recovery(unittest.TestCase):
                 print('PASS original bytes, one video, one caption, tamper blocked')
             finally:
                 os.chdir(cwd)
+
+class PrivateReadback(unittest.TestCase):
+    @patch('storage.call')
+    def test_verified_upload(self, send):
+        from unittest.mock import Mock
+        s=object.__new__(storage.Store)
+        s.headers={}
+        s.parent='folder'
+        body=b'fixture'
+        for mime in ('video/mp4','application/x-subrip','application/json'):
+            props={'kind':'story_review'} if mime=='application/json' else {'series':'story1'}
+            row=dict(ownedByMe=True,shared=False,trashed=False,parents=[s.parent],
+                     appProperties=props,md5Checksum=hashlib.md5(body).hexdigest(),
+                     id='fixed',size=str(len(body)),sha256Checksum=hashlib.sha256(body).hexdigest())
+            for change in ({},{'id':'other'},{'sha256Checksum':'changed'},{'size':'0'},{'shared':True}):
+                s.get=Mock(return_value=dict(row,**change))
+                if change:
+                    with self.assertRaises(ValueError):
+                        s.put('test',body,mime,props,'fixed')
+                else:
+                    s.put('test',body,mime,props,'fixed')
