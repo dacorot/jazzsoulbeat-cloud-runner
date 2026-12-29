@@ -28,10 +28,14 @@ def request(path, payload=None):
         req = Request(API + path, headers={'x-goog-api-key': key,
                       'Content-Type': 'application/json'},
                       data=None if payload is None else json.dumps(payload).encode())
-        with build_opener(NoRedirect()).open(req, timeout=30) as response:
+        with build_opener(NoRedirect()).open(req, timeout=60 if payload else 30) as response:
             result = json.load(response)
     except HTTPError as exc:
         raise Hold(f'HTTP {exc.code}') from None
+    except TimeoutError:
+        raise Hold("response timeout") from None
+    except json.JSONDecodeError:
+        raise Hold("invalid JSON response") from None
     except (URLError, OSError, ValueError, UnicodeError):
         raise Hold('transport or JSON error') from None
     if not isinstance(result, dict) or 'error' in result:
