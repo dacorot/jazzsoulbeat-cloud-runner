@@ -8,11 +8,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: jazz-soul-beat-shared-private-drive-state
+  # Isolate only the #107 transition, including its concurrency slot.
+  group: ${{ github.event.before == '4603fa79ebecda552f51f7332fb82740f3251e7a' && startsWith(github.event.head_commit.message, 'Reconcile semester inventory (#107)') && 'isolated-inventory-107' || 'jazz-soul-beat-shared-private-drive-state' }}
   cancel-in-progress: false
 
 jobs:
   notify:
+    if: ${{ !(github.event.before == '4603fa79ebecda552f51f7332fb82740f3251e7a' && startsWith(github.event.head_commit.message, 'Reconcile semester inventory (#107)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
