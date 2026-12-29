@@ -105,7 +105,9 @@ class AuditRecovery(unittest.TestCase):
         self.assertFalse(ok('2026-12-28T21:00'))
         self.assertFalse(ok('2026-12-29T04:59'))
         self.assertFalse(ok(tue,dict(current,id=7,event='schedule')))
-        self.assertFalse(ok(tue,dict(current,id=7,status='completed',conclusion='success',display_title='Audit recovery')))
+        from unittest.mock import patch
+        with patch('retry_guard.audit_attempt',return_value=True):
+            self.assertFalse(ok(tue,dict(current,id=7,status='completed',conclusion='success',display_title='Audit recovery')))
         self.assertFalse(ok(tue,dict(current,id=7,event='workflow_dispatch',status='completed',conclusion='success')))
     def test_repeat(self):
         from datetime import datetime,timezone
@@ -128,3 +130,25 @@ class AuditRecovery(unittest.TestCase):
             rows.extend([row('s.srt',{},job['day']),row('v.mp4',{},job['day'])])
             for mode in ('catchup','primary'):
                 self.assertFalse(cycle.allow(Reader(),rows,False,mode))
+
+class MixedRetryLimit(unittest.TestCase):
+    def test_audit_budget(self):
+        import io,json,os
+        from unittest.mock import patch
+        from datetime import datetime
+        from retry_guard import clear
+        now=datetime(2027,1,2,19)
+        def run(i,day,event='schedule'):
+            return dict(id=i,created_at=day,status='completed',conclusion='success',event=event,
+                        display_title='Audit recovery' if event=='workflow_run' else 'Scheduled recovery')
+        runs=[run(1,'2026-12-28'),run(2,'2026-12-29','workflow_run'),run(3,'2026-12-31')]
+        def check(rows,result):
+            page=dict(total_count=1,jobs=[dict(steps=[dict(name='other' if result=='unknown' else 'Select or resume',conclusion=result)])])
+            with patch.dict(os.environ,GITHUB_REPOSITORY='fixture/repo',GH_TOKEN='fixture'),patch(
+                'retry_guard.urlopen',return_value=io.StringIO(json.dumps(page))):
+                return clear(rows,'4',now)
+        self.assertFalse(check(runs,'success'))
+        self.assertFalse(check(runs,'failure'))
+        self.assertTrue(check(runs,'skipped'))
+        self.assertFalse(check([run(5,'2027-01-02','workflow_run')],'success'))
+        with self.assertRaises(ValueError):check(runs,'unknown')

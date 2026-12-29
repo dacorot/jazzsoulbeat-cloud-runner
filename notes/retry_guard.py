@@ -6,6 +6,20 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+def audit_attempt(run):
+    """Count only audits that reached the producer, including interrupted writes."""
+    if run['conclusion']=='skipped':
+        return False
+    url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+str(int(run['id']))+'/jobs'
+    with urlopen(Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']}),timeout=25) as response:
+        page=json.load(response)
+    if page['total_count']!=1 or run.get('run_attempt',1)!=1:
+        raise ValueError('HOLD: ambiguous audit history')
+    job,=page['jobs']
+    step,=[s for s in job['steps'] if s['name']=='Select or resume']
+    return step['conclusion']!='skipped'
+
+
 def clear(runs, current, now):
     today = now.date()
     start = today - dt.timedelta(days=today.weekday())
@@ -21,7 +35,8 @@ def clear(runs, current, now):
             continue
         if run['status'] != 'completed' or run['conclusion'] == 'cancelled':
             return False
-        if run['event']=='workflow_dispatch' or run['display_title']=='Scheduled recovery':
+        if run['event']=='workflow_dispatch' or run['display_title']=='Scheduled recovery' or (
+                run['event']=='workflow_run' and audit_attempt(run)):
             attempts.append(day)
     return len(attempts)<3 and today not in attempts
 
