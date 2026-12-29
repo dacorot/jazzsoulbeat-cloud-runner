@@ -1,0 +1,109 @@
+"""Gemini Developer API client for private Tales drafts. CLI checks access only."""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+API = 'https://generativelanguage.googleapis.com/v1beta/'
+
+
+class Hold(RuntimeError):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def request(path, payload=None):
+    key = os.environ.get('GEMINI_API_KEY', '').strip()
+    if not key:
+        raise Hold('missing key')
+    try:
+        req = Request(API + path, headers={'x-goog-api-key': key,
+                      'Content-Type': 'application/json'},
+                      data=None if payload is None else json.dumps(payload).encode())
+        with build_opener(NoRedirect()).open(req, timeout=30) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        raise Hold(f'HTTP {exc.code}') from None
+    except (URLError, OSError, ValueError, UnicodeError):
+        raise Hold('transport or JSON error') from None
+    if not isinstance(result, dict) or 'error' in result:
+        raise Hold('invalid response')
+    return result
+
+
+def model_name():
+    model = os.environ.get('GEMINI_MODEL', '').strip()
+    if not re.fullmatch(r'gemini-[a-z0-9.-]+', model):
+        raise Hold('configure a verified free model')
+    return model
+
+
+def check():
+    """Read metadata only. A successful check says nothing about billing."""
+    model = os.environ.get('GEMINI_MODEL', '').strip()
+    if model:
+        available = [request('models/' + model_name())]
+    else:
+        available = request('models?pageSize=100').get('models') or []
+    if not any(isinstance(m, dict) and m.get('name', '').startswith('models/gemini-')
+               and 'generateContent' in (m.get('supportedGenerationMethods') or [])
+               for m in available):
+        raise Hold('no compatible model')
+
+
+def generate_script(row):
+    """Use only a verified public-domain passage, never a private Drive script."""
+    from evergreen import scripture, verify_reading, WEB
+    verify_reading(row, scripture())
+    if os.environ.get('GEMINI_FREE_ONLY_CONFIRMED') != '1':
+        raise Hold('free tier unconfirmed')
+    model = model_name()
+    title, ref, source = row
+    prompt = ('Write a natural English voiceover of 70 to 105 words retelling only '
+              'the scripture below. Preserve the order, names, and meaning. Do not '
+              'invent dialogue, motives or facts. No headings or stage directions. '
+              'Return only plain narration.\n' + ref + '\n' + source)
+    result = request('models/' + model + ':generateContent', {
+        'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
+        'generationConfig': {'candidateCount': 1, 'maxOutputTokens': 1024}})
+    try:
+        candidate, = result['candidates']
+        if candidate['finishReason'] != 'STOP':
+            raise Hold('blocked or incomplete')
+        parts = candidate['content']['parts']
+        script = ' '.join(p['text'] for p in parts if not p.get('thought')).strip()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise Hold('missing narration') from None
+    if not 70 <= len(script.split()) <= 105 or not script.endswith(('.', '!', '?')):
+        raise Hold('invalid narration')
+    return dict(name=title, ref=ref, lines=[script], model=model, source_sha256=WEB,
+                script_sha256=hashlib.sha256(script.encode()).hexdigest(),
+                editorial='HOLD', policy='PRIVATE_ONLY')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', required=True)
+    parser.parse_args()
+    try:
+        check()
+    except Hold as exc:
+        print('HOLD:', exc, file=sys.stderr)
+        return 1
+    except Exception:
+        print('HOLD: invalid metadata', file=sys.stderr)
+        return 1
+    print('PASS: Gemini model metadata accessible. No inference requested.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
