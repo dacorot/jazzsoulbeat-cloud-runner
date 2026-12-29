@@ -59,6 +59,7 @@ jobs:
         working-directory: notes
         env:
           EXTRA_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.extra || false }}
+          INVENTORY_METADATA_JSON: ${{ secrets.INVENTORY_METADATA_JSON }}
           SEMESTER_CHECK: ${{ github.event_name == 'push' || github.event.schedule == '13 13 * * *' }}
           CYCLE: ${{ github.event_name == 'workflow_run' && 'catchup' || github.event.schedule == '17 18 * * 1,4,6' && 'retry' || github.event.schedule == '17 2 * * 0' && 'renew' || github.event_name == 'schedule' && 'primary' || 'manual' }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}

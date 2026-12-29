@@ -66,7 +66,22 @@ class TestSemester(unittest.TestCase):
     def test_metadata_fallback(self):
         from unittest.mock import patch
         from semester import Path, json
-        with patch.object(Path,'read_text',return_value=json.dumps(self.bank)):
+        with patch.object(Path,'read_bytes',return_value=json.dumps(self.bank).encode()):
             self.assertTrue(covered('tales', [], START, reader=lambda: self.rows))
             with self.assertRaises(ValueError):
                 covered('tales', [], START, reader=lambda: [])
+
+    def test_snapshot_never_attests_live_access(self):
+        import os, tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        def restricted():
+            raise ValueError('HOLD metadata consent missing')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'output'
+            with patch.dict(os.environ, GITHUB_OUTPUT=str(out), GITHUB_STEP_SUMMARY=''):
+                for channel in ('sinapsis','tales'):
+                    self.assertTrue(covered(channel, [], END, reader=restricted))
+                    with self.assertRaises(ValueError):
+                        covered(channel, self.rows[:1], END, reader=restricted)
+            self.assertEqual(out.read_text(), 'covered=yes\nlive_verified=no\n'*2)

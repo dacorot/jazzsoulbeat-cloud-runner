@@ -55,15 +55,17 @@ class Store:
         self.parent=folder['id']
         self.rows_in_folder=self.rows("'"+self.parent+"' in parents")
     def inventory_rows(self):
-        """GET metadata only, with the existing grant. Never replace writer credentials."""
-        cfg = json.loads(os.environ['DRIVE_TOKEN_JSON'])
+        """GET metadata only, with isolated read-only consent. Never replace writer credentials."""
+        raw = os.getenv('INVENTORY_METADATA_JSON')
+        if not raw:
+            raise ValueError('HOLD metadata consent missing')
+        cfg = json.loads(raw)
+        scope = 'https://www.googleapis.com/auth/drive.metadata.readonly'
         form = {k: cfg[k] for k in ('client_id', 'client_secret', 'refresh_token')}
-        data = urlencode(dict(form, grant_type='refresh_token')).encode()
+        data = urlencode(dict(form, grant_type='refresh_token', scope=scope)).encode()
         existing = call('https://oauth2.googleapis.com/token', data)
-        scopes = {v.split('/')[-1] for v in existing.get('scope', '').split()}
-        if scopes and not scopes.intersection({'drive', 'drive.readonly', 'drive.metadata',
-                                               'drive.metadata.readonly'}):
-            raise ValueError('HOLD existing grant restricted to app-visible files')
+        if existing.get('scope', '').split() != [scope]:
+            raise ValueError('HOLD metadata-only grant required')
         headers = {'Authorization': 'Bearer ' + existing['access_token']}
         query = "'" + self.parent + "' in parents and trashed=false and name contains '2027-'"
         rows = []
