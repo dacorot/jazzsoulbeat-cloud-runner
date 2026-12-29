@@ -65,3 +65,25 @@ jobs:
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: /usr/bin/python3 story_store.py save
+      - name: Check next private reading slots
+        id: supply
+        if: github.event_name == 'schedule' && github.run_attempt == 1 && vars.PAUSE_GEMINI != '1' && (github.event.schedule == '29 2 * * 0' || (github.event.schedule == '29 5 * * 2,5' && steps.plan.outputs.ready == 'yes'))
+        working-directory: notes
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: /usr/bin/python3 story_store.py prepare
+      - name: Draft and review one public domain passage
+        id: draft
+        if: steps.supply.outputs.needed == 'yes'
+        working-directory: notes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.1-flash-lite
+          GEMINI_FREE_ONLY_CONFIRMED: '1'
+        run: /usr/bin/python3 renewal.py
+      - name: Save verified private draft
+        if: steps.draft.outputs.reviewed == 'yes'
+        working-directory: notes
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: /usr/bin/python3 story_store.py store-review

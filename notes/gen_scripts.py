@@ -81,7 +81,7 @@ def generate_script(row):
     title, ref, source = row
     prompt = ('Write a natural English voiceover of 70 to 105 words retelling only '
               'the scripture below. Preserve the order, names, and meaning. Do not '
-              'invent dialogue, motives or facts. No headings or stage directions. '
+              'invent dialogue, motives or facts. No quotes, headings or stage directions. Use one paragraph, 5 to 9 sentences. '
               'Return only plain narration.\n' + ref + '\n' + source)
     result = request('models/' + model + ':generateContent', {
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
@@ -110,8 +110,9 @@ def main():
     try:
         if args.test_draft:
             from evergreen import readings
-            draft = generate_script(next(readings()))
-            print('PASS: draft validated', draft['model'], len(draft['lines'][0].split()),
+            from editorial import reviewed
+            draft = reviewed(next(readings()))
+            print('PASS: automated review and evidence validated', draft['model'], len(draft['lines'][0].split()),
                   'words; editorial HOLD. No storage or publication.')
             return 0
         check()
@@ -126,4 +127,5 @@ def main():
 
 
 if __name__ == '__main__':
+    sys.modules['gen_scripts'] = sys.modules[__name__]
     sys.exit(main())

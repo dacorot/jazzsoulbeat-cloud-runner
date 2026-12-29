@@ -19,6 +19,9 @@ def main(mode):
     if mode=='setup':
         if not rows:s.put('episodes.json',b'[]','application/json',dict(plan='story1'),ids(1)[0])
         return
+    if mode in ('prepare','store-review'):
+        from renewal import supply
+        return supply(s,rows,ids,mode)
     from cycle import allow
     if mode=='plan' and not allow(s,rows,True,os.getenv('CYCLE')):return
     run(s,rows,ids,mode)
@@ -42,8 +45,8 @@ def run(s,rows,ids,mode):
                 print('::warning::HOLD - no unused verified passages')
                 return
             require(len(title)<=25 and 60<len(script.split())<=145)
-            from evergreen import reading_info
-            provenance=reading_info([title,ref,script])
+            from renewal import select
+            script,provenance=select(s,rows,[title,ref,script],ledger,queue)
             uid,*pair=ids(3)
             from narrators import choose
             history=[x['narrator'] for x in sorted(ledger,key=lambda x:x['day']) if 'narrator' in x]

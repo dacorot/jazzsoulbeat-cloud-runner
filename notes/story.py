@@ -19,6 +19,16 @@ if reading:
     from evergreen import reading_info
     info=reading_info([j['name'],j['ref'],' '.join(j['lines'])])
     if not info or j['source_sha256']!=info['source_sha256']:raise ValueError('HOLD: reading')
+elif j.get('format')=='gemini-retelling':
+    from evergreen import WEB, readings, verify_reading, scripture
+    from editorial import digest, VERSION
+    row, = [r for r in readings() if r[:2]==[j['name'],j['ref']]]
+    verify_reading(row,scripture())
+    text, = j['lines']
+    if (j['source_sha256']!=WEB or j['script_sha256']!=digest(text)
+            or j['policy']!='PRIVATE_ONLY' or j['editorial']!='HOLD'
+            or j['review_version']!=VERSION):
+        raise ValueError('HOLD: retelling')
 sid=SIDS[name]
 tts=load('kokoro-en-v0_19')
 print('Narrator',name)
