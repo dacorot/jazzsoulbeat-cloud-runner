@@ -83,15 +83,23 @@ def generate_script(row):
         raise Hold('free tier unconfirmed')
     model = select_model()
     title, ref, source = row
-    prompt = ('Write a natural English voiceover of 70 to 105 words retelling only '
-              'the scripture below. Preserve the order, names, and meaning. Do not '
-              'invent dialogue, motives or facts. Follow the passage sentence by sentence. '
-              'Keep all essential details and comparisons. Use indirect speech, clear '
-              'transitions, and familiar vocabulary. Do not add a lesson or interpretation.  No quotes, headings or stage directions. Use one paragraph, 5 to 9 sentences. '
-              'Return only plain narration.\n' + ref + '\n' + source)
+    # Preserve the source length instead of padding short passages or summarizing long ones.
+    target = min(102, max(74, len(source.split())))
+    prompt = (
+        f'Copyedit this passage for spoken English. Aim for {target} words, strictly 70 to 105. '
+        'Make a close paraphrase, changing only a few words for clarity and breath. '
+        'First silently track each clause in order. Keep each subject, negation, action, '
+        'comparison, qualifier, cause, image and ending. Keep the original point of view, '
+        'including I and you. Never infer who a pronoun refers to. Do not introduce names, '
+        'explanations, feelings, details or a moral. Keep key nouns and repeated contrasts. '
+        'Break long sentences at natural clause boundaries into 3 to 12 complete sentences. '
+        'Keep at least one exact sequence of four source words per sentence. '
+        'Silently compare back to the original and remove unsupported words. '
+        'Output only the spoken paragraph without quotation marks, headings or reference.\n'
+        + ref + '\n' + source)
     result = request('models/' + model + ':generateContent', {
         'contents': [{'role': 'user', 'parts': [{'text': prompt}]}],
-        'generationConfig': {'candidateCount': 1, 'maxOutputTokens': 1024}})
+        'generationConfig': {'candidateCount': 1, 'temperature': 0.2, 'maxOutputTokens': 2048}})
     try:
         candidate, = result['candidates']
         if candidate['finishReason'] != 'STOP':

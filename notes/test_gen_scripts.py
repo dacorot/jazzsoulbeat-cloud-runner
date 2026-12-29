@@ -70,3 +70,15 @@ class Gemini(unittest.TestCase):
         self.assertEqual(g.select_model(),'gemini-2.5-flash-lite')
         request.return_value={'models':[]}
         with self.assertRaises(g.Hold): g.select_model()
+
+    @patch('gen_scripts.request')
+    def test_grounded_prompt(self, request):
+        request.return_value={'candidates':[{'finishReason':'SAFETY'}]}
+        for row in readings():
+            with self.assertRaises(g.Hold):
+                g.generate_script(row)
+            body=request.call_args.args[1]
+            prompt=body['contents'][0]['parts'][0]['text']
+            self.assertTrue(prompt.endswith(row[1]+'\n'+row[2]))
+            self.assertIn('Aim for %d words'%min(102,max(74,len(row[2].split()))),prompt)
+            self.assertEqual(body['generationConfig']['candidateCount'],1)
