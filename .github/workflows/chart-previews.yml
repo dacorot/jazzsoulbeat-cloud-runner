@@ -1,11 +1,15 @@
 name: Private chart previews
-run-name: ${{ github.event_name == 'workflow_run' && 'Audit recovery' || github.event.schedule == '17 18 * * 1,4,6' && 'Scheduled recovery' || github.event.schedule == '17 2 * * 0' && 'Private reserve check' || github.workflow }}
+run-name: ${{ github.event_name == 'push' && 'Private inventory preflight' || github.event_name == 'workflow_run' && 'Audit recovery' || github.event.schedule == '17 18 * * 1,4,6' && 'Scheduled recovery' || github.event.schedule == '17 2 * * 0' && 'Private reserve check' || github.workflow }}
 on:
+  push:
+    branches: [main]
+    paths: [notes/semester.json]
   workflow_run:
     workflows: ['Isolated delivery recovery']
     branches: [main]
     types: [completed]
   schedule:
+    - cron: '13 13 * * *'
     - cron: '17 18 * * 1,4,6'
     - cron: '17 2 * * 0'
     # Start private work at 00:13 Bogota to allow for GitHub schedule delays.
@@ -20,7 +24,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: private-chart-previews
+  group: ${{ github.event_name == 'push' && 'inventory-chart' || 'private-chart-previews' }}
   cancel-in-progress: false
 jobs:
   chart:
@@ -55,6 +59,7 @@ jobs:
         working-directory: notes
         env:
           EXTRA_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.extra || false }}
+          SEMESTER_CHECK: ${{ github.event_name == 'push' || github.event.schedule == '13 13 * * *' }}
           CYCLE: ${{ github.event_name == 'workflow_run' && 'catchup' || github.event.schedule == '17 18 * * 1,4,6' && 'retry' || github.event.schedule == '17 2 * * 0' && 'renew' || github.event_name == 'schedule' && 'primary' || 'manual' }}
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
         run: /usr/bin/python3 storage.py plan

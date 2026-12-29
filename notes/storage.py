@@ -184,6 +184,8 @@ def main():
         store.sync_readers()
         print('Reader permissions checked')
     elif sys.argv[1]=='plan':
+        from semester import covered
+        if covered('sinapsis', store.rows_in_folder):return
         from cycle import allow
         if not allow(store,store.rows_in_folder,False,os.getenv('CYCLE')):return
         store.sync_readers()
