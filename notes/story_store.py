@@ -23,7 +23,7 @@ def main(mode):
         from renewal import supply
         return supply(s,rows,ids,mode)
     from semester import covered
-    if mode=='plan' and covered('tales', rows):return
+    if mode=='plan' and covered('tales', rows, reader=lambda: s.inventory_rows()):return
     from cycle import allow
     if mode=='plan' and not allow(s,rows,True,os.getenv('CYCLE')):return
     run(s,rows,ids,mode)

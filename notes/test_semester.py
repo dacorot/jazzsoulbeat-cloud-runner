@@ -62,3 +62,11 @@ class TestSemester(unittest.TestCase):
                 self.assertEqual(set(pair), {'mp4', 'srt'})
                 keys.extend(pair.values())
         self.assertEqual(len(set(keys)), 312)
+
+    def test_metadata_fallback(self):
+        from unittest.mock import patch
+        from semester import Path, json
+        with patch.object(Path,'read_text',return_value=json.dumps(self.bank)):
+            self.assertTrue(covered('tales', [], START, reader=lambda: self.rows))
+            with self.assertRaises(ValueError):
+                covered('tales', [], START, reader=lambda: [])

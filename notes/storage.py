@@ -54,6 +54,32 @@ class Store:
         folder,=private_folders(self,'drafts','en01')
         self.parent=folder['id']
         self.rows_in_folder=self.rows("'"+self.parent+"' in parents")
+    def inventory_rows(self):
+        """GET metadata only, with the existing grant. Never replace writer credentials."""
+        cfg = json.loads(os.environ['DRIVE_TOKEN_JSON'])
+        form = {k: cfg[k] for k in ('client_id', 'client_secret', 'refresh_token')}
+        data = urlencode(dict(form, grant_type='refresh_token')).encode()
+        existing = call('https://oauth2.googleapis.com/token', data)
+        scopes = {v.split('/')[-1] for v in existing.get('scope', '').split()}
+        if scopes and not scopes.intersection({'drive', 'drive.readonly', 'drive.metadata',
+                                               'drive.metadata.readonly'}):
+            raise ValueError('HOLD existing grant restricted to app-visible files')
+        headers = {'Authorization': 'Bearer ' + existing['access_token']}
+        query = "'" + self.parent + "' in parents and trashed=false and name contains '2027-'"
+        rows = []
+        page = None
+        while True:
+            params = dict(q=query, fields='nextPageToken,incompleteSearch,files(id,name,size,ownedByMe,shared,trashed,sha256Checksum)', pageSize=100)
+            if page:
+                params['pageToken'] = page
+            result = call('https://www.googleapis.com/drive/v3/files?' + urlencode(params),
+                          headers=headers)
+            require(not result.get('incompleteSearch'))
+            rows.extend(result['files'])
+            page = result.get('nextPageToken')
+            if not page:
+                return rows
+
     def get(self,path,**params):
         return call('https://www.googleapis.com/drive/v3/'+path+'?'+urlencode(params),headers=self.headers)
     def rows(self,q):
@@ -185,7 +211,7 @@ def main():
         print('Reader permissions checked')
     elif sys.argv[1]=='plan':
         from semester import covered
-        if covered('sinapsis', store.rows_in_folder):return
+        if covered('sinapsis', store.rows_in_folder, reader=lambda: store.inventory_rows()):return
         from cycle import allow
         if not allow(store,store.rows_in_folder,False,os.getenv('CYCLE')):return
         store.sync_readers()

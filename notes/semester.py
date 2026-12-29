@@ -48,7 +48,7 @@ def reconcile(channel, rows, today, bank):
     return result
 
 
-def covered(channel, rows, today=None):
+def covered(channel, rows, today=None, reader=None):
     today = today or dt.datetime.now(ZONE).date()
     extra = os.getenv('SEMESTER_CHECK') == 'true'
     if today < START and not extra:
@@ -59,6 +59,11 @@ def covered(channel, rows, today=None):
         return False
     bank = json.loads(Path(__file__).with_name('semester.json').read_text())
     try:
+        visible = sum(r['name'].startswith('2027-') for r in rows)
+        print('Visible dated files', visible)
+        if visible < 156 and reader is not None:
+            rows = reader()
+            print('Metadata rows with existing grant', len(rows))
         due = reconcile(channel, rows, today, bank)
     except ValueError as exc:
         # Do not print Drive exception bodies, file names, IDs or links.

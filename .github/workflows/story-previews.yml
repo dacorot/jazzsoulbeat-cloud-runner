@@ -3,7 +3,7 @@ run-name: ${{ github.event_name == 'push' && 'Private inventory preflight' || gi
 on:
   push:
     branches: [main]
-    paths: [notes/semester.json]
+    paths: [notes/semester.json, notes/semester.py]
   schedule:
     - cron: '17 13 * * *'
     - cron: '43 18 * * 2,5,6'

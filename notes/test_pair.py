@@ -50,7 +50,7 @@ class Recovery(unittest.TestCase):
             if story:
                 story_store.run(store, rows, None, mode)
             else:
-                with patch.object(storage, 'Store', return_value=store), patch('sys.argv',['storage',mode]):
+                with patch('semester.covered', return_value=False), patch.object(storage, 'Store', return_value=store), patch('sys.argv',['storage',mode]):
                     storage.main()
 
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, GITHUB_OUTPUT='out'):

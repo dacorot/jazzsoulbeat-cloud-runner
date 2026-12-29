@@ -3,7 +3,7 @@ run-name: ${{ github.event_name == 'push' && 'Private inventory preflight' || gi
 on:
   push:
     branches: [main]
-    paths: [notes/semester.json]
+    paths: [notes/semester.json, notes/semester.py]
   workflow_run:
     workflows: ['Isolated delivery recovery']
     branches: [main]
