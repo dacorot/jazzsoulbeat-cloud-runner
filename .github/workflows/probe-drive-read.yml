@@ -1,0 +1,17 @@
+name: Prueba de lectura de Drive (solo conteos)
+on:
+  push:
+    branches: [claude/probar-lectura-drive]
+    paths: ['probe/**', '.github/workflows/probe-drive-read.yml']
+permissions:
+  contents: read
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contar la música que la llave puede leer
+        env:
+          DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
+        run: python3 probe/leer_drive.py
