@@ -36,7 +36,7 @@ Fuentes oficiales consultadas:
 
 ## Bloqueos de producción que siguen vigentes
 
-- La autorización local Drive fue completada por la propietaria para `dacorot@icloud.com`. La consulta de cuota reportó 400 GiB totales, 19.17 GiB usados y 380.83 GiB libres en ese momento. El saldo puede cambiar y debe volver a comprobarse si se agota espacio.
+- La autorización local Drive fue completada por la propietaria para la cuenta de Google del proyecto. La consulta de cuota reportó 400 GiB totales, 19.17 GiB usados y 380.83 GiB libres en ese momento. El saldo puede cambiar y debe volver a comprobarse si se agota espacio.
 - La autorización Drive separada requiere la cuenta Google propietaria real de la Cuenta de marca y aprobación de la propietaria.
 - Los archivos de música que están solo en el PC todavía no están en el almacenamiento cloud.
 - Las candidatas Ketsa recuperadas continúan PENDING. No hay música aprobada y el agente no debe elevarlas automáticamente.
